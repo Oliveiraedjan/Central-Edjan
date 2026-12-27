@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612262253";
+  var BUILD = "202612262315";
   var KEY = "cc_build_check_" + BUILD;
   if (sessionStorage.getItem(KEY)) return;
   fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612262253">
-<link rel="stylesheet" href="style.css?v=202612262253">
+<link rel="stylesheet" href="../assets/style.css?v=202612262315">
+<link rel="stylesheet" href="style.css?v=202612262315">
 </head>
 <body class="module-body">
 
@@ -41,6 +41,13 @@
 
   <div class="update-bar">
     <div class="update-info">Última atualização: <strong id="top-updated">—</strong></div>
+    <div class="update-bar-filtros">
+      <select id="filtros-salvos" class="input select-filtro">
+        <option value="">Filtros salvos…</option>
+      </select>
+      <button class="btn" id="salvar-filtro">Salvar</button>
+      <button class="btn btn-ghost" id="excluir-filtro" disabled>Excluir</button>
+    </div>
     <button class="btn" id="atualizar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
       Atualizar
@@ -50,14 +57,6 @@
   <div class="metrics" id="metrics"></div>
 
   <div class="panel">
-
-    <div class="panel-row filtros-salvos-row">
-      <select id="filtros-salvos" class="input select-filtro">
-        <option value="">Filtros salvos…</option>
-      </select>
-      <button class="btn" id="salvar-filtro">Salvar filtro atual</button>
-      <button class="btn btn-ghost" id="excluir-filtro" disabled>Excluir</button>
-    </div>
 
     <div class="processo-grid">
       <div class="campo">
@@ -98,41 +97,35 @@
 
     <div class="tags-ativas" id="tags-ativas"></div>
 
-    <div class="panel-row municipio-row">
-      <div class="municipio-wrap">
+    <div class="municipio-bloco">
+      <div class="panel-row municipio-row">
         <input type="text" id="busca-municipio" class="input" placeholder="Buscar município (qualquer estado)…" autocomplete="off">
-        <div class="sugestoes" id="municipio-sugestoes"></div>
+        <button class="btn" id="copiar">Copiar lista</button>
       </div>
-      <button class="btn" id="copiar">Copiar lista</button>
+      <div class="municipio-lista" id="municipio-lista"></div>
     </div>
 
-    <div class="collapse-group">
+    <div class="collapse-row">
       <button class="collapse-head" data-collapse="grupo">
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        Grupo
+        Grupo<span class="collapse-count" id="grupo-count"></span>
       </button>
-      <div class="panel-row chips collapse-body" id="grupo-chips"></div>
-    </div>
-
-    <div class="collapse-group">
       <button class="collapse-head" data-collapse="tipo">
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        Tipo de obra
+        Tipo de obra<span class="collapse-count" id="tipo-count"></span>
       </button>
-      <div class="panel-row chips collapse-body" id="tipo-chips"></div>
-    </div>
-
-    <div class="collapse-group">
       <button class="collapse-head" data-collapse="prazo">
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        Prazo
+        Prazo<span class="collapse-count" id="prazo-count"></span>
       </button>
-      <div class="panel-row chips collapse-body" id="prazo-chips">
-        <button class="chip active" data-prazo="todos">Todos os prazos</button>
-        <button class="chip" data-prazo="7">Até 7 dias</button>
-        <button class="chip" data-prazo="21">8 a 21 dias</button>
-        <button class="chip" data-prazo="mais">Mais adiante</button>
-      </div>
+    </div>
+    <div class="panel-row chips collapse-body" id="grupo-chips"></div>
+    <div class="panel-row chips collapse-body" id="tipo-chips"></div>
+    <div class="panel-row chips collapse-body" id="prazo-chips">
+      <button class="chip active" data-prazo="todos">Todos os prazos</button>
+      <button class="chip" data-prazo="7">Até 7 dias</button>
+      <button class="chip" data-prazo="21">8 a 21 dias</button>
+      <button class="chip" data-prazo="mais">Mais adiante</button>
     </div>
 
     <div class="panel-sub-label">Classificação</div>
@@ -166,6 +159,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612262253"></script>
+<script src="app.js?v=202612262315"></script>
 </body>
 </html>

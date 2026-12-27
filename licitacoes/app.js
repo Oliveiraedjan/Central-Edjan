@@ -205,6 +205,7 @@ function atualizarChipsGrupo(){
     if(!chip.dataset.grupo){ chip.classList.toggle('active', estado.grupos.size === 0); }
     else{ chip.classList.toggle('active', estado.grupos.has(chip.dataset.grupo)); }
   });
+  document.getElementById('grupo-count').textContent = estado.grupos.size > 0 ? `(${estado.grupos.size})` : '';
 }
 
 function montarChipsTipo(){
@@ -233,13 +234,19 @@ function atualizarChipsTipo(){
     if(!chip.dataset.tipo){ chip.classList.toggle('active', estado.tipos.size === 0); }
     else{ chip.classList.toggle('active', estado.tipos.has(chip.dataset.tipo)); }
   });
+  document.getElementById('tipo-count').textContent = estado.tipos.size > 0 ? `(${estado.tipos.size})` : '';
 }
 
-// Seções recolhíveis (Grupo / Tipo de obra / Prazo), fechadas por padrão
+const PRAZO_LABELS = { todos:'', '7':'Até 7 dias', '21':'8 a 21 dias', mais:'Mais adiante' };
+function atualizarResumoPrazo(){
+  document.getElementById('prazo-count').textContent = estado.prazo !== 'todos' ? `(${PRAZO_LABELS[estado.prazo]})` : '';
+}
+
+// Seções recolhíveis (Grupo / Tipo de obra / Prazo), fechadas por padrão, lado a lado
 document.querySelectorAll('.collapse-head').forEach(head=>{
   head.addEventListener('click', ()=>{
     head.classList.toggle('open');
-    const body = head.nextElementSibling;
+    const body = document.getElementById(head.dataset.collapse + '-chips');
     body.classList.toggle('open');
   });
 });
@@ -260,6 +267,7 @@ document.querySelectorAll('#prazo-chips .chip').forEach(chip=>{
     document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.remove('active'));
     chip.classList.add('active');
     estado.prazo = chip.dataset.prazo;
+    atualizarResumoPrazo();
     renderizar();
   });
 });
@@ -327,7 +335,7 @@ function renderizarTags(){
       onRemove: ()=>{ estado.periodoIni=''; estado.periodoFim=''; document.getElementById('f-periodo-ini').value=''; document.getElementById('f-periodo-fim').value=''; } });
   }
   estado.municipios.forEach(nome=>{
-    tags.push({ label: `Município: ${nome}`, onRemove: ()=>{ estado.municipios.delete(nome); renderizarTags(); renderizar(); } });
+    tags.push({ label: `Município: ${nome}`, onRemove: ()=>{ estado.municipios.delete(nome); renderizarTags(); renderizar(); renderizarListaMunicipios(); } });
   });
 
   if(tags.length === 0){ wrap.classList.remove('show'); return; }
@@ -382,36 +390,40 @@ function tentarCommitarPeriodo(){
 document.getElementById('f-periodo-ini').addEventListener('change', tentarCommitarPeriodo);
 document.getElementById('f-periodo-fim').addEventListener('change', tentarCommitarPeriodo);
 
-// Busca de município com sugestões (autocomplete nacional)
+// Busca de município nacional: lista com caixa de seleção, permite marcar vários sem reabrir
 const inputMunicipio = document.getElementById('busca-municipio');
-const sugestoesBox = document.getElementById('municipio-sugestoes');
+const municipioLista = document.getElementById('municipio-lista');
 
-inputMunicipio.addEventListener('input', e=>{
-  const termo = normalizar(e.target.value);
-  sugestoesBox.innerHTML = '';
-  if(termo.length < 2 || municipiosLista.length === 0){ sugestoesBox.classList.remove('show'); return; }
-  const encontrados = municipiosLista
-    .filter(m => normalizar(m.n).includes(termo))
-    .slice(0, 8);
-  if(encontrados.length === 0){ sugestoesBox.classList.remove('show'); return; }
-  encontrados.forEach(m=>{
-    const item = document.createElement('div');
-    item.className = 'sugestao-item';
-    item.textContent = `${m.n} - ${m.uf}`;
-    item.addEventListener('mousedown', ev=>{
-      ev.preventDefault();
-      estado.municipios.add(m.n);
-      inputMunicipio.value = '';
-      sugestoesBox.classList.remove('show');
+function renderizarListaMunicipios(){
+  const termo = normalizar(inputMunicipio.value);
+  municipioLista.innerHTML = '';
+
+  let encontrados = [];
+  if(termo.length >= 2 && municipiosLista.length > 0){
+    encontrados = municipiosLista.filter(m => normalizar(m.n).includes(termo)).slice(0, 25);
+  }
+  // municípios já marcados que não aparecem na busca atual continuam visíveis, no topo
+  const jaListados = new Set(encontrados.map(m=>m.n));
+  const marcadosForaDaBusca = municipiosLista.filter(m => estado.municipios.has(m.n) && !jaListados.has(m.n));
+  const itens = [...marcadosForaDaBusca, ...encontrados];
+
+  if(itens.length === 0){ municipioLista.classList.remove('show'); return; }
+  municipioLista.classList.add('show');
+
+  itens.forEach(m=>{
+    const row = document.createElement('label');
+    row.className = 'municipio-item';
+    const marcado = estado.municipios.has(m.n);
+    row.innerHTML = `<input type="checkbox" ${marcado ? 'checked' : ''}> ${m.n} <span class="muni-uf">${m.uf}</span>`;
+    row.querySelector('input').addEventListener('change', e=>{
+      if(e.target.checked) estado.municipios.add(m.n); else estado.municipios.delete(m.n);
       renderizarTags(); renderizar();
+      renderizarListaMunicipios();
     });
-    sugestoesBox.appendChild(item);
+    municipioLista.appendChild(row);
   });
-  sugestoesBox.classList.add('show');
-});
-inputMunicipio.addEventListener('blur', ()=>{
-  setTimeout(()=> sugestoesBox.classList.remove('show'), 120);
-});
+}
+inputMunicipio.addEventListener('input', renderizarListaMunicipios);
 
 // Filtros salvos
 function estadoParaFiltro(){
@@ -453,6 +465,7 @@ function aplicarFiltroSalvo(f){
   atualizarChipsGrupo();
   atualizarChipsTipo();
   document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.prazo === estado.prazo));
+  atualizarResumoPrazo();
   document.getElementById('raio-municipio').value = estado.raioMunicipio;
   document.getElementById('raio-km').value = estado.raioKm ?? '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
@@ -462,6 +475,7 @@ function aplicarFiltroSalvo(f){
 
   renderizarTags();
   renderizar();
+  renderizarListaMunicipios();
 }
 function carregarFiltrosSalvosSelect(){
   const sel = document.getElementById('filtros-salvos');
