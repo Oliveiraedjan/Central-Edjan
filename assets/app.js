@@ -204,6 +204,18 @@
   var sidebarNav = document.getElementById('sidebar-nav');
   var panelTitle = document.getElementById('panel-title');
   var panelContent = document.getElementById('panel-content');
+  var licitacoesEmbed = document.getElementById('licitacoes-embed');
+
+  function mostrarPanelContent(){
+    panelContent.hidden = false;
+    if (licitacoesEmbed) licitacoesEmbed.hidden = true;
+  }
+  function mostrarEmbed(embedKey){
+    if (embedKey === 'licitacoes' && licitacoesEmbed) {
+      panelContent.hidden = true;
+      licitacoesEmbed.hidden = false;
+    }
+  }
 
   if (sidebarLeftToggle) {
     sidebarLeftToggle.addEventListener('click', function(){
@@ -234,7 +246,7 @@
         { key:'pasta-obra', title:'Pasta padrão de obra', desc:'Organização documental da fase pós-certame', tag:'soon' }
     ]},
     { key:'licitacoes', title:'Licitações', items:[
-        { key:'relacao', title:'Relação de licitações', desc:'Monitoramento de certames na Paraíba, com filtros e métricas por grupo de obra', tag:'live', href:'licitacoes/' },
+        { key:'relacao', title:'Relação de licitações', desc:'Monitoramento de certames na Paraíba, com filtros e métricas por grupo de obra', tag:'live', embed:'licitacoes' },
         { key:'recursos', title:'Recursos administrativos', desc:'Acompanhamento de recursos e impugnações em andamento, com prazo até a decisão', tag:'soon' },
         { key:'acervo', title:'Acervo de jurisprudência', desc:'Decisões do TCU sobre licitações, organizadas por tema para consulta rápida', tag:'soon' },
         { key:'pasta-certame', title:'Pasta de certame', desc:'Estrutura documental padrão para organizar cada certame disputado', tag:'soon' }
@@ -334,6 +346,7 @@
     var cat = findCat(catKey);
     if (!cat) return;
     closeAllGroups();
+    mostrarPanelContent();
     panelTitle.textContent = cat.title;
     panelContent.innerHTML = cat.content || '';
     setActiveStates(catKey, null);
@@ -344,10 +357,13 @@
     if (!cat) return;
     var it = findItem(cat, itemKey);
     if (!it) return;
-    if (it.href) {
-      window.location.href = it.href;
+    if (it.embed) {
+      mostrarEmbed(it.embed);
+      panelTitle.textContent = cat.title + ' · ' + it.title;
+      setActiveStates(catKey, itemKey);
       return;
     }
+    mostrarPanelContent();
     panelTitle.textContent = cat.title + ' · ' + it.title;
     panelContent.innerHTML = itemDetailHtml(it);
     setActiveStates(catKey, itemKey);

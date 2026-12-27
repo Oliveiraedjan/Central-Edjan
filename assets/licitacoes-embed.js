@@ -1,0 +1,852 @@
+(function(){
+const GRUPOS_ORDEM = [
+  "Pavimentação e/ou Drenagem",
+  "Construções Diversas",
+  "Obras Mistas",
+  "Outras Obras",
+  "Observação"
+];
+
+// Categorias granulares do filtro "Tipo de obra", agrupadas por Grupo (igual ao
+// checklist original: grupo > categorias com contagem de certames).
+const CATEGORIAS_POR_GRUPO = {
+  "Pavimentação e/ou Drenagem": [
+    "Pav. em paralelepípedos",
+    "Pav. em paralelepípedos (Estr. Vicinais)",
+    "Drenagem",
+    "Passeio",
+    "Pav. em paralelepípedos + Drenagem"
+  ],
+  "Construções Diversas": [
+    "Reforma predial",
+    "Ampliação predial",
+    "Construção de prédio administrativo",
+    "Construção de escola",
+    "Construção de quadra poliesportiva",
+    "Construção de portal",
+    "Construção de praça",
+    "Reforma de praça",
+    "Construção de posto de saúde",
+    "Construção de Campo de Futebol",
+    "Reforma de Campo de Futebol",
+    "Construção em estrutura metálica",
+    "Reforma de Campo de Futebol + Ampliação predial",
+    "Reforma predial + Ampliação predial"
+  ],
+  "Obras Mistas": [
+    "Praça e Urbanização"
+  ],
+  "Outras Obras": [
+    "Serviços de Manutenção"
+  ],
+  "Observação": [
+    "Obra de Arte Especial (Ponte)"
+  ]
+};
+
+// Tipo de obra: classificação reduzida (para a futura lista de WhatsApp — o objeto
+// do contrato costuma ser longo, então a empresa usa esse resumo pra decidir se
+// participa). Uma categoria composta ("X + Y") pode pertencer a mais de um tipo.
+const TIPOS_OBRA_ORDEM = [
+  "Pavimentação",
+  "Drenagem",
+  "Saneamento",
+  "Edificação Escolar",
+  "Edificação de Saúde",
+  "Praça e Urbanização",
+  "Obra de Arte Especial (Ponte)",
+  "Serviços de Manutenção",
+  "Outras Edificações"
+];
+
+const MODALIDADES_ORDEM = [
+  "Pregão",
+  "Concorrência",
+  "Concurso",
+  "Leilão",
+  "Diálogo Competitivo",
+  "Dispensa de Licitação",
+  "Inexigibilidade",
+  "Credenciamento"
+];
+
+// Classificação de como o certame é disputado. Hoje é atribuída manualmente nos
+// dados de exemplo; quando o robô de coleta real existir, ele deve preencher este
+// campo lendo o edital/aviso em busca de termos como "sede da Prefeitura", "CPL",
+// "Comissão Permanente de Licitação" (=> Presencial) ou um link de portal eletrônico
+// (=> Portal de compras públicas).
+const PORTAIS_ORDEM = [
+  "Portal de compras públicas",
+  "Presencial",
+  "Licitanet",
+  "BNC",
+  "BLL",
+  "Outros"
+];
+
+const UFS_ORDEM = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
+  "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"
+];
+
+const DISCARD_KEY = "licitacoes_descartados";
+const FILTROS_SALVOS_KEY = "licitacoes_filtros_salvos";
+
+let dados = [];
+let municipiosLista = []; // [{i,n,uf,lat,lon}, ...] todo o Brasil
+let municipiosCoords = new Map(); // nome normalizado -> {lat, lon}
+
+let estado = {
+  ufs: new Set(),
+  objeto: "",
+  orgao: "",
+  periodoIni: "",
+  periodoFim: "",
+  municipios: new Set(),
+  modalidades: new Set(),
+  grupos: new Set(),
+  categorias: new Set(),
+  portais: new Set(),
+  raioMunicipio: "",
+  raioKm: null,
+  ordenarPor: "data",
+  mostrarDescartados: false
+};
+
+function normalizar(texto){
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function lerDescartados(){
+  try{ return new Set(JSON.parse(localStorage.getItem(DISCARD_KEY) || "[]")); }
+  catch(e){ return new Set(); }
+}
+function salvarDescartados(set){
+  try{ localStorage.setItem(DISCARD_KEY, JSON.stringify([...set])); }
+  catch(e){ /* ambiente sem localStorage: segue sem persistir */ }
+}
+let descartados = lerDescartados();
+
+function lerFiltrosSalvos(){
+  try{ return JSON.parse(localStorage.getItem(FILTROS_SALVOS_KEY) || "{}"); }
+  catch(e){ return {}; }
+}
+function salvarFiltrosSalvos(obj){
+  try{ localStorage.setItem(FILTROS_SALVOS_KEY, JSON.stringify(obj)); }
+  catch(e){ /* ambiente sem localStorage: segue sem persistir */ }
+}
+
+function formatarMoeda(v){
+  return v.toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:0 });
+}
+function formatarData(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}`;
+}
+function formatarDataCurta(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}`;
+}
+// Distância em linha reta (fórmula de Haversine), em km
+function distanciaKm(lat1, lon1, lat2, lon2){
+  const R = 6371;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function coordsDe(nomeMunicipio){
+  return municipiosCoords.get(normalizar(nomeMunicipio)) || null;
+}
+function distanciaAteReferencia(nomeMunicipio){
+  if(!estado.raioMunicipio) return null;
+  const ref = coordsDe(estado.raioMunicipio);
+  const alvo = coordsDe(nomeMunicipio);
+  if(!ref || !alvo) return null;
+  return distanciaKm(ref.lat, ref.lon, alvo.lat, alvo.lon);
+}
+
+async function carregar(){
+  const btn = document.getElementById('atualizar');
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = 'Atualizando…';
+  try{
+    const [respCertames, respMunicipios] = await Promise.all([
+      fetch('data/certames.json', { cache: 'no-store' }),
+      municipiosLista.length === 0 ? fetch('data/municipios-brasil.json', { cache: 'no-store' }) : Promise.resolve(null)
+    ]);
+    const json = await respCertames.json();
+    dados = json.certames || [];
+
+    if(respMunicipios){
+      const jsonMun = await respMunicipios.json();
+      municipiosLista = jsonMun.municipios || [];
+      municipiosLista.forEach(m=>{
+        municipiosCoords.set(normalizar(m.n), { lat: m.lat, lon: m.lon });
+      });
+    }
+
+    // Mostra o momento real em que os dados foram buscados agora, não um campo fixo do arquivo
+    // (o arquivo de dados ainda é um placeholder, sem automação real de coleta).
+    document.getElementById('top-updated').textContent = new Date().toLocaleString('pt-BR');
+  }catch(e){
+    document.getElementById('resultados').innerHTML =
+      '<p class="empty">Não consegui carregar os dados agora. Tente recarregar a página.</p>';
+    btn.disabled = false;
+    btn.innerHTML = original;
+    return;
+  }
+  montarChipsGrupo();
+  montarChipsTipo();
+  montarChipsModalidade();
+  montarChipsPortal();
+  montarChipsUf();
+  renderizarListaFiltrosSalvos();
+  renderizarTags();
+  renderizar();
+  btn.disabled = false;
+  btn.innerHTML = original;
+}
+
+function montarChipsUf(){
+  const wrap = document.getElementById('uf-chips');
+  wrap.innerHTML = '';
+  const todas = document.createElement('button');
+  todas.className = 'chip active';
+  todas.textContent = 'Todas';
+  todas.onclick = () => { estado.ufs.clear(); atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); renderizarListaRaioMunicipio(); };
+  wrap.appendChild(todas);
+  UFS_ORDEM.forEach(uf=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = uf;
+    chip.dataset.uf = uf;
+    chip.onclick = () => {
+      if(estado.ufs.has(uf)) estado.ufs.delete(uf); else estado.ufs.add(uf);
+      atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); renderizarListaRaioMunicipio();
+    };
+    wrap.appendChild(chip);
+  });
+}
+function atualizarChipsUf(){
+  const wrap = document.getElementById('uf-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.uf){ chip.classList.toggle('active', estado.ufs.size === 0); }
+    else{ chip.classList.toggle('active', estado.ufs.has(chip.dataset.uf)); }
+  });
+  document.getElementById('uf-count').textContent = estado.ufs.size > 0 ? `(${estado.ufs.size})` : '';
+}
+
+// Município de referência (raio de distância): mesmo layout de lista do campo Município,
+// mas seleção única (radio) e restrita às UFs marcadas no filtro principal.
+const inputRaioMunicipio = document.getElementById('busca-raio-municipio');
+const raioMunicipioLista = document.getElementById('raio-municipio-lista');
+
+function renderizarListaRaioMunicipio(){
+  const termo = normalizar(inputRaioMunicipio.value);
+  raioMunicipioLista.innerHTML = '';
+  const base = estado.ufs.size > 0 ? municipiosLista.filter(m => estado.ufs.has(m.uf)) : municipiosLista;
+  const filtrados = (termo ? base.filter(m => normalizar(m.n).includes(termo)) : base)
+    .slice()
+    .sort((a,b) => a.n.localeCompare(b.n, 'pt-BR'));
+
+  filtrados.forEach(m=>{
+    const row = document.createElement('label');
+    row.className = 'municipio-item';
+    const marcado = estado.raioMunicipio === m.n;
+    row.innerHTML = `<input type="radio" name="raio-municipio-radio" ${marcado ? 'checked' : ''}> ${m.n} <span class="muni-uf">${m.uf}</span>`;
+    row.querySelector('input').addEventListener('change', ()=>{
+      estado.raioMunicipio = m.n;
+      atualizarResumoRaioMunicipio();
+      renderizar();
+      renderizarListaRaioMunicipio();
+    });
+    raioMunicipioLista.appendChild(row);
+  });
+}
+function atualizarResumoRaioMunicipio(){
+  document.getElementById('raio-municipio-count').textContent = estado.raioMunicipio ? `(${estado.raioMunicipio})` : '';
+}
+inputRaioMunicipio.addEventListener('input', renderizarListaRaioMunicipio);
+
+function montarChipsGrupo(){
+  const wrap = document.getElementById('grupo-chips');
+  wrap.innerHTML = '';
+  const todos = document.createElement('button');
+  todos.className = 'chip active';
+  todos.textContent = 'Todos os grupos';
+  todos.onclick = () => { estado.grupos.clear(); atualizarChipsGrupo(); renderizarTags(); renderizar(); };
+  wrap.appendChild(todos);
+  GRUPOS_ORDEM.forEach(g=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = g;
+    chip.dataset.grupo = g;
+    chip.onclick = () => {
+      if(estado.grupos.has(g)) estado.grupos.delete(g); else estado.grupos.add(g);
+      atualizarChipsGrupo(); renderizarTags(); renderizar();
+    };
+    wrap.appendChild(chip);
+  });
+}
+function atualizarChipsGrupo(){
+  const wrap = document.getElementById('grupo-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.grupo){ chip.classList.toggle('active', estado.grupos.size === 0); }
+    else{ chip.classList.toggle('active', estado.grupos.has(chip.dataset.grupo)); }
+  });
+  document.getElementById('grupo-count').textContent = estado.grupos.size > 0 ? `(${estado.grupos.size})` : '';
+}
+
+function montarChipsTipo(){
+  const wrap = document.getElementById('tipo-chips');
+  wrap.innerHTML = '';
+
+  const todos = document.createElement('button');
+  todos.className = 'chip active categoria-todos';
+  todos.textContent = 'Todas as categorias';
+  todos.onclick = () => { estado.categorias.clear(); atualizarChipsTipo(); renderizarTags(); renderizar(); };
+  wrap.appendChild(todos);
+
+  const dica = document.createElement('p');
+  dica.className = 'categoria-dica';
+  dica.textContent = 'Marque categorias. Número indica quantidade de certames.';
+  wrap.appendChild(dica);
+
+  let grupoIndex = 0;
+  GRUPOS_ORDEM.forEach(grupo=>{
+    const categorias = CATEGORIAS_POR_GRUPO[grupo] || [];
+    if(categorias.length === 0) return;
+    grupoIndex++;
+
+    const titulo = document.createElement('p');
+    titulo.className = 'categoria-grupo-title';
+    titulo.textContent = `Grupo ${grupoIndex} — ${grupo}`;
+    wrap.appendChild(titulo);
+
+    const grid = document.createElement('div');
+    grid.className = 'categoria-grid';
+    categorias.forEach(cat=>{
+      const n = dados.filter(c => c.categoria === cat).length;
+      const label = document.createElement('label');
+      label.className = 'categoria-item';
+      label.dataset.categoria = cat;
+      label.innerHTML = `<input type="checkbox"><span class="categoria-nome">${cat}</span><span class="categoria-n">${n}</span>`;
+      label.querySelector('input').addEventListener('change', ()=>{
+        if(estado.categorias.has(cat)) estado.categorias.delete(cat); else estado.categorias.add(cat);
+        atualizarChipsTipo(); renderizarTags(); renderizar();
+      });
+      grid.appendChild(label);
+    });
+    wrap.appendChild(grid);
+  });
+}
+function atualizarChipsTipo(){
+  const wrap = document.getElementById('tipo-chips');
+  const todos = wrap.querySelector('.categoria-todos');
+  if(todos) todos.classList.toggle('active', estado.categorias.size === 0);
+  wrap.querySelectorAll('.categoria-item').forEach(item=>{
+    const marcado = estado.categorias.has(item.dataset.categoria);
+    item.classList.toggle('active', marcado);
+    const cb = item.querySelector('input');
+    if(cb) cb.checked = marcado;
+  });
+  document.getElementById('tipo-count').textContent = estado.categorias.size > 0 ? `(${estado.categorias.size})` : '';
+}
+
+function montarChipsModalidade(){
+  const wrap = document.getElementById('modalidade-chips');
+  wrap.innerHTML = '';
+  const todos = document.createElement('button');
+  todos.className = 'chip active';
+  todos.textContent = 'Todas as modalidades';
+  todos.onclick = () => { estado.modalidades.clear(); atualizarChipsModalidade(); renderizarTags(); renderizar(); };
+  wrap.appendChild(todos);
+  MODALIDADES_ORDEM.forEach(m=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = m;
+    chip.dataset.modalidade = m;
+    chip.onclick = () => {
+      if(estado.modalidades.has(m)) estado.modalidades.delete(m); else estado.modalidades.add(m);
+      atualizarChipsModalidade(); renderizarTags(); renderizar();
+    };
+    wrap.appendChild(chip);
+  });
+}
+function atualizarChipsModalidade(){
+  const wrap = document.getElementById('modalidade-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.modalidade){ chip.classList.toggle('active', estado.modalidades.size === 0); }
+    else{ chip.classList.toggle('active', estado.modalidades.has(chip.dataset.modalidade)); }
+  });
+  document.getElementById('modalidade-count').textContent = estado.modalidades.size > 0 ? `(${estado.modalidades.size})` : '';
+}
+
+function montarChipsPortal(){
+  const wrap = document.getElementById('portal-chips');
+  wrap.innerHTML = '';
+  const todos = document.createElement('button');
+  todos.className = 'chip active';
+  todos.textContent = 'Todos';
+  todos.onclick = () => { estado.portais.clear(); atualizarChipsPortal(); renderizarTags(); renderizar(); };
+  wrap.appendChild(todos);
+  PORTAIS_ORDEM.forEach(p=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = p;
+    chip.dataset.portal = p;
+    chip.onclick = () => {
+      if(estado.portais.has(p)) estado.portais.delete(p); else estado.portais.add(p);
+      atualizarChipsPortal(); renderizarTags(); renderizar();
+    };
+    wrap.appendChild(chip);
+  });
+}
+function atualizarChipsPortal(){
+  const wrap = document.getElementById('portal-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.portal){ chip.classList.toggle('active', estado.portais.size === 0); }
+    else{ chip.classList.toggle('active', estado.portais.has(chip.dataset.portal)); }
+  });
+  document.getElementById('portal-count').textContent = estado.portais.size > 0 ? `(${estado.portais.size})` : '';
+}
+
+// Seções recolhíveis (Modalidade / Grupo / Tipo de obra / Portal), fechadas por padrão, lado a lado
+document.querySelectorAll('.collapse-head').forEach(head=>{
+  head.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const body = document.getElementById(head.dataset.collapse + '-chips');
+    const vaiAbrir = !head.classList.contains('open');
+    // fecha os outros grupos abertos antes de abrir este
+    document.querySelectorAll('.collapse-head.open').forEach(h=>{ if(h !== head) h.classList.remove('open'); });
+    document.querySelectorAll('.collapse-body.open').forEach(b=>{ if(b !== body) b.classList.remove('open'); });
+    head.classList.toggle('open', vaiAbrir);
+    body.classList.toggle('open', vaiAbrir);
+    // Município (principal e o de referência do raio): a lista já aparece inteira ao clicar
+    if(vaiAbrir && head.dataset.collapse === 'municipio'){
+      renderizarListaMunicipios();
+      document.getElementById('busca-municipio').focus();
+    }
+    if(vaiAbrir && head.dataset.collapse === 'raio-municipio'){
+      renderizarListaRaioMunicipio();
+      document.getElementById('busca-raio-municipio').focus();
+    }
+    if(vaiAbrir && head.dataset.collapse === 'filtros-salvos'){
+      renderizarListaFiltrosSalvos();
+    }
+  });
+});
+// Clicar fora de qualquer grupo recolhível (incluindo UF e Município) fecha o que estiver aberto
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.dd-wrap')){
+    document.querySelectorAll('.collapse-head.open').forEach(h=>h.classList.remove('open'));
+    document.querySelectorAll('.collapse-body.open').forEach(b=>b.classList.remove('open'));
+  }
+});
+
+// Recolher/expandir a caixa inteira de "Pesquisa de certames"
+const painelPesquisaToggle = document.getElementById('painel-pesquisa-toggle');
+const painelPesquisaBody = document.getElementById('painel-pesquisa-body');
+if(painelPesquisaToggle && painelPesquisaBody){
+  painelPesquisaToggle.addEventListener('click', ()=>{
+    const recolhido = painelPesquisaBody.classList.toggle('recolhido');
+    painelPesquisaToggle.classList.toggle('recolhido', recolhido);
+  });
+}
+
+// Classificação (Data / Distância) e painel de raio
+document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    estado.ordenarPor = chip.dataset.ordenar;
+    document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
+    renderizar();
+  });
+});
+
+const btnMostrarTudo = document.getElementById('mostrar-descartados');
+const spanToggleEstado = document.getElementById('toggle-filtros-estado');
+function atualizarToggleMostrarTudo(){
+  // estado.mostrarDescartados == true significa "filtros desligados" (mostra tudo).
+  // Verde + "Ligado" é o padrão (filtros ativos); vermelho + "Desligado" ignora os filtros.
+  const filtrosLigados = !estado.mostrarDescartados;
+  btnMostrarTudo.classList.toggle('on', filtrosLigados);
+  btnMostrarTudo.setAttribute('aria-checked', String(filtrosLigados));
+  spanToggleEstado.textContent = filtrosLigados ? 'Ligado' : 'Desligado';
+}
+btnMostrarTudo.addEventListener('click', ()=>{
+  estado.mostrarDescartados = !estado.mostrarDescartados;
+  atualizarToggleMostrarTudo();
+  renderizar();
+});
+document.getElementById('atualizar').addEventListener('click', ()=> carregar());
+document.getElementById('copiar').addEventListener('click', async ()=>{
+  const visiveis = filtrarDados().filter(c => !descartados.has(c.id));
+  const texto = visiveis.map(c =>
+    `${formatarData(c.data_sessao)} · ${c.municipio} · ${c.objeto} · ${formatarMoeda(c.valor_estimado)}`
+  ).join('\n');
+  try{
+    await navigator.clipboard.writeText(texto);
+    const btn = document.getElementById('copiar');
+    const original = btn.textContent;
+    btn.textContent = 'Copiado!';
+    setTimeout(()=> btn.textContent = original, 1500);
+  }catch(e){ /* navegador recusou a cópia automática */ }
+});
+
+// Raio de distância
+document.getElementById('raio-km').addEventListener('input', e=>{
+  const v = parseFloat(e.target.value);
+  estado.raioKm = isNaN(v) ? null : v;
+  document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.remove('active'));
+  renderizar();
+});
+document.querySelectorAll('.raio-quick .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    estado.raioKm = parseFloat(chip.dataset.km);
+    document.getElementById('raio-km').value = chip.dataset.km;
+    renderizar();
+  });
+});
+document.getElementById('limpar-raio').addEventListener('click', ()=>{
+  estado.raioMunicipio = '';
+  estado.raioKm = null;
+  atualizarResumoRaioMunicipio();
+  renderizarListaRaioMunicipio();
+  document.getElementById('raio-km').value = '';
+  document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.remove('active'));
+  renderizar();
+});
+
+// ---- Bloco de filtros do processo (UF, Objeto, Órgão, Modalidade, Período) + tags ----
+
+function renderizarTags(){
+  const wrap = document.getElementById('tags-ativas');
+  wrap.innerHTML = '';
+  const tags = [];
+
+  // Objeto, Órgão, Período e Modalidade/Grupo/Tipo de obra não geram tag: o valor fica visível
+  // no próprio campo (Objeto/Órgão/Período) ou no resumo do botão (Modalidade/Grupo/Tipo).
+  // Só UF (seleção única) e Município (lista) aparecem aqui, e Município usa sua própria lista,
+  // não uma tag — então só UF, de fato, sobra como tag.
+  estado.ufs.forEach(uf=>{
+    tags.push({ label: `UF: ${uf}`, onRemove: ()=>{ estado.ufs.delete(uf); atualizarChipsUf(); renderizarListaMunicipios(); renderizarListaRaioMunicipio(); } });
+  });
+  estado.municipios.forEach(nome=>{
+    tags.push({ label: nome, onRemove: ()=>{ estado.municipios.delete(nome); atualizarResumoMunicipio(); renderizarListaMunicipios(); } });
+  });
+
+  if(tags.length === 0){ wrap.classList.remove('show'); return; }
+  wrap.classList.add('show');
+
+  tags.forEach(t=>{
+    const el = document.createElement('span');
+    el.className = 'tag-filtro';
+    el.innerHTML = `${t.label} <button class="tag-x" aria-label="Remover">×</button>`;
+    el.querySelector('.tag-x').addEventListener('click', ()=>{
+      t.onRemove();
+      renderizarTags();
+      renderizar();
+    });
+    wrap.appendChild(el);
+  });
+}
+
+// Objeto, Órgão e Período filtram ao vivo, direto do valor do campo — sem Enter, sem tag,
+// sem limpar o campo depois (o valor digitado continua visível, como você pediu).
+document.getElementById('f-objeto').addEventListener('input', e=>{
+  estado.objeto = e.target.value;
+  renderizar();
+});
+document.getElementById('f-orgao').addEventListener('input', e=>{
+  estado.orgao = e.target.value;
+  renderizar();
+});
+document.getElementById('f-periodo-ini').addEventListener('change', e=>{
+  estado.periodoIni = e.target.value;
+  renderizar();
+});
+document.getElementById('f-periodo-fim').addEventListener('change', e=>{
+  estado.periodoFim = e.target.value;
+  renderizar();
+});
+
+// Busca de município nacional: lista com caixa de seleção, permite marcar vários sem reabrir
+const inputMunicipio = document.getElementById('busca-municipio');
+const municipioLista = document.getElementById('municipio-lista');
+
+function criarLinhaMunicipio(m, marcado){
+  const row = document.createElement('label');
+  row.className = 'municipio-item';
+  row.innerHTML = `<input type="checkbox" ${marcado ? 'checked' : ''}> ${m.n} <span class="muni-uf">${m.uf}</span>`;
+  row.querySelector('input').addEventListener('change', e=>{
+    if(e.target.checked) estado.municipios.add(m.n); else estado.municipios.delete(m.n);
+    atualizarResumoMunicipio();
+    renderizarTags();
+    renderizar();
+    renderizarListaMunicipios();
+  });
+  return row;
+}
+
+function renderizarListaMunicipios(){
+  const termo = normalizar(inputMunicipio.value);
+  municipioLista.innerHTML = '';
+
+  // Se uma UF estiver selecionada, a lista de municípios fica restrita a ela
+  const base = estado.ufs.size > 0 ? municipiosLista.filter(m => estado.ufs.has(m.uf)) : municipiosLista;
+  const filtrados = (termo ? base.filter(m => normalizar(m.n).includes(termo)) : base)
+    .slice()
+    .sort((a,b) => a.n.localeCompare(b.n, 'pt-BR'));
+
+  // Linha mestre: marca/desmarca de uma vez todos os municípios visíveis na busca atual
+  const todosMarcados = filtrados.length > 0 && filtrados.every(m => estado.municipios.has(m.n));
+  const linhaTodos = document.createElement('label');
+  linhaTodos.className = 'municipio-item municipio-todos';
+  linhaTodos.innerHTML = `<input type="checkbox" ${todosMarcados ? 'checked' : ''}> <strong>Selecionar todos</strong>`;
+  linhaTodos.querySelector('input').addEventListener('change', e=>{
+    if(e.target.checked) filtrados.forEach(m => estado.municipios.add(m.n));
+    else filtrados.forEach(m => estado.municipios.delete(m.n));
+    atualizarResumoMunicipio();
+    renderizarTags();
+    renderizar();
+    renderizarListaMunicipios();
+  });
+  municipioLista.appendChild(linhaTodos);
+
+  // Selecionados primeiro (para ver rápido quem já foi marcado), depois os demais — cada grupo em ordem alfabética
+  const selecionados = filtrados.filter(m => estado.municipios.has(m.n));
+  const naoSelecionados = filtrados.filter(m => !estado.municipios.has(m.n));
+
+  if(selecionados.length > 0){
+    const divisor = document.createElement('div');
+    divisor.className = 'municipio-divisor';
+    divisor.textContent = `Selecionados (${selecionados.length})`;
+    municipioLista.appendChild(divisor);
+    selecionados.forEach(m => municipioLista.appendChild(criarLinhaMunicipio(m, true)));
+  }
+  if(naoSelecionados.length > 0){
+    if(selecionados.length > 0){
+      const divisor2 = document.createElement('div');
+      divisor2.className = 'municipio-divisor';
+      divisor2.textContent = 'Todos os municípios';
+      municipioLista.appendChild(divisor2);
+    }
+    naoSelecionados.forEach(m => municipioLista.appendChild(criarLinhaMunicipio(m, false)));
+  }
+}
+function atualizarResumoMunicipio(){
+  document.getElementById('municipio-count').textContent = estado.municipios.size > 0 ? `(${estado.municipios.size})` : '';
+}
+inputMunicipio.addEventListener('input', renderizarListaMunicipios);
+
+// Filtros salvos
+function estadoParaFiltro(){
+  return {
+    ufs: [...estado.ufs],
+    objeto: estado.objeto,
+    orgao: estado.orgao,
+    modalidades: [...estado.modalidades],
+    periodoIni: estado.periodoIni,
+    periodoFim: estado.periodoFim,
+    municipios: [...estado.municipios],
+    grupos: [...estado.grupos],
+    categorias: [...estado.categorias],
+    portais: [...estado.portais],
+    raioMunicipio: estado.raioMunicipio,
+    raioKm: estado.raioKm,
+    ordenarPor: estado.ordenarPor,
+    mostrarDescartados: estado.mostrarDescartados
+  };
+}
+function aplicarFiltroSalvo(f){
+  // compatível com filtros salvos antigos (campo único "uf"/"modalidade", e "prazo" que não existe mais)
+  estado.ufs = new Set(f.ufs || (f.uf ? [f.uf] : []));
+  estado.objeto = f.objeto || '';
+  estado.orgao = f.orgao || '';
+  estado.modalidades = new Set(f.modalidades || (f.modalidade ? [f.modalidade] : []));
+  estado.periodoIni = f.periodoIni || '';
+  estado.periodoFim = f.periodoFim || '';
+  estado.municipios = new Set(f.municipios || []);
+  estado.grupos = new Set(f.grupos || []);
+  estado.categorias = new Set(f.categorias || f.tipos || []);
+  estado.portais = new Set(f.portais || []);
+  estado.raioMunicipio = f.raioMunicipio || '';
+  estado.raioKm = f.raioKm ?? null;
+  estado.ordenarPor = f.ordenarPor || 'data';
+  estado.mostrarDescartados = !!f.mostrarDescartados;
+
+  document.getElementById('f-objeto').value = estado.objeto;
+  document.getElementById('f-orgao').value = estado.orgao;
+  document.getElementById('f-periodo-ini').value = estado.periodoIni;
+  document.getElementById('f-periodo-fim').value = estado.periodoFim;
+  atualizarChipsUf();
+  atualizarChipsGrupo();
+  atualizarChipsTipo();
+  atualizarChipsModalidade();
+  atualizarChipsPortal();
+  atualizarResumoRaioMunicipio();
+  renderizarListaRaioMunicipio();
+  document.getElementById('raio-km').value = estado.raioKm ?? '';
+  document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
+  document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.ordenar === estado.ordenarPor));
+  document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
+  atualizarToggleMostrarTudo();
+
+  renderizarTags();
+  renderizar();
+  renderizarListaMunicipios();
+}
+function renderizarListaFiltrosSalvos(){
+  const wrap = document.getElementById('filtros-salvos-chips');
+  const salvos = lerFiltrosSalvos();
+  const nomes = Object.keys(salvos).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  wrap.innerHTML = '';
+  if(nomes.length === 0){
+    wrap.innerHTML = '<div class="filtros-salvos-vazio">Nenhum filtro salvo ainda.</div>';
+  } else {
+    nomes.forEach(nome=>{
+      const row = document.createElement('div');
+      row.className = 'filtro-salvo-item';
+      row.innerHTML = `<span class="filtro-salvo-nome">${nome}</span><button type="button" class="filtro-salvo-excluir" title="Excluir">×</button>`;
+      row.querySelector('.filtro-salvo-nome').addEventListener('click', ()=>{
+        aplicarFiltroSalvo(salvos[nome]);
+        document.querySelectorAll('.collapse-head.open').forEach(h=>h.classList.remove('open'));
+        document.querySelectorAll('.collapse-body.open').forEach(b=>b.classList.remove('open'));
+      });
+      row.querySelector('.filtro-salvo-excluir').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const atuais = lerFiltrosSalvos();
+        delete atuais[nome];
+        salvarFiltrosSalvos(atuais);
+        renderizarListaFiltrosSalvos();
+      });
+      wrap.appendChild(row);
+    });
+  }
+  document.getElementById('filtros-salvos-count').textContent = nomes.length > 0 ? `(${nomes.length})` : '';
+}
+document.getElementById('salvar-filtro').addEventListener('click', ()=>{
+  const nome = prompt('Nome para este filtro (ex.: "Empresa Costa e Silva"):');
+  if(!nome) return;
+  const salvos = lerFiltrosSalvos();
+  salvos[nome] = estadoParaFiltro();
+  salvarFiltrosSalvos(salvos);
+  renderizarListaFiltrosSalvos();
+});
+
+function filtrarDados(){
+  return dados.filter(c=>{
+    if(estado.ufs.size > 0 && !estado.ufs.has(c.uf)) return false;
+    if(estado.objeto && !normalizar(c.objeto).includes(normalizar(estado.objeto))) return false;
+    if(estado.orgao && !normalizar(c.orgao || '').includes(normalizar(estado.orgao))) return false;
+    if(estado.modalidades.size > 0 && !estado.modalidades.has(c.modalidade)) return false;
+    if(estado.portais.size > 0 && !estado.portais.has(c.portal)) return false;
+    if(estado.periodoIni && c.data_sessao < estado.periodoIni) return false;
+    if(estado.periodoFim && c.data_sessao > estado.periodoFim) return false;
+    if(estado.municipios.size > 0 && !estado.municipios.has(c.municipio)) return false;
+    if(estado.grupos.size > 0 && !estado.grupos.has(c.grupo)) return false;
+    if(estado.categorias.size > 0 && !estado.categorias.has(c.categoria)) return false;
+    if(estado.ordenarPor === 'distancia' && estado.raioMunicipio && estado.raioKm){
+      const dist = distanciaAteReferencia(c.municipio);
+      if(dist === null || dist > estado.raioKm) return false;
+    }
+    return true;
+  });
+}
+
+function renderizarMetricas(filtrados){
+  const incluidos = estado.mostrarDescartados ? filtrados : filtrados.filter(c => !descartados.has(c.id));
+  const municipios = new Set(incluidos.map(c=>c.municipio));
+  const total = incluidos.reduce((s,c)=> s + c.valor_estimado, 0);
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="value">${incluidos.length}</div><div class="label">certames na lista</div></div>
+    <div class="metric"><div class="value">${municipios.size}</div><div class="label">municípios</div></div>
+    <div class="metric"><div class="value">${formatarMoeda(total)}</div><div class="label">valor estimado total</div></div>
+  `;
+}
+
+function renderizar(){
+  // "Mostrar tudo" ignora todos os filtros ativos (UF, município, modalidade, objeto, período etc.)
+  // e também os certames marcados como descartados.
+  const filtrados = estado.mostrarDescartados ? dados.slice() : filtrarDados();
+  renderizarMetricas(filtrados);
+
+  const visiveis = estado.mostrarDescartados
+    ? filtrados
+    : filtrados.filter(c => !descartados.has(c.id));
+
+  const wrap = document.getElementById('resultados');
+  wrap.innerHTML = '';
+
+  if(visiveis.length === 0){
+    wrap.innerHTML = '<p class="empty">Nenhum certame encontrado com esses filtros.</p>';
+    return;
+  }
+
+  const usaDistancia = estado.ordenarPor === 'distancia' && estado.raioMunicipio;
+  const ordenarItens = (lista) => {
+    if(usaDistancia){
+      return lista.sort((a,b)=>{
+        const da = distanciaAteReferencia(a.municipio);
+        const db = distanciaAteReferencia(b.municipio);
+        if(da === null) return 1;
+        if(db === null) return -1;
+        return da - db;
+      });
+    }
+    return lista.sort((a,b)=> a.data_sessao.localeCompare(b.data_sessao));
+  };
+
+  GRUPOS_ORDEM.forEach(grupo=>{
+    const doGrupo = ordenarItens(visiveis.filter(c => c.grupo === grupo));
+    if(doGrupo.length === 0) return;
+
+    const section = document.createElement('div');
+    section.className = 'grupo-section';
+    section.innerHTML = `<p class="grupo-title">${grupo} <span class="n">(${doGrupo.length})</span></p>`;
+
+    doGrupo.forEach(c=>{
+      const isDiscarded = descartados.has(c.id);
+      const dist = usaDistancia ? distanciaAteReferencia(c.municipio) : null;
+      const card = document.createElement('div');
+      card.className = 'certame' + (isDiscarded ? ' discarded' : '');
+      card.innerHTML = `
+        <div class="date">${formatarData(c.data_sessao)}</div>
+        <div class="body">
+          <div class="linha-principal">${c.municipio}${c.uf ? `/${c.uf}` : ''}${dist !== null ? ` <span class="dist">· ${dist.toFixed(0)} km</span>` : ''} - ${c.objeto} - <span class="valor">${formatarMoeda(c.valor_estimado)}</span></div>
+          <div class="meta">
+            ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
+            ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}
+            ${c.categoria ? `<span class="src-tag tipo-tag">${c.categoria}</span>` : ''}
+            ${c.portal ? `<span class="src-tag portal-tag">${c.portal}</span>` : ''}
+            ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
+          </div>
+        </div>
+        <div class="actions">
+          ${isDiscarded
+            ? '<button class="action-btn include">Incluir</button>'
+            : '<button class="action-btn discard">Descartar</button>'}
+        </div>
+      `;
+      const btn = card.querySelector('.action-btn');
+      btn.addEventListener('click', ()=>{
+        if(isDiscarded) descartados.delete(c.id); else descartados.add(c.id);
+        salvarDescartados(descartados);
+        renderizar();
+      });
+      section.appendChild(card);
+    });
+    wrap.appendChild(section);
+  });
+}
+
+carregar();
+
+})();
