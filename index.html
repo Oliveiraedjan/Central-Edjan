@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612270900";
+  var BUILD = "202612271000";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612270900">
+<link rel="stylesheet" href="assets/style.css?v=202612271000">
 </head>
 <body>
 
@@ -50,7 +50,7 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612270900" alt="Edjan Cunha"></div>
+    <div class="mark"><img src="assets/avatar.png?v=202612271000" alt="Edjan Cunha"></div>
     <h1>Edjan de Oliveira Cunha</h1>
     <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1</p>
     <p class="credentials">João Pessoa/PB</p>
@@ -77,6 +77,22 @@
         <h3>Exemplo de acesso</h3>
         <p>Visualize o painel com uma empresa fictícia, sem necessidade de chave de acesso.</p>
         <button id="btn-ver-exemplo" class="btn-secondary">Ver exemplo</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="acesso-profissional" class="content-section" hidden>
+    <h2>Acesso profissional</h2>
+    <div class="client-grid">
+      <div class="client-card">
+        <h3>Editar perfil</h3>
+        <p>Atualize sua foto e o texto de "Quem sou" exibidos na home.</p>
+        <button id="btn-editar-perfil" class="btn-secondary">Editar perfil</button>
+      </div>
+      <div class="client-card">
+        <h3>Área de trabalho</h3>
+        <p>Acesse o painel profissional com seus módulos de trabalho.</p>
+        <button id="btn-acessar-painel" class="btn-secondary">Acessar área de trabalho</button>
       </div>
     </div>
   </section>
@@ -121,6 +137,31 @@
   </main>
 </div>
 
+<!-- ===== Editar perfil ===== -->
+<div id="edit-profile-view" hidden>
+  <header class="client-topbar">
+    <button id="editar-perfil-voltar" class="back-link-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+      Voltar
+    </button>
+    <span>Editar perfil</span>
+  </header>
+  <main class="client-main edit-profile-main">
+    <div class="edit-profile-photo-row">
+      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612271000" alt="Foto de perfil"></div>
+      <input type="file" id="input-foto-perfil" accept="image/*" hidden>
+      <button id="btn-mudar-foto" class="btn-secondary">Mudar foto</button>
+    </div>
+    <div class="edit-profile-field">
+      <label for="input-quem-sou">Quem sou</label>
+      <textarea id="input-quem-sou" rows="6" maxlength="600"></textarea>
+    </div>
+    <div class="edit-profile-actions">
+      <button id="btn-salvar-perfil" class="btn-primary">Salvar</button>
+    </div>
+  </main>
+</div>
+
 <!-- ===== Painel profissional ===== -->
 <div id="dashboard-view" hidden>
   <aside id="sidebar-left" class="sidebar-left">
@@ -156,7 +197,7 @@
   </aside>
 </div>
 
-<script src="assets/app.js?v=202612270900"></script>
+<script src="assets/app.js?v=202612271000"></script>
 
 </body>
 </html>
