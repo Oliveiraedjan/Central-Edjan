@@ -29,6 +29,16 @@ const MODALIDADES_ORDEM = [
   "Credenciamento"
 ];
 
+// Classificação de como o certame é disputado. Hoje é atribuída manualmente nos
+// dados de exemplo; quando o robô de coleta real existir, ele deve preencher este
+// campo lendo o edital/aviso em busca de termos como "sede da Prefeitura", "CPL",
+// "Comissão Permanente de Licitação" (=> Presencial) ou um link de portal eletrônico
+// (=> Portal de compras públicas).
+const PORTAIS_ORDEM = [
+  "Portal de compras públicas",
+  "Presencial"
+];
+
 const UFS_ORDEM = [
   "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
   "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"
@@ -51,6 +61,7 @@ let estado = {
   modalidades: new Set(),
   grupos: new Set(),
   tipos: new Set(),
+  portais: new Set(),
   raioMunicipio: "",
   raioKm: null,
   ordenarPor: "data",
@@ -151,6 +162,7 @@ async function carregar(){
   montarChipsGrupo();
   montarChipsTipo();
   montarChipsModalidade();
+  montarChipsPortal();
   montarChipsUf();
   carregarFiltrosSalvosSelect();
   renderizarTags();
@@ -307,7 +319,36 @@ function atualizarChipsModalidade(){
   document.getElementById('modalidade-count').textContent = estado.modalidades.size > 0 ? `(${estado.modalidades.size})` : '';
 }
 
-// Seções recolhíveis (Modalidade / Grupo / Tipo de obra / Prazo), fechadas por padrão, lado a lado
+function montarChipsPortal(){
+  const wrap = document.getElementById('portal-chips');
+  wrap.innerHTML = '';
+  const todos = document.createElement('button');
+  todos.className = 'chip active';
+  todos.textContent = 'Todos';
+  todos.onclick = () => { estado.portais.clear(); atualizarChipsPortal(); renderizarTags(); renderizar(); };
+  wrap.appendChild(todos);
+  PORTAIS_ORDEM.forEach(p=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = p;
+    chip.dataset.portal = p;
+    chip.onclick = () => {
+      if(estado.portais.has(p)) estado.portais.delete(p); else estado.portais.add(p);
+      atualizarChipsPortal(); renderizarTags(); renderizar();
+    };
+    wrap.appendChild(chip);
+  });
+}
+function atualizarChipsPortal(){
+  const wrap = document.getElementById('portal-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.portal){ chip.classList.toggle('active', estado.portais.size === 0); }
+    else{ chip.classList.toggle('active', estado.portais.has(chip.dataset.portal)); }
+  });
+  document.getElementById('portal-count').textContent = estado.portais.size > 0 ? `(${estado.portais.size})` : '';
+}
+
+// Seções recolhíveis (Modalidade / Grupo / Tipo de obra / Portal), fechadas por padrão, lado a lado
 document.querySelectorAll('.collapse-head').forEach(head=>{
   head.addEventListener('click', (e)=>{
     e.stopPropagation();
@@ -533,6 +574,7 @@ function estadoParaFiltro(){
     municipios: [...estado.municipios],
     grupos: [...estado.grupos],
     tipos: [...estado.tipos],
+    portais: [...estado.portais],
     raioMunicipio: estado.raioMunicipio,
     raioKm: estado.raioKm,
     ordenarPor: estado.ordenarPor,
@@ -550,6 +592,7 @@ function aplicarFiltroSalvo(f){
   estado.municipios = new Set(f.municipios || []);
   estado.grupos = new Set(f.grupos || []);
   estado.tipos = new Set(f.tipos || []);
+  estado.portais = new Set(f.portais || []);
   estado.raioMunicipio = f.raioMunicipio || '';
   estado.raioKm = f.raioKm ?? null;
   estado.ordenarPor = f.ordenarPor || 'data';
@@ -563,6 +606,7 @@ function aplicarFiltroSalvo(f){
   atualizarChipsGrupo();
   atualizarChipsTipo();
   atualizarChipsModalidade();
+  atualizarChipsPortal();
   atualizarResumoRaioMunicipio();
   renderizarListaRaioMunicipio();
   document.getElementById('raio-km').value = estado.raioKm ?? '';
@@ -621,6 +665,7 @@ function filtrarDados(){
     if(estado.objeto && !normalizar(c.objeto).includes(normalizar(estado.objeto))) return false;
     if(estado.orgao && !normalizar(c.orgao || '').includes(normalizar(estado.orgao))) return false;
     if(estado.modalidades.size > 0 && !estado.modalidades.has(c.modalidade)) return false;
+    if(estado.portais.size > 0 && !estado.portais.has(c.portal)) return false;
     if(estado.periodoIni && c.data_sessao < estado.periodoIni) return false;
     if(estado.periodoFim && c.data_sessao > estado.periodoFim) return false;
     if(estado.municipios.size > 0 && !estado.municipios.has(c.municipio)) return false;
@@ -702,6 +747,7 @@ function renderizar(){
             ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
             ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}
             ${c.tipo_obra ? `<span class="src-tag tipo-tag">${c.tipo_obra}</span>` : ''}
+            ${c.portal ? `<span class="src-tag portal-tag">${c.portal}</span>` : ''}
             ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
           </div>
         </div>

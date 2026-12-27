@@ -13,7 +13,12 @@
       "valor_estimado": 1148092.59,
       "grupo": "Pavimentação e/ou Drenagem",
       "tipo_obra": "Pavimentação",
-      "fontes": ["TCE-PB", "PNCP", "FAMUP"]
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
     },
     {
       "id": "ex-002",
@@ -23,10 +28,14 @@
       "orgao": "Prefeitura Municipal de Guarabira",
       "modalidade": "Pregão",
       "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
-      "valor_estimado": 2340500.00,
+      "valor_estimado": 2340500.0,
       "grupo": "Pavimentação e/ou Drenagem",
       "tipo_obra": "Pavimentação",
-      "fontes": ["TCE-PB", "PNCP"]
+      "fontes": [
+        "TCE-PB",
+        "PNCP"
+      ],
+      "portal": "Portal de compras públicas"
     },
     {
       "id": "ex-003",
@@ -36,10 +45,14 @@
       "orgao": "Prefeitura Municipal de Araruna",
       "modalidade": "Concorrência",
       "objeto": "Construção de Escola Municipal de Educação Infantil",
-      "valor_estimado": 3890000.00,
+      "valor_estimado": 3890000.0,
       "grupo": "Construções Diversas",
       "tipo_obra": "Edificação Escolar",
-      "fontes": ["PNCP", "FAMUP"]
+      "fontes": [
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Presencial"
     },
     {
       "id": "ex-004",
@@ -49,10 +62,13 @@
       "orgao": "Prefeitura Municipal de Pirpirituba",
       "modalidade": "Dispensa de Licitação",
       "objeto": "Reforma e Ampliação de Posto de Saúde",
-      "valor_estimado": 760000.00,
+      "valor_estimado": 760000.0,
       "grupo": "Construções Diversas",
       "tipo_obra": "Edificação de Saúde",
-      "fontes": ["TCE-PB"]
+      "fontes": [
+        "TCE-PB"
+      ],
+      "portal": "Portal de compras públicas"
     },
     {
       "id": "ex-005",
@@ -62,10 +78,15 @@
       "orgao": "Prefeitura Municipal de Belém",
       "modalidade": "Pregão",
       "objeto": "Pavimentação e Drenagem com Construção de Praça Pública",
-      "valor_estimado": 1980000.00,
+      "valor_estimado": 1980000.0,
       "grupo": "Obras Mistas",
       "tipo_obra": "Praça e Urbanização",
-      "fontes": ["TCE-PB", "PNCP", "FAMUP"]
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Presencial"
     },
     {
       "id": "ex-006",
@@ -75,10 +96,13 @@
       "orgao": "Prefeitura Municipal de Serra da Raiz",
       "modalidade": "Concorrência",
       "objeto": "Construção de Ponte sobre o Riacho Seco",
-      "valor_estimado": 540000.00,
+      "valor_estimado": 540000.0,
       "grupo": "Observação",
       "tipo_obra": "Obra de Arte Especial (Ponte)",
-      "fontes": ["PNCP"]
+      "fontes": [
+        "PNCP"
+      ],
+      "portal": "Portal de compras públicas"
     },
     {
       "id": "ex-007",
@@ -88,10 +112,13 @@
       "orgao": "Prefeitura Municipal de Bananeiras",
       "modalidade": "Dispensa de Licitação",
       "objeto": "Serviços de Limpeza Urbana e Manutenção de Praças",
-      "valor_estimado": 410000.00,
+      "valor_estimado": 410000.0,
       "grupo": "Outras Obras",
       "tipo_obra": "Serviços de Manutenção",
-      "fontes": ["TCE-PB"]
+      "fontes": [
+        "TCE-PB"
+      ],
+      "portal": "Portal de compras públicas"
     }
   ]
 }
