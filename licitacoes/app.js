@@ -42,7 +42,7 @@ let municipiosLista = []; // [{i,n,uf,lat,lon}, ...] todo o Brasil
 let municipiosCoords = new Map(); // nome normalizado -> {lat, lon}
 
 let estado = {
-  uf: "",
+  ufs: new Set(),
   objeto: "",
   orgao: "",
   periodoIni: "",
@@ -51,7 +51,6 @@ let estado = {
   modalidades: new Set(),
   grupos: new Set(),
   tipos: new Set(),
-  prazo: "todos",
   raioMunicipio: "",
   raioKm: null,
   ordenarPor: "data",
@@ -167,7 +166,7 @@ function montarChipsUf(){
   const todas = document.createElement('button');
   todas.className = 'chip active';
   todas.textContent = 'Todas';
-  todas.onclick = () => { estado.uf=''; atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); };
+  todas.onclick = () => { estado.ufs.clear(); atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); };
   wrap.appendChild(todas);
   UFS_ORDEM.forEach(uf=>{
     const chip = document.createElement('button');
@@ -175,7 +174,7 @@ function montarChipsUf(){
     chip.textContent = uf;
     chip.dataset.uf = uf;
     chip.onclick = () => {
-      estado.uf = uf;
+      if(estado.ufs.has(uf)) estado.ufs.delete(uf); else estado.ufs.add(uf);
       atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios();
     };
     wrap.appendChild(chip);
@@ -184,10 +183,10 @@ function montarChipsUf(){
 function atualizarChipsUf(){
   const wrap = document.getElementById('uf-chips');
   [...wrap.children].forEach(chip=>{
-    if(!chip.dataset.uf){ chip.classList.toggle('active', estado.uf === ''); }
-    else{ chip.classList.toggle('active', chip.dataset.uf === estado.uf); }
+    if(!chip.dataset.uf){ chip.classList.toggle('active', estado.ufs.size === 0); }
+    else{ chip.classList.toggle('active', estado.ufs.has(chip.dataset.uf)); }
   });
-  document.getElementById('uf-count').textContent = estado.uf ? `(${estado.uf})` : '';
+  document.getElementById('uf-count').textContent = estado.ufs.size > 0 ? `(${estado.ufs.size})` : '';
 }
 
 function montarSelectMunicipioReferencia(){
@@ -261,11 +260,6 @@ function atualizarChipsTipo(){
   document.getElementById('tipo-count').textContent = estado.tipos.size > 0 ? `(${estado.tipos.size})` : '';
 }
 
-const PRAZO_LABELS = { todos:'', '7':'Até 7 dias', '21':'8 a 21 dias', mais:'Mais adiante' };
-function atualizarResumoPrazo(){
-  document.getElementById('prazo-count').textContent = estado.prazo !== 'todos' ? `(${PRAZO_LABELS[estado.prazo]})` : '';
-}
-
 function montarChipsModalidade(){
   const wrap = document.getElementById('modalidade-chips');
   wrap.innerHTML = '';
@@ -332,15 +326,6 @@ document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
   });
 });
 
-document.querySelectorAll('#prazo-chips .chip').forEach(chip=>{
-  chip.addEventListener('click', ()=>{
-    document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.remove('active'));
-    chip.classList.add('active');
-    estado.prazo = chip.dataset.prazo;
-    atualizarResumoPrazo();
-    renderizar();
-  });
-});
 document.getElementById('mostrar-descartados').addEventListener('change', e=>{
   estado.mostrarDescartados = e.target.checked;
   renderizar();
@@ -400,7 +385,12 @@ function renderizarTags(){
   // no próprio campo (Objeto/Órgão/Período) ou no resumo do botão (Modalidade/Grupo/Tipo).
   // Só UF (seleção única) e Município (lista) aparecem aqui, e Município usa sua própria lista,
   // não uma tag — então só UF, de fato, sobra como tag.
-  if(estado.uf) tags.push({ label: `UF: ${estado.uf}`, onRemove: ()=>{ estado.uf=''; atualizarChipsUf(); renderizarListaMunicipios(); } });
+  estado.ufs.forEach(uf=>{
+    tags.push({ label: `UF: ${uf}`, onRemove: ()=>{ estado.ufs.delete(uf); atualizarChipsUf(); renderizarListaMunicipios(); } });
+  });
+  estado.municipios.forEach(nome=>{
+    tags.push({ label: nome, onRemove: ()=>{ estado.municipios.delete(nome); atualizarResumoMunicipio(); renderizarListaMunicipios(); } });
+  });
 
   if(tags.length === 0){ wrap.classList.remove('show'); return; }
   wrap.classList.add('show');
@@ -448,6 +438,7 @@ function criarLinhaMunicipio(m, marcado){
   row.querySelector('input').addEventListener('change', e=>{
     if(e.target.checked) estado.municipios.add(m.n); else estado.municipios.delete(m.n);
     atualizarResumoMunicipio();
+    renderizarTags();
     renderizar();
     renderizarListaMunicipios();
   });
@@ -459,7 +450,7 @@ function renderizarListaMunicipios(){
   municipioLista.innerHTML = '';
 
   // Se uma UF estiver selecionada, a lista de municípios fica restrita a ela
-  const base = estado.uf ? municipiosLista.filter(m => m.uf === estado.uf) : municipiosLista;
+  const base = estado.ufs.size > 0 ? municipiosLista.filter(m => estado.ufs.has(m.uf)) : municipiosLista;
   const filtrados = (termo ? base.filter(m => normalizar(m.n).includes(termo)) : base)
     .slice()
     .sort((a,b) => a.n.localeCompare(b.n, 'pt-BR'));
@@ -473,6 +464,7 @@ function renderizarListaMunicipios(){
     if(e.target.checked) filtrados.forEach(m => estado.municipios.add(m.n));
     else filtrados.forEach(m => estado.municipios.delete(m.n));
     atualizarResumoMunicipio();
+    renderizarTags();
     renderizar();
     renderizarListaMunicipios();
   });
@@ -507,7 +499,7 @@ inputMunicipio.addEventListener('input', renderizarListaMunicipios);
 // Filtros salvos
 function estadoParaFiltro(){
   return {
-    uf: estado.uf,
+    ufs: [...estado.ufs],
     objeto: estado.objeto,
     orgao: estado.orgao,
     modalidades: [...estado.modalidades],
@@ -516,7 +508,6 @@ function estadoParaFiltro(){
     municipios: [...estado.municipios],
     grupos: [...estado.grupos],
     tipos: [...estado.tipos],
-    prazo: estado.prazo,
     raioMunicipio: estado.raioMunicipio,
     raioKm: estado.raioKm,
     ordenarPor: estado.ordenarPor,
@@ -524,17 +515,16 @@ function estadoParaFiltro(){
   };
 }
 function aplicarFiltroSalvo(f){
-  estado.uf = f.uf || '';
+  // compatível com filtros salvos antigos (campo único "uf"/"modalidade", e "prazo" que não existe mais)
+  estado.ufs = new Set(f.ufs || (f.uf ? [f.uf] : []));
   estado.objeto = f.objeto || '';
   estado.orgao = f.orgao || '';
-  // compatível com filtros salvos antigos (campo único "modalidade")
   estado.modalidades = new Set(f.modalidades || (f.modalidade ? [f.modalidade] : []));
   estado.periodoIni = f.periodoIni || '';
   estado.periodoFim = f.periodoFim || '';
   estado.municipios = new Set(f.municipios || []);
   estado.grupos = new Set(f.grupos || []);
   estado.tipos = new Set(f.tipos || []);
-  estado.prazo = f.prazo || 'todos';
   estado.raioMunicipio = f.raioMunicipio || '';
   estado.raioKm = f.raioKm ?? null;
   estado.ordenarPor = f.ordenarPor || 'data';
@@ -548,8 +538,6 @@ function aplicarFiltroSalvo(f){
   atualizarChipsGrupo();
   atualizarChipsTipo();
   atualizarChipsModalidade();
-  document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.prazo === estado.prazo));
-  atualizarResumoPrazo();
   document.getElementById('raio-municipio').value = estado.raioMunicipio;
   document.getElementById('raio-km').value = estado.raioKm ?? '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
@@ -603,7 +591,7 @@ document.getElementById('excluir-filtro').addEventListener('click', ()=>{
 
 function filtrarDados(){
   return dados.filter(c=>{
-    if(estado.uf && c.uf !== estado.uf) return false;
+    if(estado.ufs.size > 0 && !estado.ufs.has(c.uf)) return false;
     if(estado.objeto && !normalizar(c.objeto).includes(normalizar(estado.objeto))) return false;
     if(estado.orgao && !normalizar(c.orgao || '').includes(normalizar(estado.orgao))) return false;
     if(estado.modalidades.size > 0 && !estado.modalidades.has(c.modalidade)) return false;
@@ -612,12 +600,6 @@ function filtrarDados(){
     if(estado.municipios.size > 0 && !estado.municipios.has(c.municipio)) return false;
     if(estado.grupos.size > 0 && !estado.grupos.has(c.grupo)) return false;
     if(estado.tipos.size > 0 && !estado.tipos.has(c.tipo_obra)) return false;
-    if(estado.prazo !== 'todos'){
-      const dias = diasAteSessao(c.data_sessao);
-      if(estado.prazo === '7' && !(dias <= 7)) return false;
-      if(estado.prazo === '21' && !(dias > 7 && dias <= 21)) return false;
-      if(estado.prazo === 'mais' && !(dias > 21)) return false;
-    }
     if(estado.ordenarPor === 'distancia' && estado.raioMunicipio && estado.raioKm){
       const dist = distanciaAteReferencia(c.municipio);
       if(dist === null || dist > estado.raioKm) return false;

@@ -54,6 +54,10 @@
 .btn-ghost:disabled{ opacity:.4; cursor:default; }
 .btn-ghost:disabled:hover{ border-color:var(--line); color:var(--muted); }
 
+/* .panel-row define display:flex sempre, o que por cascata (regra de autor) vence o
+   display:none padrão do atributo [hidden] do navegador — por isso a necessidade do
+   !important aqui, para garantir que o painel de raio fique mesmo oculto quando marcado hidden. */
+#raio-panel[hidden]{ display:none !important; }
 .raio-row{ align-items:center; }
 .raio-row .select-filtro{ max-width:260px; min-width:160px; }
 .input-km{ width:72px; min-width:72px; flex:none; text-align:center; }
