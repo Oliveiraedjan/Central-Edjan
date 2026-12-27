@@ -17,30 +17,38 @@
     });
   }
 
-  /* ---------- Cabeçalho fixo: alterna Entrar/Sair e os links públicos conforme a vista ---------- */
+  /* ---------- Cabeçalho fixo + estado de login: alterna telas sem sair da Home ---------- */
   var publicView = document.getElementById('public-view');
   var whatsappFab = document.getElementById('whatsapp-fab');
   var dashboardView = document.getElementById('dashboard-view');
   var clientView = document.getElementById('client-view');
+  var editProfileView = document.getElementById('edit-profile-view');
+  var acessoProfissional = document.getElementById('acesso-profissional');
   var btnEntrar = document.getElementById('btn-entrar');
   var btnSairTop = document.getElementById('btn-sair-top');
   var linkQuemSou = document.getElementById('link-quemsou');
   var linkContato = document.getElementById('link-contato');
 
-  function setChrome(view){
-    var isPublic = view === 'public';
-    if (linkQuemSou) linkQuemSou.hidden = !isPublic;
-    if (linkContato) linkContato.hidden = !isPublic;
-    if (btnEntrar) btnEntrar.hidden = !isPublic;
-    if (btnSairTop) btnSairTop.hidden = isPublic;
-    if (whatsappFab) whatsappFab.hidden = !isPublic;
+  var loggedIn = false;
+  var currentScreen = 'public';
+
+  function updateChrome(){
+    var isPublicScreen = currentScreen === 'public';
+    if (linkQuemSou) linkQuemSou.hidden = !isPublicScreen;
+    if (linkContato) linkContato.hidden = !isPublicScreen;
+    if (whatsappFab) whatsappFab.hidden = !isPublicScreen;
+    if (btnEntrar) btnEntrar.hidden = loggedIn;
+    if (btnSairTop) btnSairTop.hidden = !loggedIn;
+    if (acessoProfissional) acessoProfissional.hidden = !loggedIn;
   }
 
-  function showView(view){
-    publicView.hidden = view !== 'public';
-    dashboardView.hidden = view !== 'dashboard';
-    clientView.hidden = view !== 'client';
-    setChrome(view);
+  function showScreen(screen){
+    currentScreen = screen;
+    publicView.hidden = screen !== 'public';
+    dashboardView.hidden = screen !== 'dashboard';
+    clientView.hidden = screen !== 'client';
+    if (editProfileView) editProfileView.hidden = screen !== 'edit-profile';
+    updateChrome();
   }
 
   /* ---------- Login profissional: popover perto do botão (sem autenticação real, fase de testes) ---------- */
@@ -69,12 +77,90 @@
     loginForm.addEventListener('submit', function(e){
       e.preventDefault();
       closeLogin();
-      showView('dashboard');
+      loggedIn = true;
+      showScreen('public');
     });
   }
   if (btnSairTop) {
     btnSairTop.addEventListener('click', function(){
-      showView('public');
+      loggedIn = false;
+      showScreen('public');
+    });
+  }
+
+  /* ---------- Acesso profissional (logado): ir para o painel ou editar perfil ---------- */
+  var btnAcessarPainel = document.getElementById('btn-acessar-painel');
+  if (btnAcessarPainel) {
+    btnAcessarPainel.addEventListener('click', function(){
+      showScreen('dashboard');
+    });
+  }
+  var btnEditarPerfil = document.getElementById('btn-editar-perfil');
+  if (btnEditarPerfil) {
+    btnEditarPerfil.addEventListener('click', function(){
+      populateEditProfileForm();
+      showScreen('edit-profile');
+    });
+  }
+
+  /* ---------- Editar perfil: foto e "Quem sou" (salvo só neste navegador, fase de testes) ---------- */
+  var heroAvatarImg = document.querySelector('#hero .mark img');
+  var sobreParagrafo = document.querySelector('#sobre p');
+  var editAvatarPreview = document.getElementById('edit-profile-avatar-preview');
+  var editBioInput = document.getElementById('input-quem-sou');
+  var inputFotoPerfil = document.getElementById('input-foto-perfil');
+  var btnMudarFoto = document.getElementById('btn-mudar-foto');
+  var btnSalvarPerfil = document.getElementById('btn-salvar-perfil');
+  var editarPerfilVoltar = document.getElementById('editar-perfil-voltar');
+  var pendingAvatarDataUrl = null;
+
+  function applyStoredProfile(){
+    try {
+      var savedBio = localStorage.getItem('cc_profile_bio');
+      if (savedBio && sobreParagrafo) sobreParagrafo.textContent = savedBio;
+      var savedAvatar = localStorage.getItem('cc_profile_avatar');
+      if (savedAvatar && heroAvatarImg) heroAvatarImg.src = savedAvatar;
+    } catch (e) { /* localStorage indisponível, segue com os valores padrão */ }
+  }
+  applyStoredProfile();
+
+  function populateEditProfileForm(){
+    pendingAvatarDataUrl = null;
+    if (editBioInput && sobreParagrafo) editBioInput.value = sobreParagrafo.textContent.trim();
+    if (editAvatarPreview && heroAvatarImg) editAvatarPreview.src = heroAvatarImg.src;
+  }
+
+  if (btnMudarFoto && inputFotoPerfil) {
+    btnMudarFoto.addEventListener('click', function(){ inputFotoPerfil.click(); });
+    inputFotoPerfil.addEventListener('change', function(){
+      var file = inputFotoPerfil.files && inputFotoPerfil.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e){
+        pendingAvatarDataUrl = e.target.result;
+        if (editAvatarPreview) editAvatarPreview.src = pendingAvatarDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (btnSalvarPerfil) {
+    btnSalvarPerfil.addEventListener('click', function(){
+      var novaBio = editBioInput ? editBioInput.value.trim() : '';
+      if (novaBio && sobreParagrafo) {
+        sobreParagrafo.textContent = novaBio;
+        try { localStorage.setItem('cc_profile_bio', novaBio); } catch (e) {}
+      }
+      if (pendingAvatarDataUrl && heroAvatarImg) {
+        heroAvatarImg.src = pendingAvatarDataUrl;
+        try { localStorage.setItem('cc_profile_avatar', pendingAvatarDataUrl); } catch (e) { /* foto grande demais para o localStorage, fase de testes */ }
+      }
+      showScreen('public');
+    });
+  }
+  if (editarPerfilVoltar) {
+    editarPerfilVoltar.addEventListener('click', function(){
+      showScreen('public');
     });
   }
 
@@ -86,7 +172,7 @@
 
   function showClientView(nome){
     clientEmpresaNome.textContent = nome;
-    showView('client');
+    showScreen('client');
   }
   if (btnVerExemplo) {
     btnVerExemplo.addEventListener('click', function(){
@@ -101,7 +187,7 @@
   }
   if (clientVoltar) {
     clientVoltar.addEventListener('click', function(){
-      showView('public');
+      showScreen('public');
     });
   }
 

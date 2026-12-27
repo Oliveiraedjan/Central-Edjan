@@ -183,6 +183,22 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
 .client-reports-grid{ display:flex; flex-direction:column; gap:10px; }
 .client-reports-grid .item{ border:1px solid var(--line); border-radius:14px; padding:14px 18px; }
 
+/* ---- editar perfil ---- */
+.edit-profile-photo-row{
+  display:flex; align-items:center; gap:16px; padding:18px; margin-bottom:20px;
+  border:1px solid var(--line); border-radius:16px; background:var(--surface);
+}
+.edit-profile-photo-row .mark{ width:56px; height:56px; margin-bottom:0; flex-shrink:0; }
+.edit-profile-field{ display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.edit-profile-field label{ font-size:.88rem; color:var(--muted); font-weight:600; }
+.edit-profile-field textarea{
+  box-sizing:border-box; width:100%; resize:vertical;
+  border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  background:var(--bg); color:var(--ink); font-size:.92rem; font-family:inherit; line-height:1.5;
+}
+.edit-profile-actions{ display:flex; justify-content:flex-end; }
+.edit-profile-actions .btn-primary{ width:auto; padding:9px 28px; }
+
 /* ---- painel profissional (dashboard) ---- */
 #dashboard-view{ display:flex; width:100%; min-height:100vh; align-items:stretch; }
 .sidebar-left{
