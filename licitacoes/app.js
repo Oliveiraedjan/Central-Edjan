@@ -143,13 +143,6 @@ async function carregar(){
     // Mostra o momento real em que os dados foram buscados agora, não um campo fixo do arquivo
     // (o arquivo de dados ainda é um placeholder, sem automação real de coleta).
     document.getElementById('top-updated').textContent = new Date().toLocaleString('pt-BR');
-    const banner = document.getElementById('data-banner');
-    if(json.source === 'exemplo'){
-      banner.textContent = 'Dados de exemplo — a busca automática ainda não está ligada.';
-      banner.classList.add('show');
-    } else {
-      banner.classList.remove('show');
-    }
   }catch(e){
     document.getElementById('resultados').innerHTML =
       '<p class="empty">Não consegui carregar os dados agora. Tente recarregar a página.</p>';

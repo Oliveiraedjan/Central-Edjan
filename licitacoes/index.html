@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612270055";
+  var BUILD = "202612270100";
   var KEY = "cc_build_check_" + BUILD;
   if (sessionStorage.getItem(KEY)) return;
   fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612270055">
-<link rel="stylesheet" href="style.css?v=202612270055">
+<link rel="stylesheet" href="../assets/style.css?v=202612270100">
+<link rel="stylesheet" href="style.css?v=202612270100">
 </head>
 <body class="module-body">
 
@@ -36,8 +36,6 @@
 </div>
 
 <main class="module-main">
-
-  <div class="data-banner" id="data-banner"></div>
 
   <div class="update-bar">
     <button class="btn" id="atualizar">
@@ -160,6 +158,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612270055"></script>
+<script src="app.js?v=202612270100"></script>
 </body>
 </html>
