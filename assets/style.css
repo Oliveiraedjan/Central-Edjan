@@ -1,18 +1,18 @@
 :root{
   --bg:#f3f4f1; --surface:#ffffff; --ink:#16212b; --muted:#5c6d78; --line:#dde2e3;
-  --accent:#1f5f8b; --next-ink:#7a5a1a; --next-bg:#f6edd9; --soon:#8a97a0;
+  --accent:#00606c; --brand-orange:#f7a622; --next-ink:#7a5a1a; --next-bg:#f6edd9; --soon:#8a97a0;
   --live-ink:#1a7a4c; --live-bg:#e4f3e9;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#10151a; --surface:#1a2129; --ink:#e9edef; --muted:#92a1aa; --line:#2a333b;
-    --accent:#6babdb; --next-ink:#e8c27a; --next-bg:#332a16; --soon:#6c7a83;
+    --accent:#4fc0cc; --brand-orange:#ffb84d; --next-ink:#e8c27a; --next-bg:#332a16; --soon:#6c7a83;
     --live-ink:#7fd9a6; --live-bg:#15291e;
   }
 }
 :root[data-theme="dark"]{
   --bg:#10151a; --surface:#1a2129; --ink:#e9edef; --muted:#92a1aa; --line:#2a333b;
-  --accent:#6babdb; --next-ink:#e8c27a; --next-bg:#332a16; --soon:#6c7a83;
+  --accent:#4fc0cc; --brand-orange:#ffb84d; --next-ink:#e8c27a; --next-bg:#332a16; --soon:#6c7a83;
   --live-ink:#7fd9a6; --live-bg:#15291e;
   color-scheme:dark;
 }
@@ -29,10 +29,11 @@ body{
 a{color:inherit;}
 
 .mark{
-  width:44px; height:44px; border:1.5px solid var(--accent); border-radius:10px;
-  display:flex; align-items:center; justify-content:center; margin-bottom:18px;
-  font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:.95rem; color:var(--accent);
+  width:76px; height:76px; border:3px solid var(--brand-orange); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; margin-bottom:18px; overflow:hidden;
+  background:var(--surface);
 }
+.mark img{ width:100%; height:100%; object-fit:cover; display:block; }
 h1{ margin:0; font-size:1.7rem; font-weight:700; letter-spacing:-.01em; }
 .credentials{
   margin:8px 0 0; color:var(--muted); font-size:.88rem; text-align:center;
@@ -41,14 +42,14 @@ h1{ margin:0; font-size:1.7rem; font-weight:700; letter-spacing:-.01em; }
 
 nav{ width:100%; max-width:480px; margin-top:44px; display:flex; flex-direction:column; gap:10px; }
 
-.menu{ border:1px solid var(--line); border-radius:10px; background:var(--surface); overflow:hidden; }
+.menu{ border:1px solid var(--line); border-radius:16px; background:var(--surface); overflow:hidden; }
 .menu-head{
   all:unset; cursor:pointer; width:100%; box-sizing:border-box;
   display:flex; align-items:center; gap:14px; padding:18px 20px;
 }
 .menu-head .num{
   font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--accent);
-  border:1px solid var(--line); border-radius:6px; width:26px; height:26px;
+  border:1px solid var(--line); border-radius:50%; width:26px; height:26px;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 .menu-head .label{ flex:1; }
