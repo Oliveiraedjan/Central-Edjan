@@ -146,12 +146,6 @@ function formatarDataCurta(iso){
   const [y,m,d] = iso.split('-');
   return `${d}/${m}`;
 }
-function diasAteSessao(iso){
-  const hoje = new Date(); hoje.setHours(0,0,0,0);
-  const alvo = new Date(iso + 'T00:00:00');
-  return Math.round((alvo - hoje) / 86400000);
-}
-
 // Distância em linha reta (fórmula de Haversine), em km
 function distanciaKm(lat1, lon1, lat2, lon2){
   const R = 6371;
@@ -769,11 +763,9 @@ function filtrarDados(){
 function renderizarMetricas(filtrados){
   const incluidos = estado.mostrarDescartados ? filtrados : filtrados.filter(c => !descartados.has(c.id));
   const municipios = new Set(incluidos.map(c=>c.municipio));
-  const vencem7 = incluidos.filter(c => diasAteSessao(c.data_sessao) <= 7).length;
   const total = incluidos.reduce((s,c)=> s + c.valor_estimado, 0);
   document.getElementById('metrics').innerHTML = `
     <div class="metric"><div class="value">${incluidos.length}</div><div class="label">certames na lista</div></div>
-    <div class="metric"><div class="value">${vencem7}</div><div class="label">vencem em 7 dias</div></div>
     <div class="metric"><div class="value">${municipios.size}</div><div class="label">municípios</div></div>
     <div class="metric"><div class="value">${formatarMoeda(total)}</div><div class="label">valor estimado total</div></div>
   `;
