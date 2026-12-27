@@ -17,6 +17,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;}
+[hidden]{ display:none !important; }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%;}
 body{
