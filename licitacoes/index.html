@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612270300";
+  var BUILD = "202612270345";
   var KEY = "cc_build_check_" + BUILD;
   if (sessionStorage.getItem(KEY)) return;
   fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612270300">
-<link rel="stylesheet" href="style.css?v=202612270300">
+<link rel="stylesheet" href="../assets/style.css?v=202612270345">
+<link rel="stylesheet" href="style.css?v=202612270345">
 </head>
 <body class="module-body">
 
@@ -43,18 +43,25 @@
       Atualizar
     </button>
     <div class="update-info">Última atualização: <strong id="top-updated">—</strong></div>
-    <div class="update-bar-filtros">
-      <select id="filtros-salvos" class="input select-filtro">
-        <option value="">Filtros salvos…</option>
-      </select>
-      <button class="btn" id="salvar-filtro">Salvar</button>
-      <button class="btn btn-ghost" id="excluir-filtro" disabled>Excluir</button>
-    </div>
   </div>
 
   <div class="metrics" id="metrics"></div>
 
   <div class="panel">
+
+    <div class="panel-header">
+      <h2 class="panel-title">Pesquisa de certames</h2>
+      <div class="panel-header-filtros dd-wrap">
+        <div class="campo-dropdown">
+          <button class="collapse-head" data-collapse="filtros-salvos">
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            Filtros salvos<span class="collapse-count" id="filtros-salvos-count"></span>
+          </button>
+          <div class="collapse-body filtros-salvos-painel" id="filtros-salvos-chips"></div>
+        </div>
+        <button class="btn" id="salvar-filtro">Salvar</button>
+      </div>
+    </div>
 
     <div class="processo-grid">
       <div class="campo campo-dropdown dd-wrap">
@@ -152,10 +159,11 @@
     </div>
 
     <div class="toggle-row">
-      <span>Mostrar tudo (desativa todos os filtros)</span>
-      <button type="button" class="toggle-switch" id="mostrar-descartados" role="switch" aria-checked="false">
+      <span>Filtros</span>
+      <button type="button" class="toggle-switch on" id="mostrar-descartados" role="switch" aria-checked="true">
         <span class="toggle-knob"></span>
       </button>
+      <span class="toggle-estado" id="toggle-filtros-estado">Ligado</span>
     </div>
   </div>
 
@@ -165,6 +173,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612270300"></script>
+<script src="app.js?v=202612270345"></script>
 </body>
 </html>

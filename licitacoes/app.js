@@ -164,7 +164,7 @@ async function carregar(){
   montarChipsModalidade();
   montarChipsPortal();
   montarChipsUf();
-  carregarFiltrosSalvosSelect();
+  renderizarListaFiltrosSalvos();
   renderizarTags();
   renderizar();
   btn.disabled = false;
@@ -368,6 +368,9 @@ document.querySelectorAll('.collapse-head').forEach(head=>{
       renderizarListaRaioMunicipio();
       document.getElementById('busca-raio-municipio').focus();
     }
+    if(vaiAbrir && head.dataset.collapse === 'filtros-salvos'){
+      renderizarListaFiltrosSalvos();
+    }
   });
 });
 // Clicar fora de qualquer grupo recolhível (incluindo UF e Município) fecha o que estiver aberto
@@ -390,9 +393,14 @@ document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
 });
 
 const btnMostrarTudo = document.getElementById('mostrar-descartados');
+const spanToggleEstado = document.getElementById('toggle-filtros-estado');
 function atualizarToggleMostrarTudo(){
-  btnMostrarTudo.classList.toggle('on', estado.mostrarDescartados);
-  btnMostrarTudo.setAttribute('aria-checked', String(estado.mostrarDescartados));
+  // estado.mostrarDescartados == true significa "filtros desligados" (mostra tudo).
+  // Verde + "Ligado" é o padrão (filtros ativos); vermelho + "Desligado" ignora os filtros.
+  const filtrosLigados = !estado.mostrarDescartados;
+  btnMostrarTudo.classList.toggle('on', filtrosLigados);
+  btnMostrarTudo.setAttribute('aria-checked', String(filtrosLigados));
+  spanToggleEstado.textContent = filtrosLigados ? 'Ligado' : 'Desligado';
 }
 btnMostrarTudo.addEventListener('click', ()=>{
   estado.mostrarDescartados = !estado.mostrarDescartados;
@@ -619,44 +627,42 @@ function aplicarFiltroSalvo(f){
   renderizar();
   renderizarListaMunicipios();
 }
-function carregarFiltrosSalvosSelect(){
-  const sel = document.getElementById('filtros-salvos');
+function renderizarListaFiltrosSalvos(){
+  const wrap = document.getElementById('filtros-salvos-chips');
   const salvos = lerFiltrosSalvos();
-  sel.innerHTML = '<option value="">Filtros salvos…</option>';
-  Object.keys(salvos).sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(nome=>{
-    const opt = document.createElement('option');
-    opt.value = nome;
-    opt.textContent = nome;
-    sel.appendChild(opt);
-  });
+  const nomes = Object.keys(salvos).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  wrap.innerHTML = '';
+  if(nomes.length === 0){
+    wrap.innerHTML = '<div class="filtros-salvos-vazio">Nenhum filtro salvo ainda.</div>';
+  } else {
+    nomes.forEach(nome=>{
+      const row = document.createElement('div');
+      row.className = 'filtro-salvo-item';
+      row.innerHTML = `<span class="filtro-salvo-nome">${nome}</span><button type="button" class="filtro-salvo-excluir" title="Excluir">×</button>`;
+      row.querySelector('.filtro-salvo-nome').addEventListener('click', ()=>{
+        aplicarFiltroSalvo(salvos[nome]);
+        document.querySelectorAll('.collapse-head.open').forEach(h=>h.classList.remove('open'));
+        document.querySelectorAll('.collapse-body.open').forEach(b=>b.classList.remove('open'));
+      });
+      row.querySelector('.filtro-salvo-excluir').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const atuais = lerFiltrosSalvos();
+        delete atuais[nome];
+        salvarFiltrosSalvos(atuais);
+        renderizarListaFiltrosSalvos();
+      });
+      wrap.appendChild(row);
+    });
+  }
+  document.getElementById('filtros-salvos-count').textContent = nomes.length > 0 ? `(${nomes.length})` : '';
 }
-document.getElementById('filtros-salvos').addEventListener('change', e=>{
-  const nome = e.target.value;
-  document.getElementById('excluir-filtro').disabled = !nome;
-  if(!nome) return;
-  const salvos = lerFiltrosSalvos();
-  if(salvos[nome]) aplicarFiltroSalvo(salvos[nome]);
-});
 document.getElementById('salvar-filtro').addEventListener('click', ()=>{
   const nome = prompt('Nome para este filtro (ex.: "Empresa Costa e Silva"):');
   if(!nome) return;
   const salvos = lerFiltrosSalvos();
   salvos[nome] = estadoParaFiltro();
   salvarFiltrosSalvos(salvos);
-  carregarFiltrosSalvosSelect();
-  document.getElementById('filtros-salvos').value = nome;
-  document.getElementById('excluir-filtro').disabled = false;
-});
-document.getElementById('excluir-filtro').addEventListener('click', ()=>{
-  const sel = document.getElementById('filtros-salvos');
-  const nome = sel.value;
-  if(!nome) return;
-  if(!confirm(`Excluir o filtro salvo "${nome}"?`)) return;
-  const salvos = lerFiltrosSalvos();
-  delete salvos[nome];
-  salvarFiltrosSalvos(salvos);
-  carregarFiltrosSalvosSelect();
-  document.getElementById('excluir-filtro').disabled = true;
+  renderizarListaFiltrosSalvos();
 });
 
 function filtrarDados(){
@@ -740,10 +746,8 @@ function renderizar(){
       card.innerHTML = `
         <div class="date">${formatarData(c.data_sessao)}</div>
         <div class="body">
-          <div class="mun">${c.municipio}${c.uf ? `/${c.uf}` : ''}${dist !== null ? ` <span class="dist">· ${dist.toFixed(0)} km</span>` : ''}</div>
-          <div class="obj">${c.objeto}</div>
+          <div class="linha-principal">${c.municipio}${c.uf ? `/${c.uf}` : ''}${dist !== null ? ` <span class="dist">· ${dist.toFixed(0)} km</span>` : ''} - ${c.objeto} - <span class="valor">${formatarMoeda(c.valor_estimado)}</span></div>
           <div class="meta">
-            <span class="valor">${formatarMoeda(c.valor_estimado)}</span>
             ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
             ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}
             ${c.tipo_obra ? `<span class="src-tag tipo-tag">${c.tipo_obra}</span>` : ''}
