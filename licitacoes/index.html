@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612270150";
+  var BUILD = "202612270230";
   var KEY = "cc_build_check_" + BUILD;
   if (sessionStorage.getItem(KEY)) return;
   fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612270150">
-<link rel="stylesheet" href="style.css?v=202612270150">
+<link rel="stylesheet" href="../assets/style.css?v=202612270230">
+<link rel="stylesheet" href="style.css?v=202612270230">
 </head>
 <body class="module-body">
 
@@ -146,9 +146,12 @@
       <button class="btn btn-ghost" id="limpar-raio">Limpar</button>
     </div>
 
-    <label class="checkbox-row">
-      <input type="checkbox" id="mostrar-descartados"> Mostrar descartados
-    </label>
+    <div class="toggle-row">
+      <span>Mostrar tudo (desativa todos os filtros)</span>
+      <button type="button" class="toggle-switch" id="mostrar-descartados" role="switch" aria-checked="false">
+        <span class="toggle-knob"></span>
+      </button>
+    </div>
   </div>
 
   <div id="resultados"></div>
@@ -157,6 +160,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612270150"></script>
+<script src="app.js?v=202612270230"></script>
 </body>
 </html>

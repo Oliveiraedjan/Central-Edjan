@@ -348,8 +348,14 @@ document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
   });
 });
 
-document.getElementById('mostrar-descartados').addEventListener('change', e=>{
-  estado.mostrarDescartados = e.target.checked;
+const btnMostrarTudo = document.getElementById('mostrar-descartados');
+function atualizarToggleMostrarTudo(){
+  btnMostrarTudo.classList.toggle('on', estado.mostrarDescartados);
+  btnMostrarTudo.setAttribute('aria-checked', String(estado.mostrarDescartados));
+}
+btnMostrarTudo.addEventListener('click', ()=>{
+  estado.mostrarDescartados = !estado.mostrarDescartados;
+  atualizarToggleMostrarTudo();
   renderizar();
 });
 document.getElementById('atualizar').addEventListener('click', ()=> carregar());
@@ -563,7 +569,7 @@ function aplicarFiltroSalvo(f){
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
   document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.ordenar === estado.ordenarPor));
   document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
-  document.getElementById('mostrar-descartados').checked = estado.mostrarDescartados;
+  atualizarToggleMostrarTudo();
 
   renderizarTags();
   renderizar();
@@ -629,7 +635,7 @@ function filtrarDados(){
 }
 
 function renderizarMetricas(filtrados){
-  const incluidos = filtrados.filter(c => !descartados.has(c.id));
+  const incluidos = estado.mostrarDescartados ? filtrados : filtrados.filter(c => !descartados.has(c.id));
   const municipios = new Set(incluidos.map(c=>c.municipio));
   const vencem7 = incluidos.filter(c => diasAteSessao(c.data_sessao) <= 7).length;
   const total = incluidos.reduce((s,c)=> s + c.valor_estimado, 0);
@@ -642,7 +648,9 @@ function renderizarMetricas(filtrados){
 }
 
 function renderizar(){
-  const filtrados = filtrarDados();
+  // "Mostrar tudo" ignora todos os filtros ativos (UF, município, modalidade, objeto, período etc.)
+  // e também os certames marcados como descartados.
+  const filtrados = estado.mostrarDescartados ? dados.slice() : filtrarDados();
   renderizarMetricas(filtrados);
 
   const visiveis = estado.mostrarDescartados
