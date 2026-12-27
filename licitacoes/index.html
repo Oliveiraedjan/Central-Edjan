@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612270005";
+  var BUILD = "202612270055";
   var KEY = "cc_build_check_" + BUILD;
   if (sessionStorage.getItem(KEY)) return;
   fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612270005">
-<link rel="stylesheet" href="style.css?v=202612270005">
+<link rel="stylesheet" href="../assets/style.css?v=202612270055">
+<link rel="stylesheet" href="style.css?v=202612270055">
 </head>
 <body class="module-body">
 
@@ -59,25 +59,33 @@
   <div class="panel">
 
     <div class="processo-grid">
-      <div class="campo">
-        <label for="f-uf">UF</label>
-        <select id="f-uf" class="input"><option value="">Todas</option></select>
+      <div class="campo campo-dropdown dd-wrap">
+        <button class="collapse-head" data-collapse="uf">
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          UF<span class="collapse-count" id="uf-count"></span>
+        </button>
+        <div class="panel-row chips collapse-body" id="uf-chips"></div>
       </div>
-      <div class="campo">
-        <label for="busca-municipio">Município</label>
-        <div class="municipio-row">
-          <input type="text" id="busca-municipio" class="input" placeholder="Buscar município…" autocomplete="off">
-          <button class="btn btn-ghost" id="copiar">Copiar lista</button>
+      <div class="campo campo-dropdown dd-wrap">
+        <button class="collapse-head" data-collapse="municipio">
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          Município<span class="collapse-count" id="municipio-count"></span>
+        </button>
+        <div class="collapse-body municipio-painel" id="municipio-chips">
+          <div class="municipio-busca-row">
+            <input type="text" id="busca-municipio" class="input" placeholder="Filtrar município…" autocomplete="off">
+            <button class="btn btn-ghost" id="copiar">Copiar lista</button>
+          </div>
+          <div class="municipio-lista" id="municipio-lista"></div>
         </div>
-        <div class="municipio-lista" id="municipio-lista"></div>
       </div>
       <div class="campo campo-largo">
         <label for="f-objeto">Objeto</label>
-        <input type="text" id="f-objeto" class="input" placeholder="Palavra-chave no objeto… (Enter para aplicar)">
+        <input type="text" id="f-objeto" class="input" placeholder="Palavra-chave no objeto…">
       </div>
       <div class="campo campo-largo">
         <label for="f-orgao">Órgão</label>
-        <input type="text" id="f-orgao" class="input" placeholder="Nome do órgão… (Enter para aplicar)">
+        <input type="text" id="f-orgao" class="input" placeholder="Nome do órgão…">
       </div>
       <div class="campo">
         <label for="f-periodo-ini">Período (Data Inicial)</label>
@@ -89,9 +97,7 @@
       </div>
     </div>
 
-    <div class="tags-ativas" id="tags-ativas"></div>
-
-    <div class="collapse-wrap">
+    <div class="collapse-wrap dd-wrap">
     <div class="collapse-row">
       <button class="collapse-head" data-collapse="modalidade">
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
@@ -120,6 +126,8 @@
       <button class="chip" data-prazo="mais">Mais adiante</button>
     </div>
     </div>
+
+    <div class="tags-ativas" id="tags-ativas"></div>
 
     <div class="panel-sub-label">Classificação</div>
     <div class="panel-row chips" id="ordenar-chips">
@@ -152,6 +160,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612270005"></script>
+<script src="app.js?v=202612270055"></script>
 </body>
 </html>

@@ -160,7 +160,7 @@ async function carregar(){
   montarChipsGrupo();
   montarChipsTipo();
   montarChipsModalidade();
-  montarSelectUf();
+  montarChipsUf();
   carregarFiltrosSalvosSelect();
   renderizarTags();
   renderizar();
@@ -168,15 +168,33 @@ async function carregar(){
   btn.innerHTML = original;
 }
 
-function montarSelectUf(){
-  const sel = document.getElementById('f-uf');
-  sel.innerHTML = '<option value="">Selecione…</option>';
+function montarChipsUf(){
+  const wrap = document.getElementById('uf-chips');
+  wrap.innerHTML = '';
+  const todas = document.createElement('button');
+  todas.className = 'chip active';
+  todas.textContent = 'Todas';
+  todas.onclick = () => { estado.uf=''; atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); };
+  wrap.appendChild(todas);
   UFS_ORDEM.forEach(uf=>{
-    const opt = document.createElement('option');
-    opt.value = uf;
-    opt.textContent = uf;
-    sel.appendChild(opt);
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = uf;
+    chip.dataset.uf = uf;
+    chip.onclick = () => {
+      estado.uf = uf;
+      atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios();
+    };
+    wrap.appendChild(chip);
   });
+}
+function atualizarChipsUf(){
+  const wrap = document.getElementById('uf-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.uf){ chip.classList.toggle('active', estado.uf === ''); }
+    else{ chip.classList.toggle('active', chip.dataset.uf === estado.uf); }
+  });
+  document.getElementById('uf-count').textContent = estado.uf ? `(${estado.uf})` : '';
 }
 
 function montarSelectMunicipioReferencia(){
@@ -295,11 +313,16 @@ document.querySelectorAll('.collapse-head').forEach(head=>{
     document.querySelectorAll('.collapse-body.open').forEach(b=>{ if(b !== body) b.classList.remove('open'); });
     head.classList.toggle('open', vaiAbrir);
     body.classList.toggle('open', vaiAbrir);
+    // Município: a lista já aparece inteira assim que o campo é clicado, sem precisar digitar nada
+    if(vaiAbrir && head.dataset.collapse === 'municipio'){
+      renderizarListaMunicipios();
+      document.getElementById('busca-municipio').focus();
+    }
   });
 });
-// Clicar fora de qualquer grupo recolhível fecha o que estiver aberto
+// Clicar fora de qualquer grupo recolhível (incluindo UF e Município) fecha o que estiver aberto
 document.addEventListener('click', (e)=>{
-  if(!e.target.closest('.collapse-wrap')){
+  if(!e.target.closest('.dd-wrap')){
     document.querySelectorAll('.collapse-head.open').forEach(h=>h.classList.remove('open'));
     document.querySelectorAll('.collapse-body.open').forEach(b=>b.classList.remove('open'));
   }
@@ -380,23 +403,11 @@ function renderizarTags(){
   wrap.innerHTML = '';
   const tags = [];
 
-  if(estado.uf) tags.push({ label: `UF: ${estado.uf}`, onRemove: ()=>{ estado.uf=''; document.getElementById('f-uf').value=''; renderizarListaMunicipios(); } });
-  if(estado.objeto) tags.push({ label: `Objeto: ${estado.objeto}`, onRemove: ()=>{ estado.objeto=''; } });
-  if(estado.orgao) tags.push({ label: `Órgão: ${estado.orgao}`, onRemove: ()=>{ estado.orgao=''; } });
-  estado.modalidades.forEach(m=>{
-    tags.push({ label: `Modalidade: ${m}`, onRemove: ()=>{ estado.modalidades.delete(m); atualizarChipsModalidade(); } });
-  });
-  if(estado.periodoIni || estado.periodoFim){
-    let label;
-    if(estado.periodoIni && estado.periodoFim) label = `Período: ${formatarDataCurta(estado.periodoIni)} a ${formatarDataCurta(estado.periodoFim)}`;
-    else if(estado.periodoIni) label = `Período: a partir de ${formatarDataCurta(estado.periodoIni)}`;
-    else label = `Período: até ${formatarDataCurta(estado.periodoFim)}`;
-    tags.push({ label,
-      onRemove: ()=>{ estado.periodoIni=''; estado.periodoFim=''; document.getElementById('f-periodo-ini').value=''; document.getElementById('f-periodo-fim').value=''; } });
-  }
-  estado.municipios.forEach(nome=>{
-    tags.push({ label: `Município: ${nome}`, onRemove: ()=>{ estado.municipios.delete(nome); renderizarListaMunicipios(); } });
-  });
+  // Objeto, Órgão, Período e Modalidade/Grupo/Tipo de obra não geram tag: o valor fica visível
+  // no próprio campo (Objeto/Órgão/Período) ou no resumo do botão (Modalidade/Grupo/Tipo).
+  // Só UF (seleção única) e Município (lista) aparecem aqui, e Município usa sua própria lista,
+  // não uma tag — então só UF, de fato, sobra como tag.
+  if(estado.uf) tags.push({ label: `UF: ${estado.uf}`, onRemove: ()=>{ estado.uf=''; atualizarChipsUf(); renderizarListaMunicipios(); } });
 
   if(tags.length === 0){ wrap.classList.remove('show'); return; }
   wrap.classList.add('show');
@@ -414,41 +425,41 @@ function renderizarTags(){
   });
 }
 
-document.getElementById('f-uf').addEventListener('change', e=>{
-  estado.uf = e.target.value;
-  renderizarTags(); renderizar();
-  renderizarListaMunicipios();
+// Objeto, Órgão e Período filtram ao vivo, direto do valor do campo — sem Enter, sem tag,
+// sem limpar o campo depois (o valor digitado continua visível, como você pediu).
+document.getElementById('f-objeto').addEventListener('input', e=>{
+  estado.objeto = e.target.value;
+  renderizar();
 });
-document.getElementById('f-objeto').addEventListener('keydown', e=>{
-  if(e.key === 'Enter' && e.target.value.trim()){
-    estado.objeto = e.target.value.trim();
-    e.target.value = '';
-    renderizarTags(); renderizar();
-  }
+document.getElementById('f-orgao').addEventListener('input', e=>{
+  estado.orgao = e.target.value;
+  renderizar();
 });
-document.getElementById('f-orgao').addEventListener('keydown', e=>{
-  if(e.key === 'Enter' && e.target.value.trim()){
-    estado.orgao = e.target.value.trim();
-    e.target.value = '';
-    renderizarTags(); renderizar();
-  }
+document.getElementById('f-periodo-ini').addEventListener('change', e=>{
+  estado.periodoIni = e.target.value;
+  renderizar();
 });
-// Cada campo de data comita sozinho: se só um dos dois for preenchido, vale como filtro aberto
-// (ex.: só "Data final" preenchida filtra "até aquela data", sem exigir a outra ponta).
-function commitarPeriodo(campo){
-  const idCampo = campo === 'ini' ? 'f-periodo-ini' : 'f-periodo-fim';
-  const valor = document.getElementById(idCampo).value;
-  if(!valor) return;
-  if(campo === 'ini') estado.periodoIni = valor; else estado.periodoFim = valor;
-  document.getElementById(idCampo).value = '';
-  renderizarTags(); renderizar();
-}
-document.getElementById('f-periodo-ini').addEventListener('change', ()=>commitarPeriodo('ini'));
-document.getElementById('f-periodo-fim').addEventListener('change', ()=>commitarPeriodo('fim'));
+document.getElementById('f-periodo-fim').addEventListener('change', e=>{
+  estado.periodoFim = e.target.value;
+  renderizar();
+});
 
 // Busca de município nacional: lista com caixa de seleção, permite marcar vários sem reabrir
 const inputMunicipio = document.getElementById('busca-municipio');
 const municipioLista = document.getElementById('municipio-lista');
+
+function criarLinhaMunicipio(m, marcado){
+  const row = document.createElement('label');
+  row.className = 'municipio-item';
+  row.innerHTML = `<input type="checkbox" ${marcado ? 'checked' : ''}> ${m.n} <span class="muni-uf">${m.uf}</span>`;
+  row.querySelector('input').addEventListener('change', e=>{
+    if(e.target.checked) estado.municipios.add(m.n); else estado.municipios.delete(m.n);
+    atualizarResumoMunicipio();
+    renderizar();
+    renderizarListaMunicipios();
+  });
+  return row;
+}
 
 function renderizarListaMunicipios(){
   const termo = normalizar(inputMunicipio.value);
@@ -456,31 +467,47 @@ function renderizarListaMunicipios(){
 
   // Se uma UF estiver selecionada, a lista de municípios fica restrita a ela
   const base = estado.uf ? municipiosLista.filter(m => m.uf === estado.uf) : municipiosLista;
+  const filtrados = (termo ? base.filter(m => normalizar(m.n).includes(termo)) : base)
+    .slice()
+    .sort((a,b) => a.n.localeCompare(b.n, 'pt-BR'));
 
-  let encontrados = [];
-  if(termo.length >= 2 && base.length > 0){
-    encontrados = base.filter(m => normalizar(m.n).includes(termo)).slice(0, 25);
-  }
-  // municípios já marcados que não aparecem na busca atual continuam visíveis, no topo
-  const jaListados = new Set(encontrados.map(m=>m.n));
-  const marcadosForaDaBusca = base.filter(m => estado.municipios.has(m.n) && !jaListados.has(m.n));
-  const itens = [...marcadosForaDaBusca, ...encontrados];
-
-  if(itens.length === 0){ municipioLista.classList.remove('show'); return; }
-  municipioLista.classList.add('show');
-
-  itens.forEach(m=>{
-    const row = document.createElement('label');
-    row.className = 'municipio-item';
-    const marcado = estado.municipios.has(m.n);
-    row.innerHTML = `<input type="checkbox" ${marcado ? 'checked' : ''}> ${m.n} <span class="muni-uf">${m.uf}</span>`;
-    row.querySelector('input').addEventListener('change', e=>{
-      if(e.target.checked) estado.municipios.add(m.n); else estado.municipios.delete(m.n);
-      renderizarTags(); renderizar();
-      renderizarListaMunicipios();
-    });
-    municipioLista.appendChild(row);
+  // Linha mestre: marca/desmarca de uma vez todos os municípios visíveis na busca atual
+  const todosMarcados = filtrados.length > 0 && filtrados.every(m => estado.municipios.has(m.n));
+  const linhaTodos = document.createElement('label');
+  linhaTodos.className = 'municipio-item municipio-todos';
+  linhaTodos.innerHTML = `<input type="checkbox" ${todosMarcados ? 'checked' : ''}> <strong>Selecionar todos</strong>`;
+  linhaTodos.querySelector('input').addEventListener('change', e=>{
+    if(e.target.checked) filtrados.forEach(m => estado.municipios.add(m.n));
+    else filtrados.forEach(m => estado.municipios.delete(m.n));
+    atualizarResumoMunicipio();
+    renderizar();
+    renderizarListaMunicipios();
   });
+  municipioLista.appendChild(linhaTodos);
+
+  // Selecionados primeiro (para ver rápido quem já foi marcado), depois os demais — cada grupo em ordem alfabética
+  const selecionados = filtrados.filter(m => estado.municipios.has(m.n));
+  const naoSelecionados = filtrados.filter(m => !estado.municipios.has(m.n));
+
+  if(selecionados.length > 0){
+    const divisor = document.createElement('div');
+    divisor.className = 'municipio-divisor';
+    divisor.textContent = `Selecionados (${selecionados.length})`;
+    municipioLista.appendChild(divisor);
+    selecionados.forEach(m => municipioLista.appendChild(criarLinhaMunicipio(m, true)));
+  }
+  if(naoSelecionados.length > 0){
+    if(selecionados.length > 0){
+      const divisor2 = document.createElement('div');
+      divisor2.className = 'municipio-divisor';
+      divisor2.textContent = 'Todos os municípios';
+      municipioLista.appendChild(divisor2);
+    }
+    naoSelecionados.forEach(m => municipioLista.appendChild(criarLinhaMunicipio(m, false)));
+  }
+}
+function atualizarResumoMunicipio(){
+  document.getElementById('municipio-count').textContent = estado.municipios.size > 0 ? `(${estado.municipios.size})` : '';
 }
 inputMunicipio.addEventListener('input', renderizarListaMunicipios);
 
@@ -520,7 +547,11 @@ function aplicarFiltroSalvo(f){
   estado.ordenarPor = f.ordenarPor || 'data';
   estado.mostrarDescartados = !!f.mostrarDescartados;
 
-  document.getElementById('f-uf').value = estado.uf;
+  document.getElementById('f-objeto').value = estado.objeto;
+  document.getElementById('f-orgao').value = estado.orgao;
+  document.getElementById('f-periodo-ini').value = estado.periodoIni;
+  document.getElementById('f-periodo-fim').value = estado.periodoFim;
+  atualizarChipsUf();
   atualizarChipsGrupo();
   atualizarChipsTipo();
   atualizarChipsModalidade();

@@ -96,15 +96,29 @@
 }
 .tag-x:hover{ background:rgba(255,255,255,.45); }
 
+/* Campo UF / Município: botão com seta (collapse-head) + painel que abre embaixo */
+.campo-dropdown{ gap:0; }
+.campo-dropdown .collapse-head{ width:100%; justify-content:flex-start; border-radius:8px; }
+.campo-dropdown .collapse-body{ width:100%; }
+#uf-chips.collapse-body.open{ max-height:220px; overflow-y:auto; }
+
 /* Município: busca nacional (ou restrita à UF escolhida) com lista de seleção (permite marcar vários) */
-.municipio-row{ display:flex; gap:8px; align-items:center; flex-wrap:nowrap; }
-.municipio-row .input{ flex:1; min-width:0; }
-.municipio-row .btn{ flex-shrink:0; padding:9px 10px; font-size:.78rem; }
+.municipio-painel.collapse-body.open{ flex-direction:column; align-items:stretch; }
+.municipio-busca-row{ display:flex; gap:8px; align-items:center; position:relative; }
+.municipio-busca-row .input{ flex:1; min-width:0; padding-left:34px; }
+.municipio-busca-row::before{
+  content:""; position:absolute; left:11px; top:50%; width:14px; height:14px; margin-top:-7px;
+  border:2px solid var(--muted); border-radius:50%; pointer-events:none;
+}
+.municipio-busca-row::after{
+  content:""; position:absolute; left:21px; top:50%; width:7px; height:2px; margin-top:6px;
+  background:var(--muted); transform:rotate(45deg); pointer-events:none;
+}
+.municipio-busca-row .btn{ flex-shrink:0; padding:9px 10px; font-size:.78rem; }
 .municipio-lista{
-  display:none; flex-direction:column; margin-top:6px; max-height:220px; overflow-y:auto;
+  display:flex; flex-direction:column; margin-top:8px; max-height:260px; overflow-y:auto;
   background:var(--bg); border:1px solid var(--line); border-radius:8px;
 }
-.municipio-lista.show{ display:flex; }
 .municipio-item{
   display:flex; align-items:center; gap:8px; padding:7px 12px; font-size:.86rem; cursor:pointer;
   border-bottom:1px solid var(--line);
@@ -113,6 +127,11 @@
 .municipio-item:hover{ background:var(--surface); color:var(--accent); }
 .municipio-item input[type="checkbox"]{ flex-shrink:0; }
 .muni-uf{ margin-left:auto; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:.74rem; }
+.municipio-todos{ background:var(--surface); }
+.municipio-divisor{
+  padding:6px 12px; font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+  font-family:"IBM Plex Mono",monospace; background:var(--surface); border-bottom:1px solid var(--line);
+}
 
 /* Seções recolhíveis, lado a lado, com cara de botão (não de linha de texto solta) */
 .collapse-wrap{ display:flex; flex-direction:column; gap:0; }
