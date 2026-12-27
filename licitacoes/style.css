@@ -58,7 +58,8 @@
    display:none padrão do atributo [hidden] do navegador — por isso a necessidade do
    !important aqui, para garantir que o painel de raio fique mesmo oculto quando marcado hidden. */
 #raio-panel[hidden]{ display:none !important; }
-.raio-row{ align-items:center; }
+.raio-row{ align-items:flex-start; }
+.raio-municipio-campo{ max-width:280px; min-width:200px; }
 .raio-row .select-filtro{ max-width:260px; min-width:160px; }
 .input-km{ width:72px; min-width:72px; flex:none; text-align:center; }
 .raio-quick{ display:flex; gap:6px; }

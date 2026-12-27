@@ -136,7 +136,6 @@ async function carregar(){
       municipiosLista.forEach(m=>{
         municipiosCoords.set(normalizar(m.n), { lat: m.lat, lon: m.lon });
       });
-      montarSelectMunicipioReferencia();
     }
 
     // Mostra o momento real em que os dados foram buscados agora, não um campo fixo do arquivo
@@ -166,7 +165,7 @@ function montarChipsUf(){
   const todas = document.createElement('button');
   todas.className = 'chip active';
   todas.textContent = 'Todas';
-  todas.onclick = () => { estado.ufs.clear(); atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); };
+  todas.onclick = () => { estado.ufs.clear(); atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); renderizarListaRaioMunicipio(); };
   wrap.appendChild(todas);
   UFS_ORDEM.forEach(uf=>{
     const chip = document.createElement('button');
@@ -175,7 +174,7 @@ function montarChipsUf(){
     chip.dataset.uf = uf;
     chip.onclick = () => {
       if(estado.ufs.has(uf)) estado.ufs.delete(uf); else estado.ufs.add(uf);
-      atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios();
+      atualizarChipsUf(); renderizarTags(); renderizar(); renderizarListaMunicipios(); renderizarListaRaioMunicipio();
     };
     wrap.appendChild(chip);
   });
@@ -189,18 +188,37 @@ function atualizarChipsUf(){
   document.getElementById('uf-count').textContent = estado.ufs.size > 0 ? `(${estado.ufs.size})` : '';
 }
 
-function montarSelectMunicipioReferencia(){
-  const sel = document.getElementById('raio-municipio');
-  const atual = sel.value;
-  sel.innerHTML = '<option value="">Município de referência…</option>';
-  municipiosLista.slice().sort((a,b)=> a.n.localeCompare(b.n, 'pt-BR')).forEach(m=>{
-    const opt = document.createElement('option');
-    opt.value = m.n;
-    opt.textContent = `${m.n} - ${m.uf}`;
-    sel.appendChild(opt);
+// Município de referência (raio de distância): mesmo layout de lista do campo Município,
+// mas seleção única (radio) e restrita às UFs marcadas no filtro principal.
+const inputRaioMunicipio = document.getElementById('busca-raio-municipio');
+const raioMunicipioLista = document.getElementById('raio-municipio-lista');
+
+function renderizarListaRaioMunicipio(){
+  const termo = normalizar(inputRaioMunicipio.value);
+  raioMunicipioLista.innerHTML = '';
+  const base = estado.ufs.size > 0 ? municipiosLista.filter(m => estado.ufs.has(m.uf)) : municipiosLista;
+  const filtrados = (termo ? base.filter(m => normalizar(m.n).includes(termo)) : base)
+    .slice()
+    .sort((a,b) => a.n.localeCompare(b.n, 'pt-BR'));
+
+  filtrados.forEach(m=>{
+    const row = document.createElement('label');
+    row.className = 'municipio-item';
+    const marcado = estado.raioMunicipio === m.n;
+    row.innerHTML = `<input type="radio" name="raio-municipio-radio" ${marcado ? 'checked' : ''}> ${m.n} <span class="muni-uf">${m.uf}</span>`;
+    row.querySelector('input').addEventListener('change', ()=>{
+      estado.raioMunicipio = m.n;
+      atualizarResumoRaioMunicipio();
+      renderizar();
+      renderizarListaRaioMunicipio();
+    });
+    raioMunicipioLista.appendChild(row);
   });
-  if(atual) sel.value = atual;
 }
+function atualizarResumoRaioMunicipio(){
+  document.getElementById('raio-municipio-count').textContent = estado.raioMunicipio ? `(${estado.raioMunicipio})` : '';
+}
+inputRaioMunicipio.addEventListener('input', renderizarListaRaioMunicipio);
 
 function montarChipsGrupo(){
   const wrap = document.getElementById('grupo-chips');
@@ -300,10 +318,14 @@ document.querySelectorAll('.collapse-head').forEach(head=>{
     document.querySelectorAll('.collapse-body.open').forEach(b=>{ if(b !== body) b.classList.remove('open'); });
     head.classList.toggle('open', vaiAbrir);
     body.classList.toggle('open', vaiAbrir);
-    // Município: a lista já aparece inteira assim que o campo é clicado, sem precisar digitar nada
+    // Município (principal e o de referência do raio): a lista já aparece inteira ao clicar
     if(vaiAbrir && head.dataset.collapse === 'municipio'){
       renderizarListaMunicipios();
       document.getElementById('busca-municipio').focus();
+    }
+    if(vaiAbrir && head.dataset.collapse === 'raio-municipio'){
+      renderizarListaRaioMunicipio();
+      document.getElementById('busca-raio-municipio').focus();
     }
   });
 });
@@ -346,10 +368,6 @@ document.getElementById('copiar').addEventListener('click', async ()=>{
 });
 
 // Raio de distância
-document.getElementById('raio-municipio').addEventListener('change', e=>{
-  estado.raioMunicipio = e.target.value;
-  renderizar();
-});
 document.getElementById('raio-km').addEventListener('input', e=>{
   const v = parseFloat(e.target.value);
   estado.raioKm = isNaN(v) ? null : v;
@@ -368,7 +386,8 @@ document.querySelectorAll('.raio-quick .chip').forEach(chip=>{
 document.getElementById('limpar-raio').addEventListener('click', ()=>{
   estado.raioMunicipio = '';
   estado.raioKm = null;
-  document.getElementById('raio-municipio').value = '';
+  atualizarResumoRaioMunicipio();
+  renderizarListaRaioMunicipio();
   document.getElementById('raio-km').value = '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.remove('active'));
   renderizar();
@@ -386,7 +405,7 @@ function renderizarTags(){
   // Só UF (seleção única) e Município (lista) aparecem aqui, e Município usa sua própria lista,
   // não uma tag — então só UF, de fato, sobra como tag.
   estado.ufs.forEach(uf=>{
-    tags.push({ label: `UF: ${uf}`, onRemove: ()=>{ estado.ufs.delete(uf); atualizarChipsUf(); renderizarListaMunicipios(); } });
+    tags.push({ label: `UF: ${uf}`, onRemove: ()=>{ estado.ufs.delete(uf); atualizarChipsUf(); renderizarListaMunicipios(); renderizarListaRaioMunicipio(); } });
   });
   estado.municipios.forEach(nome=>{
     tags.push({ label: nome, onRemove: ()=>{ estado.municipios.delete(nome); atualizarResumoMunicipio(); renderizarListaMunicipios(); } });
@@ -538,7 +557,8 @@ function aplicarFiltroSalvo(f){
   atualizarChipsGrupo();
   atualizarChipsTipo();
   atualizarChipsModalidade();
-  document.getElementById('raio-municipio').value = estado.raioMunicipio;
+  atualizarResumoRaioMunicipio();
+  renderizarListaRaioMunicipio();
   document.getElementById('raio-km').value = estado.raioKm ?? '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
   document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.ordenar === estado.ordenarPor));

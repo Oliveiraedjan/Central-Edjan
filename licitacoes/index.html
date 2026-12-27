@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612270130";
+  var BUILD = "202612270150";
   var KEY = "cc_build_check_" + BUILD;
   if (sessionStorage.getItem(KEY)) return;
   fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612270130">
-<link rel="stylesheet" href="style.css?v=202612270130">
+<link rel="stylesheet" href="../assets/style.css?v=202612270150">
+<link rel="stylesheet" href="style.css?v=202612270150">
 </head>
 <body class="module-body">
 
@@ -124,9 +124,18 @@
     </div>
 
     <div class="panel-row raio-row" id="raio-panel" hidden>
-      <select id="raio-municipio" class="input select-filtro">
-        <option value="">Município de referência…</option>
-      </select>
+      <div class="campo-dropdown dd-wrap raio-municipio-campo">
+        <button class="collapse-head" data-collapse="raio-municipio">
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          Município de referência<span class="collapse-count" id="raio-municipio-count"></span>
+        </button>
+        <div class="collapse-body municipio-painel" id="raio-municipio-chips">
+          <div class="municipio-busca-row">
+            <input type="text" id="busca-raio-municipio" class="input" placeholder="Filtrar município…" autocomplete="off">
+          </div>
+          <div class="municipio-lista" id="raio-municipio-lista"></div>
+        </div>
+      </div>
       <input type="number" id="raio-km" class="input input-km" placeholder="km" min="1" max="500">
       <div class="chips raio-quick">
         <button class="chip" data-km="30">30 km</button>
@@ -148,6 +157,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612270130"></script>
+<script src="app.js?v=202612270150"></script>
 </body>
 </html>
