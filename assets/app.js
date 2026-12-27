@@ -17,45 +17,64 @@
     });
   }
 
-  /* ---------- Login profissional (sem autenticação real, fase de testes) ---------- */
-  var loginModal = document.getElementById('login-modal');
-  var btnEntrar = document.getElementById('btn-entrar');
-  var loginClose = document.getElementById('login-close');
-  var loginForm = document.getElementById('login-form');
+  /* ---------- Cabeçalho fixo: alterna Entrar/Sair e os links públicos conforme a vista ---------- */
   var publicView = document.getElementById('public-view');
-  var topbar = document.getElementById('topbar');
   var whatsappFab = document.getElementById('whatsapp-fab');
   var dashboardView = document.getElementById('dashboard-view');
   var clientView = document.getElementById('client-view');
+  var btnEntrar = document.getElementById('btn-entrar');
+  var btnSairTop = document.getElementById('btn-sair-top');
+  var linkQuemSou = document.getElementById('link-quemsou');
+  var linkContato = document.getElementById('link-contato');
 
-  function openLogin(){ loginModal.hidden = false; }
+  function setChrome(view){
+    var isPublic = view === 'public';
+    if (linkQuemSou) linkQuemSou.hidden = !isPublic;
+    if (linkContato) linkContato.hidden = !isPublic;
+    if (btnEntrar) btnEntrar.hidden = !isPublic;
+    if (btnSairTop) btnSairTop.hidden = isPublic;
+    if (whatsappFab) whatsappFab.hidden = !isPublic;
+  }
+
+  function showView(view){
+    publicView.hidden = view !== 'public';
+    dashboardView.hidden = view !== 'dashboard';
+    clientView.hidden = view !== 'client';
+    setChrome(view);
+  }
+
+  /* ---------- Login profissional: popover perto do botão (sem autenticação real, fase de testes) ---------- */
+  var loginModal = document.getElementById('login-modal');
+  var loginBox = loginModal ? loginModal.querySelector('.modal-box') : null;
+  var loginClose = document.getElementById('login-close');
+  var loginForm = document.getElementById('login-form');
+
+  function positionLoginBox(){
+    if (!loginBox || !btnEntrar) return;
+    var rect = btnEntrar.getBoundingClientRect();
+    loginBox.style.top = (rect.bottom + 10) + 'px';
+    loginBox.style.right = (window.innerWidth - rect.right) + 'px';
+  }
+  function openLogin(){
+    loginModal.hidden = false;
+    positionLoginBox();
+  }
   function closeLogin(){ loginModal.hidden = true; }
   if (btnEntrar) btnEntrar.addEventListener('click', openLogin);
   if (loginClose) loginClose.addEventListener('click', closeLogin);
   if (loginModal) loginModal.addEventListener('click', function(e){ if (e.target === loginModal) closeLogin(); });
+  window.addEventListener('resize', function(){ if (loginModal && !loginModal.hidden) positionLoginBox(); });
 
-  function showDashboard(){
-    closeLogin();
-    publicView.hidden = true;
-    topbar.hidden = true;
-    whatsappFab.hidden = true;
-    clientView.hidden = true;
-    dashboardView.hidden = false;
-  }
   if (loginForm) {
     loginForm.addEventListener('submit', function(e){
       e.preventDefault();
-      showDashboard();
+      closeLogin();
+      showView('dashboard');
     });
   }
-
-  var btnSair = document.getElementById('btn-sair');
-  if (btnSair) {
-    btnSair.addEventListener('click', function(){
-      dashboardView.hidden = true;
-      publicView.hidden = false;
-      topbar.hidden = false;
-      whatsappFab.hidden = false;
+  if (btnSairTop) {
+    btnSairTop.addEventListener('click', function(){
+      showView('public');
     });
   }
 
@@ -67,10 +86,7 @@
 
   function showClientView(nome){
     clientEmpresaNome.textContent = nome;
-    publicView.hidden = true;
-    topbar.hidden = true;
-    whatsappFab.hidden = true;
-    clientView.hidden = false;
+    showView('client');
   }
   if (btnVerExemplo) {
     btnVerExemplo.addEventListener('click', function(){
@@ -85,10 +101,7 @@
   }
   if (clientVoltar) {
     clientVoltar.addEventListener('click', function(){
-      clientView.hidden = true;
-      publicView.hidden = false;
-      topbar.hidden = false;
-      whatsappFab.hidden = false;
+      showView('public');
     });
   }
 

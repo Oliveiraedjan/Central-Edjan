@@ -40,6 +40,11 @@ h1{ margin:0; font-size:1.7rem; font-weight:700; letter-spacing:-.01em; }
   margin:8px 0 0; color:var(--muted); font-size:.88rem; text-align:center;
   font-family:"IBM Plex Mono",monospace; letter-spacing:.01em;
 }
+.contact-line{
+  margin:10px 0 0; color:var(--ink); font-size:.9rem; text-align:center;
+}
+.contact-line a{ text-decoration:none; color:var(--accent); }
+.contact-line a:hover{ text-decoration:underline; }
 
 nav{ width:100%; max-width:480px; margin-top:44px; display:flex; flex-direction:column; gap:10px; }
 
@@ -125,7 +130,7 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
 .client-card h3{ margin:0 0 6px; font-size:1rem; }
 .client-card p{ margin:0 0 14px; color:var(--muted); font-size:.86rem; line-height:1.5; }
 .btn-secondary, .btn-primary{
-  all:unset; cursor:pointer; font-size:.88rem; font-weight:600;
+  all:unset; box-sizing:border-box; cursor:pointer; font-size:.88rem; font-weight:600;
   padding:9px 18px; border-radius:100px; display:inline-block; text-align:center;
 }
 .btn-secondary{ color:var(--accent); border:1px solid var(--accent); }
@@ -145,22 +150,21 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
 }
 #whatsapp-fab svg{ width:28px; height:28px; }
 
-/* ---- modal de login ---- */
-.modal{
-  position:fixed; inset:0; z-index:50; background:rgba(10,14,18,.55);
-  display:flex; align-items:center; justify-content:center; padding:20px;
-}
+/* ---- popover de login (ancorado perto do botão Entrar) ---- */
+.popover-catcher{ position:fixed; inset:0; z-index:50; background:transparent; }
 .modal-box{
-  position:relative; width:100%; max-width:340px; background:var(--surface);
-  border:1px solid var(--line); border-radius:18px; padding:28px 24px;
+  position:fixed; width:260px; max-width:calc(100vw - 32px); background:var(--surface);
+  border:1px solid var(--line); border-radius:16px; padding:22px 20px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);
 }
-.modal-box h2{ margin:0 0 18px; font-size:1.1rem; }
+.modal-box h2{ margin:0 0 16px; font-size:1rem; }
 .modal-close{
-  all:unset; position:absolute; top:14px; right:16px; cursor:pointer;
-  font-size:1.3rem; line-height:1; color:var(--muted);
+  all:unset; position:absolute; top:12px; right:14px; cursor:pointer;
+  font-size:1.2rem; line-height:1; color:var(--muted);
 }
 #login-form{ display:flex; flex-direction:column; gap:10px; }
 #login-form input{
+  box-sizing:border-box; width:100%;
   border:1px solid var(--line); border-radius:10px; padding:10px 14px;
   background:var(--bg); color:var(--ink); font-size:.9rem;
 }
@@ -203,7 +207,7 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
 .sidebar-cat:hover{ background:color-mix(in srgb, var(--accent) 8%, transparent); color:var(--ink); }
 .sidebar-cat:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
 .sidebar-group.open > .sidebar-cat{ background:var(--accent); color:#fff; font-weight:600; }
-.sidebar-group.leaf-active > .sidebar-cat{ background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); font-weight:600; }
+.sidebar-group.leaf-active > .sidebar-cat{ background:var(--accent); color:#fff; font-weight:600; }
 .cat-title{ flex:1; overflow:hidden; text-overflow:ellipsis; }
 .cat-chevron{ display:flex; flex-shrink:0; transition:transform .15s ease; }
 .cat-chevron svg{ width:14px; height:14px; }
@@ -217,14 +221,10 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
   all:unset; cursor:pointer; padding:9px 12px; border-radius:8px; font-size:.84rem;
   color:var(--muted); display:flex; align-items:center; gap:8px; white-space:nowrap;
 }
-.sidebar-subitem:hover{ background:color-mix(in srgb, var(--accent) 8%, transparent); color:var(--ink); }
+.sidebar-subitem:hover{ background:color-mix(in srgb, var(--brand-orange) 18%, transparent); color:var(--next-ink); }
 .sidebar-subitem:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
-.sidebar-subitem.active{ background:color-mix(in srgb, var(--brand-orange) 20%, transparent); color:var(--next-ink); font-weight:600; }
+.sidebar-subitem.active{ background:var(--brand-orange); color:#fff; font-weight:600; }
 .dot-live{ width:6px; height:6px; border-radius:50%; background:var(--live-ink); flex-shrink:0; }
-.btn-sair{
-  all:unset; cursor:pointer; font-size:.85rem; color:var(--muted); padding:10px 12px; margin-top:8px;
-}
-.btn-sair:hover{ color:var(--ink); }
 
 #dashboard-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
 #dashboard-topbar{
