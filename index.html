@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612271145";
+  var BUILD = "202612272100";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,7 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612271145">
+<link rel="stylesheet" href="assets/style.css?v=202612272100">
+<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612272100">
 </head>
 <body>
 
@@ -50,7 +51,7 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612271145" alt="Edjan Cunha"></div>
+    <div class="mark"><img src="assets/avatar.png?v=202612272100" alt="Edjan Cunha"></div>
     <h1>Edjan de Oliveira Cunha</h1>
     <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1</p>
     <p class="credentials">João Pessoa/PB</p>
@@ -146,7 +147,7 @@
   </header>
   <main class="client-main edit-profile-main">
     <div class="edit-profile-photo-row">
-      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612271145" alt="Foto de perfil"></div>
+      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612272100" alt="Foto de perfil"></div>
       <input type="file" id="input-foto-perfil" accept="image/*" hidden>
       <button id="btn-mudar-foto" class="btn-secondary">Mudar foto</button>
     </div>
@@ -184,6 +185,151 @@
       </button>
     </header>
     <section id="panel-content"></section>
+
+    <section id="licitacoes-embed" hidden>
+      <div class="module-main">
+
+        <div class="metrics-row">
+          <div class="update-bar">
+            <button class="btn btn-primario" id="atualizar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
+              Atualizar
+            </button>
+            <div class="update-info">Última atualização: <strong id="top-updated">—</strong></div>
+          </div>
+
+          <div class="metrics" id="metrics"></div>
+        </div>
+
+        <div class="panel">
+
+          <div class="panel-header">
+            <button class="panel-collapse-toggle" id="painel-pesquisa-toggle" aria-label="Recolher caixa de pesquisa">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <h2 class="panel-title">Pesquisa de certames</h2>
+          </div>
+
+          <div class="panel-body" id="painel-pesquisa-body">
+          <div class="panel-header-filtros dd-wrap">
+            <div class="campo-dropdown">
+              <button class="collapse-head" data-collapse="filtros-salvos">
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                Filtros salvos<span class="collapse-count" id="filtros-salvos-count"></span>
+              </button>
+              <div class="collapse-body filtros-salvos-painel" id="filtros-salvos-chips"></div>
+            </div>
+            <button class="btn" id="salvar-filtro">Salvar</button>
+          </div>
+          <div class="processo-grid">
+            <div class="campo campo-dropdown dd-wrap">
+              <button class="collapse-head" data-collapse="uf">
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                UF<span class="collapse-count" id="uf-count"></span>
+              </button>
+              <div class="panel-row chips collapse-body" id="uf-chips"></div>
+            </div>
+            <div class="campo campo-dropdown dd-wrap">
+              <button class="collapse-head" data-collapse="municipio">
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                Município<span class="collapse-count" id="municipio-count"></span>
+              </button>
+              <div class="collapse-body municipio-painel" id="municipio-chips">
+                <div class="municipio-busca-row">
+                  <input type="text" id="busca-municipio" class="input" placeholder="Filtrar município…" autocomplete="off">
+                  <button class="btn btn-ghost" id="copiar">Copiar lista</button>
+                </div>
+                <div class="municipio-lista" id="municipio-lista"></div>
+              </div>
+            </div>
+            <div class="campo campo-largo">
+              <label for="f-objeto">Objeto</label>
+              <input type="text" id="f-objeto" class="input" placeholder="Palavra-chave no objeto…">
+            </div>
+            <div class="campo campo-largo">
+              <label for="f-orgao">Órgão</label>
+              <input type="text" id="f-orgao" class="input" placeholder="Nome do órgão…">
+            </div>
+            <div class="campo">
+              <label for="f-periodo-ini">Período (Data Inicial)</label>
+              <input type="date" id="f-periodo-ini" class="input">
+            </div>
+            <div class="campo">
+              <label for="f-periodo-fim">Período (Data Final)</label>
+              <input type="date" id="f-periodo-fim" class="input">
+            </div>
+          </div>
+
+          <div class="collapse-wrap dd-wrap">
+          <div class="collapse-row">
+            <button class="collapse-head" data-collapse="modalidade">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              Modalidade<span class="collapse-count" id="modalidade-count"></span>
+            </button>
+            <button class="collapse-head" data-collapse="grupo">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              Grupo<span class="collapse-count" id="grupo-count"></span>
+            </button>
+            <button class="collapse-head" data-collapse="tipo">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              Tipo de obra<span class="collapse-count" id="tipo-count"></span>
+            </button>
+            <button class="collapse-head" data-collapse="portal">
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              Portal<span class="collapse-count" id="portal-count"></span>
+            </button>
+          </div>
+          <div class="panel-row chips collapse-body" id="modalidade-chips"></div>
+          <div class="panel-row chips collapse-body" id="grupo-chips"></div>
+          <div class="panel-row chips collapse-body" id="tipo-chips"></div>
+          <div class="panel-row chips collapse-body" id="portal-chips"></div>
+          </div>
+
+          <div class="tags-ativas" id="tags-ativas"></div>
+
+          <div class="panel-sub-label">Classificação</div>
+          <div class="panel-row chips" id="ordenar-chips">
+            <button class="chip active" data-ordenar="data">Ordenar por Data</button>
+            <button class="chip" data-ordenar="distancia">Ordenar por Distância</button>
+          </div>
+
+          <div class="panel-row raio-row" id="raio-panel" hidden>
+            <div class="campo-dropdown dd-wrap raio-municipio-campo">
+              <button class="collapse-head" data-collapse="raio-municipio">
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                Município de referência<span class="collapse-count" id="raio-municipio-count"></span>
+              </button>
+              <div class="collapse-body municipio-painel" id="raio-municipio-chips">
+                <div class="municipio-busca-row">
+                  <input type="text" id="busca-raio-municipio" class="input" placeholder="Filtrar município…" autocomplete="off">
+                </div>
+                <div class="municipio-lista" id="raio-municipio-lista"></div>
+              </div>
+            </div>
+            <input type="number" id="raio-km" class="input input-km" placeholder="km" min="1" max="500">
+            <div class="chips raio-quick">
+              <button class="chip" data-km="30">30 km</button>
+              <button class="chip" data-km="50">50 km</button>
+              <button class="chip" data-km="80">80 km</button>
+              <button class="chip" data-km="100">100 km</button>
+            </div>
+            <button class="btn btn-ghost" id="limpar-raio">Limpar</button>
+          </div>
+
+          <div class="toggle-row">
+            <span>Filtros</span>
+            <button type="button" class="toggle-switch on" id="mostrar-descartados" role="switch" aria-checked="true">
+              <span class="toggle-knob"></span>
+            </button>
+            <span class="toggle-estado" id="toggle-filtros-estado">Ligado</span>
+          </div>
+          </div>
+        </div>
+
+        <div id="resultados"></div>
+
+      </div>
+    </section>
   </div>
 
   <aside id="sidebar-right" class="sidebar-right" hidden>
@@ -199,7 +345,8 @@
   </aside>
 </div>
 
-<script src="assets/app.js?v=202612271145"></script>
+<script src="assets/app.js?v=202612272100"></script>
+<script src="assets/licitacoes-embed.js?v=202612272100"></script>
 
 </body>
 </html>
