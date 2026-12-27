@@ -1,86 +1,210 @@
 {
-  "last_updated": "2026-12-27T00:00:00-03:00",
-  "source": "exemplo",
+  "last_updated": "2026-12-27T17:21:00-03:00",
+  "source": "dados fictícios para testes",
   "certames": [
     {
       "id": "ex-001",
-      "data_sessao": "2026-12-27",
-      "municipio": "Mulungu",
+      "data_sessao": "2027-02-16",
+      "municipio": "João Pessoa",
       "uf": "PB",
-      "orgao": "Prefeitura Municipal de Mulungu",
+      "orgao": "Prefeitura Municipal de João Pessoa",
       "modalidade": "Pregão",
-      "objeto": "Adequação de Estradas Vicinais",
-      "valor_estimado": 1148092.59,
+      "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
+      "valor_estimado": 1513168.6,
       "grupo": "Pavimentação e/ou Drenagem",
-      "tipo_obra": "Pavimentação",
+      "categoria": "Pav. em paralelepípedos",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Licitanet"
     },
     {
       "id": "ex-002",
-      "data_sessao": "2026-12-30",
-      "municipio": "Guarabira",
+      "data_sessao": "2027-02-14",
+      "municipio": "Aroeiras",
       "uf": "PB",
-      "orgao": "Prefeitura Municipal de Guarabira",
-      "modalidade": "Pregão",
+      "orgao": "Prefeitura Municipal de Aroeiras",
+      "modalidade": "Concorrência",
       "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
-      "valor_estimado": 2340500.0,
+      "valor_estimado": 1316284.39,
       "grupo": "Pavimentação e/ou Drenagem",
-      "tipo_obra": "Pavimentação",
+      "categoria": "Pav. em paralelepípedos",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
       "fontes": [
         "TCE-PB",
-        "PNCP"
+        "PNCP",
+        "FAMUP"
       ],
       "portal": "Portal de compras públicas"
     },
     {
       "id": "ex-003",
-      "data_sessao": "2027-01-10",
-      "municipio": "Araruna",
+      "data_sessao": "2027-01-28",
+      "municipio": "Bonito de Santa Fé",
       "uf": "PB",
-      "orgao": "Prefeitura Municipal de Araruna",
-      "modalidade": "Concorrência",
-      "objeto": "Construção de Escola Municipal de Educação Infantil",
-      "valor_estimado": 3890000.0,
-      "grupo": "Construções Diversas",
-      "tipo_obra": "Edificação Escolar",
+      "orgao": "Prefeitura Municipal de Bonito de Santa Fé",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
+      "valor_estimado": 242779.41,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
       "fontes": [
+        "TCE-PB",
         "PNCP",
         "FAMUP"
-      ],
-      "portal": "Presencial"
-    },
-    {
-      "id": "ex-004",
-      "data_sessao": "2027-01-15",
-      "municipio": "Pirpirituba",
-      "uf": "PB",
-      "orgao": "Prefeitura Municipal de Pirpirituba",
-      "modalidade": "Dispensa de Licitação",
-      "objeto": "Reforma e Ampliação de Posto de Saúde",
-      "valor_estimado": 760000.0,
-      "grupo": "Construções Diversas",
-      "tipo_obra": "Edificação de Saúde",
-      "fontes": [
-        "TCE-PB"
       ],
       "portal": "Portal de compras públicas"
     },
     {
-      "id": "ex-005",
-      "data_sessao": "2026-12-29",
-      "municipio": "Belém",
+      "id": "ex-004",
+      "data_sessao": "2027-01-11",
+      "municipio": "Santa Helena",
       "uf": "PB",
-      "orgao": "Prefeitura Municipal de Belém",
+      "orgao": "Prefeitura Municipal de Santa Helena",
+      "modalidade": "Credenciamento",
+      "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
+      "valor_estimado": 1351785.28,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Licitanet"
+    },
+    {
+      "id": "ex-005",
+      "data_sessao": "2027-02-14",
+      "municipio": "Pilar",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pilar",
       "modalidade": "Pregão",
-      "objeto": "Pavimentação e Drenagem com Construção de Praça Pública",
-      "valor_estimado": 1980000.0,
-      "grupo": "Obras Mistas",
-      "tipo_obra": "Praça e Urbanização",
+      "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
+      "valor_estimado": 801172.11,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BNC"
+    },
+    {
+      "id": "ex-006",
+      "data_sessao": "2027-02-02",
+      "municipio": "Brejo do Cruz",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Brejo do Cruz",
+      "modalidade": "Pregão",
+      "objeto": "Pavimentação em Paralelepípedo de Estradas Vicinais",
+      "valor_estimado": 666720.86,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos (Estr. Vicinais)",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-007",
+      "data_sessao": "2027-01-30",
+      "municipio": "Marizópolis",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Marizópolis",
+      "modalidade": "Pregão",
+      "objeto": "Pavimentação em Paralelepípedo de Estradas Vicinais",
+      "valor_estimado": 911771.63,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos (Estr. Vicinais)",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Outros"
+    },
+    {
+      "id": "ex-008",
+      "data_sessao": "2027-01-27",
+      "municipio": "Emas",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Emas",
+      "modalidade": "Concorrência",
+      "objeto": "Serviços de Drenagem Superficial e Profunda",
+      "valor_estimado": 699853.96,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Drenagem",
+      "tipos_obra": [
+        "Drenagem"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-009",
+      "data_sessao": "2027-01-03",
+      "municipio": "Coxixola",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Coxixola",
+      "modalidade": "Concorrência",
+      "objeto": "Serviços de Drenagem Superficial e Profunda",
+      "valor_estimado": 493795.86,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Drenagem",
+      "tipos_obra": [
+        "Drenagem"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-010",
+      "data_sessao": "2027-01-26",
+      "municipio": "Areial",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Areial",
+      "modalidade": "Concorrência",
+      "objeto": "Serviços de Drenagem Superficial e Profunda",
+      "valor_estimado": 546805.0,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Drenagem",
+      "tipos_obra": [
+        "Drenagem"
+      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -89,36 +213,890 @@
       "portal": "Presencial"
     },
     {
-      "id": "ex-006",
-      "data_sessao": "2027-01-20",
-      "municipio": "Serra da Raiz",
+      "id": "ex-011",
+      "data_sessao": "2027-02-18",
+      "municipio": "Pilõezinhos",
       "uf": "PB",
-      "orgao": "Prefeitura Municipal de Serra da Raiz",
-      "modalidade": "Concorrência",
-      "objeto": "Construção de Ponte sobre o Riacho Seco",
-      "valor_estimado": 540000.0,
-      "grupo": "Observação",
-      "tipo_obra": "Obra de Arte Especial (Ponte)",
+      "orgao": "Prefeitura Municipal de Pilõezinhos",
+      "modalidade": "Inexigibilidade",
+      "objeto": "Construção de Passeios (Calçadas) em Vias Públicas",
+      "valor_estimado": 1077950.97,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Passeio",
+      "tipos_obra": [
+        "Pavimentação"
+      ],
       "fontes": [
-        "PNCP"
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
       ],
       "portal": "Portal de compras públicas"
     },
     {
-      "id": "ex-007",
-      "data_sessao": "2027-01-05",
+      "id": "ex-012",
+      "data_sessao": "2027-01-30",
+      "municipio": "Pirpirituba",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pirpirituba",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Pavimentação em Paralelepípedo com Sistema de Drenagem",
+      "valor_estimado": 542885.83,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos + Drenagem",
+      "tipos_obra": [
+        "Pavimentação",
+        "Drenagem"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-013",
+      "data_sessao": "2027-02-19",
+      "municipio": "Várzea",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Várzea",
+      "modalidade": "Concorrência",
+      "objeto": "Pavimentação em Paralelepípedo com Sistema de Drenagem",
+      "valor_estimado": 1410017.35,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos + Drenagem",
+      "tipos_obra": [
+        "Pavimentação",
+        "Drenagem"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Presencial"
+    },
+    {
+      "id": "ex-014",
+      "data_sessao": "2027-01-16",
+      "municipio": "Tavares",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Tavares",
+      "modalidade": "Inexigibilidade",
+      "objeto": "Pavimentação em Paralelepípedo com Sistema de Drenagem",
+      "valor_estimado": 1546336.32,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "categoria": "Pav. em paralelepípedos + Drenagem",
+      "tipos_obra": [
+        "Pavimentação",
+        "Drenagem"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-015",
+      "data_sessao": "2027-01-13",
+      "municipio": "Pombal",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pombal",
+      "modalidade": "Pregão",
+      "objeto": "Reforma do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 1215421.56,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-016",
+      "data_sessao": "2027-02-22",
+      "municipio": "Bom Sucesso",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Bom Sucesso",
+      "modalidade": "Pregão",
+      "objeto": "Reforma do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 1265148.73,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-017",
+      "data_sessao": "2027-02-27",
+      "municipio": "Areia",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Areia",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Reforma do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 702818.42,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-018",
+      "data_sessao": "2027-01-13",
+      "municipio": "Riachão do Poço",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Riachão do Poço",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Reforma do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 1111988.27,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BNC"
+    },
+    {
+      "id": "ex-019",
+      "data_sessao": "2027-02-23",
+      "municipio": "Poço de José de Moura",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Poço de José de Moura",
+      "modalidade": "Pregão",
+      "objeto": "Reforma do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 332826.48,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Outros"
+    },
+    {
+      "id": "ex-020",
+      "data_sessao": "2027-02-01",
+      "municipio": "Condado",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Condado",
+      "modalidade": "Pregão",
+      "objeto": "Reforma do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 184446.08,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-021",
+      "data_sessao": "2027-02-06",
+      "municipio": "Araçagi",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Araçagi",
+      "modalidade": "Concorrência",
+      "objeto": "Ampliação do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 1372610.44,
+      "grupo": "Construções Diversas",
+      "categoria": "Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-022",
+      "data_sessao": "2027-01-19",
+      "municipio": "Ibiara",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Ibiara",
+      "modalidade": "Pregão",
+      "objeto": "Ampliação do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 692261.98,
+      "grupo": "Construções Diversas",
+      "categoria": "Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BNC"
+    },
+    {
+      "id": "ex-023",
+      "data_sessao": "2027-01-13",
+      "municipio": "Pocinhos",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pocinhos",
+      "modalidade": "Concorrência",
+      "objeto": "Ampliação do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 849389.82,
+      "grupo": "Construções Diversas",
+      "categoria": "Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Licitanet"
+    },
+    {
+      "id": "ex-024",
+      "data_sessao": "2027-01-29",
       "municipio": "Bananeiras",
       "uf": "PB",
       "orgao": "Prefeitura Municipal de Bananeiras",
-      "modalidade": "Dispensa de Licitação",
-      "objeto": "Serviços de Limpeza Urbana e Manutenção de Praças",
-      "valor_estimado": 410000.0,
-      "grupo": "Outras Obras",
-      "tipo_obra": "Serviços de Manutenção",
+      "modalidade": "Pregão",
+      "objeto": "Ampliação do Prédio da Sede da Prefeitura Municipal",
+      "valor_estimado": 508049.67,
+      "grupo": "Construções Diversas",
+      "categoria": "Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
       "fontes": [
-        "TCE-PB"
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
       ],
       "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-025",
+      "data_sessao": "2027-01-07",
+      "municipio": "Pedro Régis",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pedro Régis",
+      "modalidade": "Pregão",
+      "objeto": "Construção de Prédio Administrativo Municipal",
+      "valor_estimado": 1182713.4,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de prédio administrativo",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-026",
+      "data_sessao": "2027-01-20",
+      "municipio": "Poço Dantas",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Poço Dantas",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Construção de Prédio Administrativo Municipal",
+      "valor_estimado": 1083858.63,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de prédio administrativo",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-027",
+      "data_sessao": "2027-01-24",
+      "municipio": "Conceição",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Conceição",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Construção de Prédio Administrativo Municipal",
+      "valor_estimado": 1501177.18,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de prédio administrativo",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-028",
+      "data_sessao": "2027-02-15",
+      "municipio": "Caldas Brandão",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Caldas Brandão",
+      "modalidade": "Inexigibilidade",
+      "objeto": "Construção de Escola Municipal de Educação Infantil",
+      "valor_estimado": 1543354.62,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de escola",
+      "tipos_obra": [
+        "Edificação Escolar"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Outros"
+    },
+    {
+      "id": "ex-029",
+      "data_sessao": "2027-01-27",
+      "municipio": "São José do Sabugi",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de São José do Sabugi",
+      "modalidade": "Pregão",
+      "objeto": "Construção de Escola Municipal de Educação Infantil",
+      "valor_estimado": 345775.75,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de escola",
+      "tipos_obra": [
+        "Edificação Escolar"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BNC"
+    },
+    {
+      "id": "ex-030",
+      "data_sessao": "2027-01-28",
+      "municipio": "Baía da Traição",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Baía da Traição",
+      "modalidade": "Concorrência",
+      "objeto": "Construção de Escola Municipal de Educação Infantil",
+      "valor_estimado": 208816.94,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de escola",
+      "tipos_obra": [
+        "Edificação Escolar"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-031",
+      "data_sessao": "2027-01-06",
+      "municipio": "Manaíra",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Manaíra",
+      "modalidade": "Concorrência",
+      "objeto": "Construção de Escola Municipal de Educação Infantil",
+      "valor_estimado": 277260.53,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de escola",
+      "tipos_obra": [
+        "Edificação Escolar"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-032",
+      "data_sessao": "2027-02-10",
+      "municipio": "Olivedos",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Olivedos",
+      "modalidade": "Pregão",
+      "objeto": "Construção de Quadra Poliesportiva Coberta",
+      "valor_estimado": 1420425.42,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de quadra poliesportiva",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Presencial"
+    },
+    {
+      "id": "ex-033",
+      "data_sessao": "2027-03-02",
+      "municipio": "Serra da Raiz",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Serra da Raiz",
+      "modalidade": "Concorrência",
+      "objeto": "Construção de Quadra Poliesportiva Coberta",
+      "valor_estimado": 561513.85,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de quadra poliesportiva",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-034",
+      "data_sessao": "2027-02-28",
+      "municipio": "São José de Caiana",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de São José de Caiana",
+      "modalidade": "Concorrência",
+      "objeto": "Construção de Portal de Entrada da Cidade",
+      "valor_estimado": 1170993.02,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de portal",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Outros"
+    },
+    {
+      "id": "ex-035",
+      "data_sessao": "2027-01-23",
+      "municipio": "Gado Bravo",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Gado Bravo",
+      "modalidade": "Pregão",
+      "objeto": "Construção de Praça Pública",
+      "valor_estimado": 1286270.89,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de praça",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-036",
+      "data_sessao": "2027-02-13",
+      "municipio": "Catolé do Rocha",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Catolé do Rocha",
+      "modalidade": "Credenciamento",
+      "objeto": "Construção de Praça Pública",
+      "valor_estimado": 1082806.37,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de praça",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-037",
+      "data_sessao": "2027-01-05",
+      "municipio": "Caaporã",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Caaporã",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Requalificação de Praça Pública",
+      "valor_estimado": 819823.8,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma de praça",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-038",
+      "data_sessao": "2027-02-11",
+      "municipio": "Bernardino Batista",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Bernardino Batista",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Requalificação de Praça Pública",
+      "valor_estimado": 731591.16,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma de praça",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Presencial"
+    },
+    {
+      "id": "ex-039",
+      "data_sessao": "2027-02-25",
+      "municipio": "Lagoa de Dentro",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Lagoa de Dentro",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Requalificação de Praça Pública",
+      "valor_estimado": 442478.4,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma de praça",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-040",
+      "data_sessao": "2027-02-27",
+      "municipio": "Rio Tinto",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Rio Tinto",
+      "modalidade": "Concorrência",
+      "objeto": "Construção de Unidade Básica de Saúde",
+      "valor_estimado": 431378.61,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de posto de saúde",
+      "tipos_obra": [
+        "Edificação de Saúde"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-041",
+      "data_sessao": "2027-01-11",
+      "municipio": "Pilões",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pilões",
+      "modalidade": "Pregão",
+      "objeto": "Construção de Campo de Futebol Society",
+      "valor_estimado": 787089.12,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção de Campo de Futebol",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-042",
+      "data_sessao": "2027-01-29",
+      "municipio": "Baraúna",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Baraúna",
+      "modalidade": "Pregão",
+      "objeto": "Reforma de Campo de Futebol Municipal",
+      "valor_estimado": 1507524.87,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma de Campo de Futebol",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-043",
+      "data_sessao": "2027-01-26",
+      "municipio": "Vieirópolis",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Vieirópolis",
+      "modalidade": "Credenciamento",
+      "objeto": "Reforma de Campo de Futebol Municipal",
+      "valor_estimado": 845328.34,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma de Campo de Futebol",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-044",
+      "data_sessao": "2026-12-30",
+      "municipio": "Tacima",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Tacima",
+      "modalidade": "Credenciamento",
+      "objeto": "Construção de Galpão em Estrutura Metálica",
+      "valor_estimado": 405552.86,
+      "grupo": "Construções Diversas",
+      "categoria": "Construção em estrutura metálica",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Licitanet"
+    },
+    {
+      "id": "ex-045",
+      "data_sessao": "2027-02-26",
+      "municipio": "Belém",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Belém",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Reforma de Campo de Futebol com Ampliação do Vestiário",
+      "valor_estimado": 1449329.76,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma de Campo de Futebol + Ampliação predial",
+      "tipos_obra": [
+        "Praça e Urbanização",
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BLL"
+    },
+    {
+      "id": "ex-046",
+      "data_sessao": "2027-03-02",
+      "municipio": "Arara",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Arara",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Ampliação de Prédio Público Municipal",
+      "valor_estimado": 1134330.36,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial + Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Presencial"
+    },
+    {
+      "id": "ex-047",
+      "data_sessao": "2027-01-06",
+      "municipio": "Bayeux",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Bayeux",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Ampliação de Prédio Público Municipal",
+      "valor_estimado": 586489.72,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial + Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "BNC"
+    },
+    {
+      "id": "ex-048",
+      "data_sessao": "2027-03-01",
+      "municipio": "Mamanguape",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Mamanguape",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Ampliação de Prédio Público Municipal",
+      "valor_estimado": 258316.42,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial + Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-049",
+      "data_sessao": "2027-01-09",
+      "municipio": "Sapé",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Sapé",
+      "modalidade": "Pregão",
+      "objeto": "Reforma e Ampliação de Prédio Público Municipal",
+      "valor_estimado": 1496267.1,
+      "grupo": "Construções Diversas",
+      "categoria": "Reforma predial + Ampliação predial",
+      "tipos_obra": [
+        "Outras Edificações"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-050",
+      "data_sessao": "2027-01-29",
+      "municipio": "Cabedelo",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Cabedelo",
+      "modalidade": "Credenciamento",
+      "objeto": "Pavimentação e Drenagem com Construção de Praça Pública",
+      "valor_estimado": 995198.1,
+      "grupo": "Obras Mistas",
+      "categoria": "Praça e Urbanização",
+      "tipos_obra": [
+        "Praça e Urbanização"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-051",
+      "data_sessao": "2027-01-30",
+      "municipio": "Pedras de Fogo",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de Pedras de Fogo",
+      "modalidade": "Concorrência",
+      "objeto": "Construção de Ponte sobre o Riacho Seco",
+      "valor_estimado": 1469986.69,
+      "grupo": "Observação",
+      "categoria": "Obra de Arte Especial (Ponte)",
+      "tipos_obra": [
+        "Obra de Arte Especial (Ponte)"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Portal de compras públicas"
+    },
+    {
+      "id": "ex-052",
+      "data_sessao": "2027-03-06",
+      "municipio": "São Mamede",
+      "uf": "PB",
+      "orgao": "Prefeitura Municipal de São Mamede",
+      "modalidade": "Dispensa de Licitação",
+      "objeto": "Serviços de Limpeza Urbana e Manutenção de Praças",
+      "valor_estimado": 754338.13,
+      "grupo": "Outras Obras",
+      "categoria": "Serviços de Manutenção",
+      "tipos_obra": [
+        "Serviços de Manutenção"
+      ],
+      "fontes": [
+        "TCE-PB",
+        "PNCP",
+        "FAMUP"
+      ],
+      "portal": "Licitanet"
     }
   ]
 }

@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612271000";
+  var BUILD = "202612271100";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612271000">
-<link rel="stylesheet" href="style.css?v=202612271000">
+<link rel="stylesheet" href="../assets/style.css?v=202612271100">
+<link rel="stylesheet" href="style.css?v=202612271100">
 </head>
 <body class="module-body">
 
@@ -41,24 +41,28 @@
 <div class="module-header">
   <a class="back-link" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Central</a>
   <h1>Relação de licitações</h1>
-  <p class="module-sub">Certames de obras na Paraíba (TCE-PB, PNCP, Diário da FAMUP)</p>
 </div>
 
 <main class="module-main">
 
-  <div class="update-bar">
-    <button class="btn btn-primario" id="atualizar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
-      Atualizar
-    </button>
-    <div class="update-info">Última atualização: <strong id="top-updated">—</strong></div>
-  </div>
+  <div class="metrics-row">
+    <div class="update-bar">
+      <button class="btn btn-primario" id="atualizar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
+        Atualizar
+      </button>
+      <div class="update-info">Última atualização: <strong id="top-updated">—</strong></div>
+    </div>
 
-  <div class="metrics" id="metrics"></div>
+    <div class="metrics" id="metrics"></div>
+  </div>
 
   <div class="panel">
 
     <div class="panel-header">
+      <button class="panel-collapse-toggle" id="painel-pesquisa-toggle" aria-label="Recolher caixa de pesquisa">
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
       <h2 class="panel-title">Pesquisa de certames</h2>
       <div class="panel-header-filtros dd-wrap">
         <div class="campo-dropdown">
@@ -72,6 +76,7 @@
       </div>
     </div>
 
+    <div class="panel-body" id="painel-pesquisa-body">
     <div class="processo-grid">
       <div class="campo campo-dropdown dd-wrap">
         <button class="collapse-head" data-collapse="uf">
@@ -174,6 +179,7 @@
       </button>
       <span class="toggle-estado" id="toggle-filtros-estado">Ligado</span>
     </div>
+    </div>
   </div>
 
   <div id="resultados"></div>
@@ -198,6 +204,6 @@
   });
 })();
 </script>
-<script src="app.js?v=202612271000"></script>
+<script src="app.js?v=202612271100"></script>
 </body>
 </html>

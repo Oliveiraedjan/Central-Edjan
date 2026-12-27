@@ -6,6 +6,46 @@ const GRUPOS_ORDEM = [
   "Observação"
 ];
 
+// Categorias granulares do filtro "Tipo de obra", agrupadas por Grupo (igual ao
+// checklist original: grupo > categorias com contagem de certames).
+const CATEGORIAS_POR_GRUPO = {
+  "Pavimentação e/ou Drenagem": [
+    "Pav. em paralelepípedos",
+    "Pav. em paralelepípedos (Estr. Vicinais)",
+    "Drenagem",
+    "Passeio",
+    "Pav. em paralelepípedos + Drenagem"
+  ],
+  "Construções Diversas": [
+    "Reforma predial",
+    "Ampliação predial",
+    "Construção de prédio administrativo",
+    "Construção de escola",
+    "Construção de quadra poliesportiva",
+    "Construção de portal",
+    "Construção de praça",
+    "Reforma de praça",
+    "Construção de posto de saúde",
+    "Construção de Campo de Futebol",
+    "Reforma de Campo de Futebol",
+    "Construção em estrutura metálica",
+    "Reforma de Campo de Futebol + Ampliação predial",
+    "Reforma predial + Ampliação predial"
+  ],
+  "Obras Mistas": [
+    "Praça e Urbanização"
+  ],
+  "Outras Obras": [
+    "Serviços de Manutenção"
+  ],
+  "Observação": [
+    "Obra de Arte Especial (Ponte)"
+  ]
+};
+
+// Tipo de obra: classificação reduzida (para a futura lista de WhatsApp — o objeto
+// do contrato costuma ser longo, então a empresa usa esse resumo pra decidir se
+// participa). Uma categoria composta ("X + Y") pode pertencer a mais de um tipo.
 const TIPOS_OBRA_ORDEM = [
   "Pavimentação",
   "Drenagem",
@@ -36,7 +76,11 @@ const MODALIDADES_ORDEM = [
 // (=> Portal de compras públicas).
 const PORTAIS_ORDEM = [
   "Portal de compras públicas",
-  "Presencial"
+  "Presencial",
+  "Licitanet",
+  "BNC",
+  "BLL",
+  "Outros"
 ];
 
 const UFS_ORDEM = [
@@ -60,7 +104,7 @@ let estado = {
   municipios: new Set(),
   modalidades: new Set(),
   grupos: new Set(),
-  tipos: new Set(),
+  categorias: new Set(),
   portais: new Set(),
   raioMunicipio: "",
   raioKm: null,
@@ -264,30 +308,57 @@ function atualizarChipsGrupo(){
 function montarChipsTipo(){
   const wrap = document.getElementById('tipo-chips');
   wrap.innerHTML = '';
+
   const todos = document.createElement('button');
-  todos.className = 'chip active';
-  todos.textContent = 'Todos os tipos';
-  todos.onclick = () => { estado.tipos.clear(); atualizarChipsTipo(); renderizarTags(); renderizar(); };
+  todos.className = 'chip active categoria-todos';
+  todos.textContent = 'Todas as categorias';
+  todos.onclick = () => { estado.categorias.clear(); atualizarChipsTipo(); renderizarTags(); renderizar(); };
   wrap.appendChild(todos);
-  TIPOS_OBRA_ORDEM.forEach(t=>{
-    const chip = document.createElement('button');
-    chip.className = 'chip';
-    chip.textContent = t;
-    chip.dataset.tipo = t;
-    chip.onclick = () => {
-      if(estado.tipos.has(t)) estado.tipos.delete(t); else estado.tipos.add(t);
-      atualizarChipsTipo(); renderizarTags(); renderizar();
-    };
-    wrap.appendChild(chip);
+
+  const dica = document.createElement('p');
+  dica.className = 'categoria-dica';
+  dica.textContent = 'Marque categorias. Número indica quantidade de certames.';
+  wrap.appendChild(dica);
+
+  let grupoIndex = 0;
+  GRUPOS_ORDEM.forEach(grupo=>{
+    const categorias = CATEGORIAS_POR_GRUPO[grupo] || [];
+    if(categorias.length === 0) return;
+    grupoIndex++;
+
+    const titulo = document.createElement('p');
+    titulo.className = 'categoria-grupo-title';
+    titulo.textContent = `Grupo ${grupoIndex} — ${grupo}`;
+    wrap.appendChild(titulo);
+
+    const grid = document.createElement('div');
+    grid.className = 'categoria-grid';
+    categorias.forEach(cat=>{
+      const n = dados.filter(c => c.categoria === cat).length;
+      const label = document.createElement('label');
+      label.className = 'categoria-item';
+      label.dataset.categoria = cat;
+      label.innerHTML = `<input type="checkbox"><span class="categoria-nome">${cat}</span><span class="categoria-n">${n}</span>`;
+      label.querySelector('input').addEventListener('change', ()=>{
+        if(estado.categorias.has(cat)) estado.categorias.delete(cat); else estado.categorias.add(cat);
+        atualizarChipsTipo(); renderizarTags(); renderizar();
+      });
+      grid.appendChild(label);
+    });
+    wrap.appendChild(grid);
   });
 }
 function atualizarChipsTipo(){
   const wrap = document.getElementById('tipo-chips');
-  [...wrap.children].forEach(chip=>{
-    if(!chip.dataset.tipo){ chip.classList.toggle('active', estado.tipos.size === 0); }
-    else{ chip.classList.toggle('active', estado.tipos.has(chip.dataset.tipo)); }
+  const todos = wrap.querySelector('.categoria-todos');
+  if(todos) todos.classList.toggle('active', estado.categorias.size === 0);
+  wrap.querySelectorAll('.categoria-item').forEach(item=>{
+    const marcado = estado.categorias.has(item.dataset.categoria);
+    item.classList.toggle('active', marcado);
+    const cb = item.querySelector('input');
+    if(cb) cb.checked = marcado;
   });
-  document.getElementById('tipo-count').textContent = estado.tipos.size > 0 ? `(${estado.tipos.size})` : '';
+  document.getElementById('tipo-count').textContent = estado.categorias.size > 0 ? `(${estado.categorias.size})` : '';
 }
 
 function montarChipsModalidade(){
@@ -380,6 +451,16 @@ document.addEventListener('click', (e)=>{
     document.querySelectorAll('.collapse-body.open').forEach(b=>b.classList.remove('open'));
   }
 });
+
+// Recolher/expandir a caixa inteira de "Pesquisa de certames"
+const painelPesquisaToggle = document.getElementById('painel-pesquisa-toggle');
+const painelPesquisaBody = document.getElementById('painel-pesquisa-body');
+if(painelPesquisaToggle && painelPesquisaBody){
+  painelPesquisaToggle.addEventListener('click', ()=>{
+    const recolhido = painelPesquisaBody.classList.toggle('recolhido');
+    painelPesquisaToggle.classList.toggle('recolhido', recolhido);
+  });
+}
 
 // Classificação (Data / Distância) e painel de raio
 document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
@@ -581,7 +662,7 @@ function estadoParaFiltro(){
     periodoFim: estado.periodoFim,
     municipios: [...estado.municipios],
     grupos: [...estado.grupos],
-    tipos: [...estado.tipos],
+    categorias: [...estado.categorias],
     portais: [...estado.portais],
     raioMunicipio: estado.raioMunicipio,
     raioKm: estado.raioKm,
@@ -599,7 +680,7 @@ function aplicarFiltroSalvo(f){
   estado.periodoFim = f.periodoFim || '';
   estado.municipios = new Set(f.municipios || []);
   estado.grupos = new Set(f.grupos || []);
-  estado.tipos = new Set(f.tipos || []);
+  estado.categorias = new Set(f.categorias || f.tipos || []);
   estado.portais = new Set(f.portais || []);
   estado.raioMunicipio = f.raioMunicipio || '';
   estado.raioKm = f.raioKm ?? null;
@@ -676,7 +757,7 @@ function filtrarDados(){
     if(estado.periodoFim && c.data_sessao > estado.periodoFim) return false;
     if(estado.municipios.size > 0 && !estado.municipios.has(c.municipio)) return false;
     if(estado.grupos.size > 0 && !estado.grupos.has(c.grupo)) return false;
-    if(estado.tipos.size > 0 && !estado.tipos.has(c.tipo_obra)) return false;
+    if(estado.categorias.size > 0 && !estado.categorias.has(c.categoria)) return false;
     if(estado.ordenarPor === 'distancia' && estado.raioMunicipio && estado.raioKm){
       const dist = distanciaAteReferencia(c.municipio);
       if(dist === null || dist > estado.raioKm) return false;
@@ -750,7 +831,7 @@ function renderizar(){
           <div class="meta">
             ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
             ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}
-            ${c.tipo_obra ? `<span class="src-tag tipo-tag">${c.tipo_obra}</span>` : ''}
+            ${c.categoria ? `<span class="src-tag tipo-tag">${c.categoria}</span>` : ''}
             ${c.portal ? `<span class="src-tag portal-tag">${c.portal}</span>` : ''}
             ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
           </div>
