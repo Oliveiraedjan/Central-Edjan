@@ -5,11 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Relação de licitações — Edjan Cunha</title>
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
+<script>
+(function(){
+  var BUILD = "202612262253";
+  var KEY = "cc_build_check_" + BUILD;
+  if (sessionStorage.getItem(KEY)) return;
+  fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (data && data.build && data.build !== BUILD) {
+        sessionStorage.setItem(KEY, '1');
+        location.replace(location.pathname + '?_r=' + Date.now());
+      }
+    })
+    .catch(function(){});
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612262245">
-<link rel="stylesheet" href="style.css?v=202612262245">
+<link rel="stylesheet" href="../assets/style.css?v=202612262253">
+<link rel="stylesheet" href="style.css?v=202612262253">
 </head>
 <body class="module-body">
 
@@ -150,6 +166,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612262245"></script>
+<script src="app.js?v=202612262253"></script>
 </body>
 </html>
