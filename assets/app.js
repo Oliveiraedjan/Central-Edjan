@@ -92,11 +92,11 @@
     });
   }
 
-  /* ---------- Painel profissional: navegação lateral esquerda ---------- */
+  /* ---------- Painel profissional: navegação lateral esquerda (acordeão) ---------- */
   var sidebarLeft = document.getElementById('sidebar-left');
   var sidebarLeftToggle = document.getElementById('sidebar-left-toggle');
   var sidebarLeftOpen = document.getElementById('sidebar-left-open');
-  var sidebarItems = document.querySelectorAll('.sidebar-item');
+  var sidebarNav = document.getElementById('sidebar-nav');
   var panelTitle = document.getElementById('panel-title');
   var panelContent = document.getElementById('panel-content');
 
@@ -113,74 +113,161 @@
     });
   }
 
-  var PANELS = {
-    inicio: {
-      title: 'Início',
-      html: '<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>'
-    },
-    cadastro: {
-      title: 'Cadastro',
-      html: ''
-        + '<div class="item"><div class="title"><p>Clientes (PF e PJ)</p></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Fornecedores de materiais</p></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Mão de obra (empreiteiros)</p></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Projetistas</p></div><span class="tag soon">Em breve</span></div>'
-    },
-    obras: {
-      title: 'Obras / Projetos / Serviços avulsos',
-      html: ''
-        + '<div class="item"><div class="title"><p>Medições</p><span>Acompanhamento de medições e pagamentos dos contratos em execução</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Atestados e ARTs</p><span>Controle de atestados de capacidade técnica e ARTs vinculadas a cada obra</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Prazos de obra</p><span>Cronograma e marcos contratuais, com alerta do que vence primeiro</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Pasta padrão de obra</p><span>Organização documental da fase pós-certame</span></div><span class="tag soon">Em breve</span></div>'
-    },
-    licitacoes: {
-      title: 'Licitações',
-      html: ''
-        + '<a class="item" href="licitacoes/"><div class="title"><p>Relação de licitações</p><span>Monitoramento de certames na Paraíba, com filtros e métricas por grupo de obra</span></div><span class="tag live">Ativo</span></a>'
-        + '<div class="item"><div class="title"><p>Recursos administrativos</p><span>Acompanhamento de recursos e impugnações em andamento, com prazo até a decisão</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Acervo de jurisprudência</p><span>Decisões do TCU sobre licitações, organizadas por tema para consulta rápida</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Pasta de certame</p><span>Estrutura documental padrão para organizar cada certame disputado</span></div><span class="tag soon">Em breve</span></div>'
-    },
-    custos: {
-      title: 'Custos',
-      html: ''
-        + '<div class="item"><div class="title"><p>Orçamentos e propostas</p><span>Composições de custo com bases oficiais (SINAPI, SICRO, ORSE, SBC) e cálculo de BDI</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Aditivos e reajustes</p><span>Controle de reequilíbrio contratual, separando parcelas por faixa de preço</span></div><span class="tag soon">Em breve</span></div>'
-    },
-    financas: {
-      title: 'Finanças',
-      html: '<div class="item"><div class="title"><p>Finanças</p></div><span class="tag soon">Em breve</span></div>'
-    },
-    relatorios: {
-      title: 'Relatórios',
-      html: '<div class="item"><div class="title"><p>Relatórios</p></div><span class="tag soon">Em breve</span></div>'
-    },
-    arquivos: {
-      title: 'Arquivos',
-      html: ''
-        + '<div class="item"><div class="title"><p>Memoriais descritivos</p><span>Modelos e arquivos de memoriais técnicos por projeto</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Laudos técnicos</p><span>Laudos de vistoria e levantamento arquitetônico por imóvel</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Correspondência oficial</p><span>Ofícios, pareceres e respostas formais a órgãos e prefeituras</span></div><span class="tag soon">Em breve</span></div>'
-        + '<div class="item"><div class="title"><p>Modelos e minutas</p><span>Modelos reutilizáveis de documentos técnicos recorrentes</span></div><span class="tag soon">Em breve</span></div>'
-    }
-  };
+  var MENU = [
+    { key:'inicio', title:'Início',
+      content:'<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
+    { key:'cadastro', title:'Cadastro', items:[
+        { key:'clientes', title:'Clientes (PF e PJ)', tag:'soon' },
+        { key:'fornecedores', title:'Fornecedores de materiais', tag:'soon' },
+        { key:'maodeobra', title:'Mão de obra (empreiteiros)', tag:'soon' },
+        { key:'projetistas', title:'Projetistas', tag:'soon' }
+    ]},
+    { key:'obras', title:'Obras / Projetos / Serviços avulsos', items:[
+        { key:'medicoes', title:'Medições', desc:'Acompanhamento de medições e pagamentos dos contratos em execução', tag:'soon' },
+        { key:'atestados', title:'Atestados e ARTs', desc:'Controle de atestados de capacidade técnica e ARTs vinculadas a cada obra', tag:'soon' },
+        { key:'prazos', title:'Prazos de obra', desc:'Cronograma e marcos contratuais, com alerta do que vence primeiro', tag:'soon' },
+        { key:'pasta-obra', title:'Pasta padrão de obra', desc:'Organização documental da fase pós-certame', tag:'soon' }
+    ]},
+    { key:'licitacoes', title:'Licitações', items:[
+        { key:'relacao', title:'Relação de licitações', desc:'Monitoramento de certames na Paraíba, com filtros e métricas por grupo de obra', tag:'live', href:'licitacoes/' },
+        { key:'recursos', title:'Recursos administrativos', desc:'Acompanhamento de recursos e impugnações em andamento, com prazo até a decisão', tag:'soon' },
+        { key:'acervo', title:'Acervo de jurisprudência', desc:'Decisões do TCU sobre licitações, organizadas por tema para consulta rápida', tag:'soon' },
+        { key:'pasta-certame', title:'Pasta de certame', desc:'Estrutura documental padrão para organizar cada certame disputado', tag:'soon' }
+    ]},
+    { key:'custos', title:'Custos', items:[
+        { key:'orcamentos', title:'Orçamentos e propostas', desc:'Composições de custo com bases oficiais (SINAPI, SICRO, ORSE, SBC) e cálculo de BDI', tag:'soon' },
+        { key:'aditivos', title:'Aditivos e reajustes', desc:'Controle de reequilíbrio contratual, separando parcelas por faixa de preço', tag:'soon' }
+    ]},
+    { key:'financas', title:'Finanças',
+      content:'<div class="item"><div class="title"><p>Finanças</p></div><span class="tag soon">Em breve</span></div>' },
+    { key:'relatorios', title:'Relatórios',
+      content:'<div class="item"><div class="title"><p>Relatórios</p></div><span class="tag soon">Em breve</span></div>' },
+    { key:'arquivos', title:'Arquivos', items:[
+        { key:'memoriais', title:'Memoriais descritivos', desc:'Modelos e arquivos de memoriais técnicos por projeto', tag:'soon' },
+        { key:'laudos', title:'Laudos técnicos', desc:'Laudos de vistoria e levantamento arquitetônico por imóvel', tag:'soon' },
+        { key:'correspondencia', title:'Correspondência oficial', desc:'Ofícios, pareceres e respostas formais a órgãos e prefeituras', tag:'soon' },
+        { key:'modelos', title:'Modelos e minutas', desc:'Modelos reutilizáveis de documentos técnicos recorrentes', tag:'soon' }
+    ]}
+  ];
 
-  function selectPanel(key){
-    var panel = PANELS[key];
-    if (!panel) return;
-    panelTitle.textContent = panel.title;
-    panelContent.innerHTML = panel.html;
-    sidebarItems.forEach(function(btn){
-      btn.classList.toggle('active', btn.getAttribute('data-panel') === key);
+  function findCat(key){
+    for (var i=0;i<MENU.length;i++) if (MENU[i].key===key) return MENU[i];
+    return null;
+  }
+  function findItem(cat, itemKey){
+    if (!cat.items) return null;
+    for (var i=0;i<cat.items.length;i++) if (cat.items[i].key===itemKey) return cat.items[i];
+    return null;
+  }
+
+  function chevronSvg(){
+    return '<span class="cat-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
+  }
+
+  function renderSidebar(){
+    sidebarNav.innerHTML = MENU.map(function(cat){
+      var hasItems = !!(cat.items && cat.items.length);
+      var header = '<button class="sidebar-cat" data-cat="' + cat.key + '">'
+        + '<span class="cat-title">' + cat.title + '</span>'
+        + (hasItems ? chevronSvg() : '')
+        + '</button>';
+      var sub = '';
+      if (hasItems) {
+        sub = '<div class="sidebar-sub" data-sub="' + cat.key + '">' + cat.items.map(function(it){
+          var liveDot = it.tag === 'live' ? ' <span class="dot-live" title="Ativo"></span>' : '';
+          return '<button class="sidebar-subitem" data-cat="' + cat.key + '" data-item="' + it.key + '">'
+            + it.title + liveDot + '</button>';
+        }).join('') + '</div>';
+      }
+      return '<div class="sidebar-group" data-group="' + cat.key + '">' + header + sub + '</div>';
+    }).join('');
+  }
+
+  function itemDetailHtml(it){
+    var tagHtml = it.tag === 'live' ? '<span class="tag live">Ativo</span>' : '<span class="tag soon">Em breve</span>';
+    return '<div class="item"><div class="title"><p>' + it.title + '</p>'
+      + (it.desc ? '<span>' + it.desc + '</span>' : '') + '</div>' + tagHtml + '</div>';
+  }
+
+  function closeAllGroups(){
+    sidebarNav.querySelectorAll('.sidebar-group').forEach(function(g){
+      g.classList.remove('open');
+      g.querySelector('.sidebar-sub') && (g.querySelector('.sidebar-sub').style.maxHeight = null);
     });
   }
-  sidebarItems.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      selectPanel(btn.getAttribute('data-panel'));
+
+  function setActiveStates(catKey, itemKey){
+    sidebarNav.querySelectorAll('.sidebar-group').forEach(function(g){
+      g.classList.toggle('leaf-active', g.getAttribute('data-group') === catKey && !itemKey);
     });
+    sidebarNav.querySelectorAll('.sidebar-subitem').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-cat') === catKey && btn.getAttribute('data-item') === itemKey);
+    });
+  }
+
+  function openGroup(catKey){
+    sidebarNav.querySelectorAll('.sidebar-group').forEach(function(g){
+      var isThis = g.getAttribute('data-group') === catKey;
+      var sub = g.querySelector('.sidebar-sub');
+      if (isThis) {
+        var alreadyOpen = g.classList.contains('open');
+        if (alreadyOpen) {
+          g.classList.remove('open');
+          if (sub) sub.style.maxHeight = null;
+        } else {
+          g.classList.add('open');
+          if (sub) sub.style.maxHeight = sub.scrollHeight + 'px';
+        }
+      } else {
+        g.classList.remove('open');
+        if (sub) sub.style.maxHeight = null;
+      }
+    });
+  }
+
+  function selectLeaf(catKey){
+    var cat = findCat(catKey);
+    if (!cat) return;
+    closeAllGroups();
+    panelTitle.textContent = cat.title;
+    panelContent.innerHTML = cat.content || '';
+    setActiveStates(catKey, null);
+  }
+
+  function selectItem(catKey, itemKey){
+    var cat = findCat(catKey);
+    if (!cat) return;
+    var it = findItem(cat, itemKey);
+    if (!it) return;
+    if (it.href) {
+      window.location.href = it.href;
+      return;
+    }
+    panelTitle.textContent = cat.title + ' · ' + it.title;
+    panelContent.innerHTML = itemDetailHtml(it);
+    setActiveStates(catKey, itemKey);
+  }
+
+  sidebarNav.addEventListener('click', function(e){
+    var subBtn = e.target.closest('.sidebar-subitem');
+    if (subBtn) {
+      selectItem(subBtn.getAttribute('data-cat'), subBtn.getAttribute('data-item'));
+      return;
+    }
+    var catBtn = e.target.closest('.sidebar-cat');
+    if (catBtn) {
+      var key = catBtn.getAttribute('data-cat');
+      var cat = findCat(key);
+      if (cat.items && cat.items.length) {
+        openGroup(key);
+      } else {
+        selectLeaf(key);
+      }
+    }
   });
-  selectPanel('inicio');
+
+  renderSidebar();
+  selectLeaf('inicio');
 
   /* ---------- Painel direito (filtros, a definir por menu) ---------- */
   var sidebarRight = document.getElementById('sidebar-right');

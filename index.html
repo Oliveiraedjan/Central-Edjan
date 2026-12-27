@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612270600";
+  var BUILD = "202612270800";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612270600">
+<link rel="stylesheet" href="assets/style.css?v=202612270800">
 </head>
 <body>
 
@@ -49,7 +49,7 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612270600" alt="Edjan Cunha"></div>
+    <div class="mark"><img src="assets/avatar.png?v=202612270800" alt="Edjan Cunha"></div>
     <h1>Edjan Cunha</h1>
     <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1 · João Pessoa</p>
   </section>
@@ -129,16 +129,7 @@
     <button id="sidebar-left-toggle" class="sidebar-toggle" aria-label="Recolher menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
-    <nav class="sidebar-nav">
-      <button class="sidebar-item active" data-panel="inicio">Início</button>
-      <button class="sidebar-item" data-panel="cadastro">Cadastro</button>
-      <button class="sidebar-item" data-panel="obras">Obras / Projetos / Serviços avulsos</button>
-      <button class="sidebar-item" data-panel="licitacoes">Licitações</button>
-      <button class="sidebar-item" data-panel="custos">Custos</button>
-      <button class="sidebar-item" data-panel="financas">Finanças</button>
-      <button class="sidebar-item" data-panel="relatorios">Relatórios</button>
-      <button class="sidebar-item" data-panel="arquivos">Arquivos</button>
-    </nav>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
     <button id="btn-sair" class="btn-sair">Sair</button>
   </aside>
 
@@ -158,7 +149,9 @@
   <aside id="sidebar-right" class="sidebar-right" hidden>
     <div class="sidebar-right-head">
       <span>Filtros</span>
-      <button id="sidebar-right-close" class="icon-btn" aria-label="Fechar filtros">&times;</button>
+      <button id="sidebar-right-close" class="icon-btn" aria-label="Recolher filtros">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
     <div class="sidebar-right-body">
       <span class="tag soon">Em breve</span>
@@ -166,7 +159,7 @@
   </aside>
 </div>
 
-<script src="assets/app.js?v=202612270600"></script>
+<script src="assets/app.js?v=202612270800"></script>
 
 </body>
 </html>
