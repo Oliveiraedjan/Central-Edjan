@@ -67,6 +67,58 @@
 
 .certame .mun .dist{ font-weight:500; color:var(--accent); font-size:.85rem; }
 .tipo-tag{ border-color:var(--accent); color:var(--accent); }
+.orgao-tag{ color:var(--ink); }
+
+/* Bloco de filtros do processo: UF / Objeto / Órgão / Modalidade / Período */
+.processo-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  padding-bottom:12px; border-bottom:1px dashed var(--line);
+}
+@media (max-width:640px){ .processo-grid{ grid-template-columns:1fr; } }
+.campo{ display:flex; flex-direction:column; gap:5px; }
+.campo label{
+  font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+  font-family:"IBM Plex Mono",monospace;
+}
+.campo .input{ width:100%; }
+
+.tags-ativas{ display:none; flex-wrap:wrap; gap:8px; }
+.tags-ativas.show{ display:flex; }
+.tag-filtro{
+  display:inline-flex; align-items:center; gap:7px; padding:5px 6px 5px 12px; border-radius:100px;
+  background:var(--accent); color:#fff; font-size:.78rem; font-family:"IBM Plex Mono",monospace;
+}
+.tag-x{
+  border:none; background:rgba(255,255,255,.25); color:#fff; border-radius:50%; width:18px; height:18px;
+  line-height:1; cursor:pointer; font-size:.85rem; display:flex; align-items:center; justify-content:center;
+}
+.tag-x:hover{ background:rgba(255,255,255,.45); }
+
+/* Município: busca com sugestões */
+.municipio-row{ align-items:flex-start; }
+.municipio-wrap{ position:relative; flex:1; min-width:220px; }
+.municipio-wrap .input{ width:100%; }
+.sugestoes{
+  display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:5;
+  background:var(--surface); border:1px solid var(--line); border-radius:8px; max-height:220px; overflow-y:auto;
+  box-shadow:0 8px 24px rgba(0,0,0,.12);
+}
+.sugestoes.show{ display:block; }
+.sugestao-item{ padding:8px 12px; font-size:.86rem; cursor:pointer; }
+.sugestao-item:hover{ background:var(--bg); color:var(--accent); }
+
+/* Seções recolhíveis */
+.collapse-group{ display:flex; flex-direction:column; gap:8px; }
+.collapse-head{
+  display:flex; align-items:center; gap:8px; padding:0; border:none; background:transparent; cursor:pointer;
+  font-family:"IBM Plex Mono",monospace; font-size:.74rem; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--muted); width:fit-content;
+}
+.collapse-head:hover{ color:var(--accent); }
+.collapse-head .chevron{ width:14px; height:14px; transition:transform .15s ease; }
+.collapse-head.open .chevron{ transform:rotate(90deg); }
+.collapse-body{ display:none; }
+.collapse-body.open{ display:flex; }
 
 .grupo-section{ margin-bottom:24px; }
 .grupo-title{

@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612262232">
-<link rel="stylesheet" href="style.css?v=202612262232">
+<link rel="stylesheet" href="../assets/style.css?v=202612262245">
+<link rel="stylesheet" href="style.css?v=202612262245">
 </head>
 <body class="module-body">
 
@@ -43,27 +43,89 @@
       <button class="btn btn-ghost" id="excluir-filtro" disabled>Excluir</button>
     </div>
 
-    <div class="panel-row">
-      <input type="text" id="busca-municipio" class="input" placeholder="Buscar município...">
+    <div class="processo-grid">
+      <div class="campo">
+        <label for="f-uf">UF</label>
+        <select id="f-uf" class="input"><option value="">Selecione…</option></select>
+      </div>
+      <div class="campo">
+        <label for="f-objeto">Objeto</label>
+        <input type="text" id="f-objeto" class="input" placeholder="Palavra-chave no objeto…">
+      </div>
+      <div class="campo">
+        <label for="f-orgao">Órgão</label>
+        <input type="text" id="f-orgao" class="input" placeholder="Nome do órgão…">
+      </div>
+      <div class="campo">
+        <label for="f-modalidade">Modalidade</label>
+        <select id="f-modalidade" class="input">
+          <option value="">Selecione…</option>
+          <option value="Pregão">Pregão</option>
+          <option value="Concorrência">Concorrência</option>
+          <option value="Concurso">Concurso</option>
+          <option value="Leilão">Leilão</option>
+          <option value="Diálogo Competitivo">Diálogo Competitivo</option>
+          <option value="Dispensa de Licitação">Dispensa de Licitação</option>
+          <option value="Inexigibilidade">Inexigibilidade</option>
+          <option value="Credenciamento">Credenciamento</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="f-periodo-ini">Período (Data Inicial)</label>
+        <input type="date" id="f-periodo-ini" class="input">
+      </div>
+      <div class="campo">
+        <label for="f-periodo-fim">Período (Data Final)</label>
+        <input type="date" id="f-periodo-fim" class="input">
+      </div>
+    </div>
+
+    <div class="tags-ativas" id="tags-ativas"></div>
+
+    <div class="panel-row municipio-row">
+      <div class="municipio-wrap">
+        <input type="text" id="busca-municipio" class="input" placeholder="Buscar município (qualquer estado)…" autocomplete="off">
+        <div class="sugestoes" id="municipio-sugestoes"></div>
+      </div>
       <button class="btn" id="copiar">Copiar lista</button>
     </div>
 
-    <div class="panel-sub-label">Grupo</div>
-    <div class="panel-row chips" id="grupo-chips"></div>
-
-    <div class="panel-sub-label">Tipo de obra</div>
-    <div class="panel-row chips" id="tipo-chips"></div>
-
-    <div class="panel-sub-label">Prazo</div>
-    <div class="panel-row chips" id="prazo-chips">
-      <button class="chip active" data-prazo="todos">Todos os prazos</button>
-      <button class="chip" data-prazo="7">Até 7 dias</button>
-      <button class="chip" data-prazo="21">8 a 21 dias</button>
-      <button class="chip" data-prazo="mais">Mais adiante</button>
+    <div class="collapse-group">
+      <button class="collapse-head" data-collapse="grupo">
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        Grupo
+      </button>
+      <div class="panel-row chips collapse-body" id="grupo-chips"></div>
     </div>
 
-    <div class="panel-sub-label">Raio de distância</div>
-    <div class="panel-row raio-row">
+    <div class="collapse-group">
+      <button class="collapse-head" data-collapse="tipo">
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        Tipo de obra
+      </button>
+      <div class="panel-row chips collapse-body" id="tipo-chips"></div>
+    </div>
+
+    <div class="collapse-group">
+      <button class="collapse-head" data-collapse="prazo">
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        Prazo
+      </button>
+      <div class="panel-row chips collapse-body" id="prazo-chips">
+        <button class="chip active" data-prazo="todos">Todos os prazos</button>
+        <button class="chip" data-prazo="7">Até 7 dias</button>
+        <button class="chip" data-prazo="21">8 a 21 dias</button>
+        <button class="chip" data-prazo="mais">Mais adiante</button>
+      </div>
+    </div>
+
+    <div class="panel-sub-label">Classificação</div>
+    <div class="panel-row chips" id="ordenar-chips">
+      <button class="chip active" data-ordenar="data">Ordenar por Data</button>
+      <button class="chip" data-ordenar="distancia">Ordenar por Distância</button>
+    </div>
+
+    <div class="panel-row raio-row" id="raio-panel" hidden>
       <select id="raio-municipio" class="input select-filtro">
         <option value="">Município de referência…</option>
       </select>
@@ -77,12 +139,6 @@
       <button class="btn btn-ghost" id="limpar-raio">Limpar</button>
     </div>
 
-    <div class="panel-sub-label">Classificação</div>
-    <div class="panel-row chips" id="ordenar-chips">
-      <button class="chip active" data-ordenar="data">Ordenar por Data</button>
-      <button class="chip" data-ordenar="distancia" id="ordenar-distancia" disabled>Ordenar por Distância</button>
-    </div>
-
     <label class="checkbox-row">
       <input type="checkbox" id="mostrar-descartados"> Mostrar descartados
     </label>
@@ -94,6 +150,6 @@
 
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
-<script src="app.js?v=202612262232"></script>
+<script src="app.js?v=202612262245"></script>
 </body>
 </html>

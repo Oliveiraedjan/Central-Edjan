@@ -18,14 +18,26 @@ const TIPOS_OBRA_ORDEM = [
   "Outras Edificações"
 ];
 
+const UFS_ORDEM = [
+  "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
+  "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"
+];
+
 const DISCARD_KEY = "licitacoes_descartados";
 const FILTROS_SALVOS_KEY = "licitacoes_filtros_salvos";
 
 let dados = [];
+let municipiosLista = []; // [{i,n,uf,lat,lon}, ...] todo o Brasil
 let municipiosCoords = new Map(); // nome normalizado -> {lat, lon}
 
 let estado = {
-  busca: "",
+  uf: "",
+  objeto: "",
+  orgao: "",
+  periodoIni: "",
+  periodoFim: "",
+  municipios: new Set(),
+  modalidade: "",
   grupos: new Set(),
   tipos: new Set(),
   prazo: "todos",
@@ -65,6 +77,10 @@ function formatarData(iso){
   const [y,m,d] = iso.split('-');
   return `${d}/${m}`;
 }
+function formatarDataCurta(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}`;
+}
 function diasAteSessao(iso){
   const hoje = new Date(); hoje.setHours(0,0,0,0);
   const alvo = new Date(iso + 'T00:00:00');
@@ -99,17 +115,18 @@ async function carregar(){
   try{
     const [respCertames, respMunicipios] = await Promise.all([
       fetch('../data/certames.json', { cache: 'no-store' }),
-      municipiosCoords.size === 0 ? fetch('../data/municipios-pb.json', { cache: 'no-store' }) : Promise.resolve(null)
+      municipiosLista.length === 0 ? fetch('../data/municipios-brasil.json', { cache: 'no-store' }) : Promise.resolve(null)
     ]);
     const json = await respCertames.json();
     dados = json.certames || [];
 
     if(respMunicipios){
       const jsonMun = await respMunicipios.json();
-      (jsonMun.municipios || []).forEach(m=>{
-        municipiosCoords.set(normalizar(m.nome), { lat: m.lat, lon: m.lon });
+      municipiosLista = jsonMun.municipios || [];
+      municipiosLista.forEach(m=>{
+        municipiosCoords.set(normalizar(m.n), { lat: m.lat, lon: m.lon });
       });
-      montarSelectMunicipios(jsonMun.municipios || []);
+      montarSelectMunicipioReferencia();
     }
 
     const dataFormatada = new Date(json.last_updated).toLocaleString('pt-BR');
@@ -130,20 +147,33 @@ async function carregar(){
   }
   montarChipsGrupo();
   montarChipsTipo();
+  montarSelectUf();
   carregarFiltrosSalvosSelect();
+  renderizarTags();
   renderizar();
   btn.disabled = false;
   btn.innerHTML = original;
 }
 
-function montarSelectMunicipios(lista){
+function montarSelectUf(){
+  const sel = document.getElementById('f-uf');
+  sel.innerHTML = '<option value="">Selecione…</option>';
+  UFS_ORDEM.forEach(uf=>{
+    const opt = document.createElement('option');
+    opt.value = uf;
+    opt.textContent = uf;
+    sel.appendChild(opt);
+  });
+}
+
+function montarSelectMunicipioReferencia(){
   const sel = document.getElementById('raio-municipio');
   const atual = sel.value;
   sel.innerHTML = '<option value="">Município de referência…</option>';
-  lista.slice().sort((a,b)=> a.nome.localeCompare(b.nome, 'pt-BR')).forEach(m=>{
+  municipiosLista.slice().sort((a,b)=> a.n.localeCompare(b.n, 'pt-BR')).forEach(m=>{
     const opt = document.createElement('option');
-    opt.value = m.nome;
-    opt.textContent = m.nome;
+    opt.value = m.n;
+    opt.textContent = `${m.n} - ${m.uf}`;
     sel.appendChild(opt);
   });
   if(atual) sel.value = atual;
@@ -155,7 +185,7 @@ function montarChipsGrupo(){
   const todos = document.createElement('button');
   todos.className = 'chip active';
   todos.textContent = 'Todos os grupos';
-  todos.onclick = () => { estado.grupos.clear(); atualizarChipsGrupo(); renderizar(); };
+  todos.onclick = () => { estado.grupos.clear(); atualizarChipsGrupo(); renderizarTags(); renderizar(); };
   wrap.appendChild(todos);
   GRUPOS_ORDEM.forEach(g=>{
     const chip = document.createElement('button');
@@ -164,7 +194,7 @@ function montarChipsGrupo(){
     chip.dataset.grupo = g;
     chip.onclick = () => {
       if(estado.grupos.has(g)) estado.grupos.delete(g); else estado.grupos.add(g);
-      atualizarChipsGrupo(); renderizar();
+      atualizarChipsGrupo(); renderizarTags(); renderizar();
     };
     wrap.appendChild(chip);
   });
@@ -183,7 +213,7 @@ function montarChipsTipo(){
   const todos = document.createElement('button');
   todos.className = 'chip active';
   todos.textContent = 'Todos os tipos';
-  todos.onclick = () => { estado.tipos.clear(); atualizarChipsTipo(); renderizar(); };
+  todos.onclick = () => { estado.tipos.clear(); atualizarChipsTipo(); renderizarTags(); renderizar(); };
   wrap.appendChild(todos);
   TIPOS_OBRA_ORDEM.forEach(t=>{
     const chip = document.createElement('button');
@@ -192,7 +222,7 @@ function montarChipsTipo(){
     chip.dataset.tipo = t;
     chip.onclick = () => {
       if(estado.tipos.has(t)) estado.tipos.delete(t); else estado.tipos.add(t);
-      atualizarChipsTipo(); renderizar();
+      atualizarChipsTipo(); renderizarTags(); renderizar();
     };
     wrap.appendChild(chip);
   });
@@ -205,35 +235,31 @@ function atualizarChipsTipo(){
   });
 }
 
-function atualizarToggleOrdenarDistancia(){
-  const btnDist = document.getElementById('ordenar-distancia');
-  const ativo = !!(estado.raioMunicipio && estado.raioKm);
-  btnDist.disabled = !ativo;
-  if(!ativo && estado.ordenarPor === 'distancia'){
-    estado.ordenarPor = 'data';
-    document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.remove('active'));
-    document.querySelector('#ordenar-chips [data-ordenar="data"]').classList.add('active');
-  }
-}
-
-document.getElementById('busca-municipio').addEventListener('input', e=>{
-  estado.busca = e.target.value.trim().toLowerCase();
-  renderizar();
+// Seções recolhíveis (Grupo / Tipo de obra / Prazo), fechadas por padrão
+document.querySelectorAll('.collapse-head').forEach(head=>{
+  head.addEventListener('click', ()=>{
+    head.classList.toggle('open');
+    const body = head.nextElementSibling;
+    body.classList.toggle('open');
+  });
 });
+
+// Classificação (Data / Distância) e painel de raio
+document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    estado.ordenarPor = chip.dataset.ordenar;
+    document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
+    renderizar();
+  });
+});
+
 document.querySelectorAll('#prazo-chips .chip').forEach(chip=>{
   chip.addEventListener('click', ()=>{
     document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.remove('active'));
     chip.classList.add('active');
     estado.prazo = chip.dataset.prazo;
-    renderizar();
-  });
-});
-document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
-  chip.addEventListener('click', ()=>{
-    if(chip.disabled) return;
-    document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.remove('active'));
-    chip.classList.add('active');
-    estado.ordenarPor = chip.dataset.ordenar;
     renderizar();
   });
 });
@@ -259,14 +285,12 @@ document.getElementById('copiar').addEventListener('click', async ()=>{
 // Raio de distância
 document.getElementById('raio-municipio').addEventListener('change', e=>{
   estado.raioMunicipio = e.target.value;
-  atualizarToggleOrdenarDistancia();
   renderizar();
 });
 document.getElementById('raio-km').addEventListener('input', e=>{
   const v = parseFloat(e.target.value);
   estado.raioKm = isNaN(v) ? null : v;
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.remove('active'));
-  atualizarToggleOrdenarDistancia();
   renderizar();
 });
 document.querySelectorAll('.raio-quick .chip').forEach(chip=>{
@@ -275,7 +299,6 @@ document.querySelectorAll('.raio-quick .chip').forEach(chip=>{
     chip.classList.add('active');
     estado.raioKm = parseFloat(chip.dataset.km);
     document.getElementById('raio-km').value = chip.dataset.km;
-    atualizarToggleOrdenarDistancia();
     renderizar();
   });
 });
@@ -285,14 +308,121 @@ document.getElementById('limpar-raio').addEventListener('click', ()=>{
   document.getElementById('raio-municipio').value = '';
   document.getElementById('raio-km').value = '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.remove('active'));
-  atualizarToggleOrdenarDistancia();
   renderizar();
+});
+
+// ---- Bloco de filtros do processo (UF, Objeto, Órgão, Modalidade, Período) + tags ----
+
+function renderizarTags(){
+  const wrap = document.getElementById('tags-ativas');
+  wrap.innerHTML = '';
+  const tags = [];
+
+  if(estado.uf) tags.push({ label: `UF: ${estado.uf}`, onRemove: ()=>{ estado.uf=''; document.getElementById('f-uf').value=''; } });
+  if(estado.objeto) tags.push({ label: `Objeto: ${estado.objeto}`, onRemove: ()=>{ estado.objeto=''; } });
+  if(estado.orgao) tags.push({ label: `Órgão: ${estado.orgao}`, onRemove: ()=>{ estado.orgao=''; } });
+  if(estado.modalidade) tags.push({ label: `Modalidade: ${estado.modalidade}`, onRemove: ()=>{ estado.modalidade=''; document.getElementById('f-modalidade').value=''; } });
+  if(estado.periodoIni && estado.periodoFim){
+    tags.push({ label: `Período: ${formatarDataCurta(estado.periodoIni)} a ${formatarDataCurta(estado.periodoFim)}`,
+      onRemove: ()=>{ estado.periodoIni=''; estado.periodoFim=''; document.getElementById('f-periodo-ini').value=''; document.getElementById('f-periodo-fim').value=''; } });
+  }
+  estado.municipios.forEach(nome=>{
+    tags.push({ label: `Município: ${nome}`, onRemove: ()=>{ estado.municipios.delete(nome); renderizarTags(); renderizar(); } });
+  });
+
+  if(tags.length === 0){ wrap.classList.remove('show'); return; }
+  wrap.classList.add('show');
+
+  tags.forEach(t=>{
+    const el = document.createElement('span');
+    el.className = 'tag-filtro';
+    el.innerHTML = `${t.label} <button class="tag-x" aria-label="Remover">×</button>`;
+    el.querySelector('.tag-x').addEventListener('click', ()=>{
+      t.onRemove();
+      renderizarTags();
+      renderizar();
+    });
+    wrap.appendChild(el);
+  });
+}
+
+document.getElementById('f-uf').addEventListener('change', e=>{
+  estado.uf = e.target.value;
+  renderizarTags(); renderizar();
+});
+document.getElementById('f-objeto').addEventListener('keydown', e=>{
+  if(e.key === 'Enter' && e.target.value.trim()){
+    estado.objeto = e.target.value.trim();
+    e.target.value = '';
+    renderizarTags(); renderizar();
+  }
+});
+document.getElementById('f-orgao').addEventListener('keydown', e=>{
+  if(e.key === 'Enter' && e.target.value.trim()){
+    estado.orgao = e.target.value.trim();
+    e.target.value = '';
+    renderizarTags(); renderizar();
+  }
+});
+document.getElementById('f-modalidade').addEventListener('change', e=>{
+  estado.modalidade = e.target.value;
+  renderizarTags(); renderizar();
+});
+function tentarCommitarPeriodo(){
+  const ini = document.getElementById('f-periodo-ini').value;
+  const fim = document.getElementById('f-periodo-fim').value;
+  if(ini && fim){
+    estado.periodoIni = ini;
+    estado.periodoFim = fim;
+    document.getElementById('f-periodo-ini').value = '';
+    document.getElementById('f-periodo-fim').value = '';
+    renderizarTags(); renderizar();
+  }
+}
+document.getElementById('f-periodo-ini').addEventListener('change', tentarCommitarPeriodo);
+document.getElementById('f-periodo-fim').addEventListener('change', tentarCommitarPeriodo);
+
+// Busca de município com sugestões (autocomplete nacional)
+const inputMunicipio = document.getElementById('busca-municipio');
+const sugestoesBox = document.getElementById('municipio-sugestoes');
+
+inputMunicipio.addEventListener('input', e=>{
+  const termo = normalizar(e.target.value);
+  sugestoesBox.innerHTML = '';
+  if(termo.length < 2 || municipiosLista.length === 0){ sugestoesBox.classList.remove('show'); return; }
+  const encontrados = municipiosLista
+    .filter(m => normalizar(m.n).includes(termo))
+    .slice(0, 8);
+  if(encontrados.length === 0){ sugestoesBox.classList.remove('show'); return; }
+  encontrados.forEach(m=>{
+    const item = document.createElement('div');
+    item.className = 'sugestao-item';
+    item.textContent = `${m.n} - ${m.uf}`;
+    item.addEventListener('mousedown', ev=>{
+      ev.preventDefault();
+      estado.municipios.add(m.n);
+      inputMunicipio.value = '';
+      sugestoesBox.classList.remove('show');
+      renderizarTags(); renderizar();
+    });
+    sugestoesBox.appendChild(item);
+  });
+  sugestoesBox.classList.add('show');
+});
+inputMunicipio.addEventListener('blur', ()=>{
+  setTimeout(()=> sugestoesBox.classList.remove('show'), 120);
 });
 
 // Filtros salvos
 function estadoParaFiltro(){
   return {
-    busca: estado.busca,
+    uf: estado.uf,
+    objeto: estado.objeto,
+    orgao: estado.orgao,
+    modalidade: estado.modalidade,
+    periodoIni: estado.periodoIni,
+    periodoFim: estado.periodoFim,
+    municipios: [...estado.municipios],
     grupos: [...estado.grupos],
     tipos: [...estado.tipos],
     prazo: estado.prazo,
@@ -303,7 +433,13 @@ function estadoParaFiltro(){
   };
 }
 function aplicarFiltroSalvo(f){
-  estado.busca = f.busca || '';
+  estado.uf = f.uf || '';
+  estado.objeto = f.objeto || '';
+  estado.orgao = f.orgao || '';
+  estado.modalidade = f.modalidade || '';
+  estado.periodoIni = f.periodoIni || '';
+  estado.periodoFim = f.periodoFim || '';
+  estado.municipios = new Set(f.municipios || []);
   estado.grupos = new Set(f.grupos || []);
   estado.tipos = new Set(f.tipos || []);
   estado.prazo = f.prazo || 'todos';
@@ -312,17 +448,19 @@ function aplicarFiltroSalvo(f){
   estado.ordenarPor = f.ordenarPor || 'data';
   estado.mostrarDescartados = !!f.mostrarDescartados;
 
-  document.getElementById('busca-municipio').value = estado.busca;
+  document.getElementById('f-uf').value = estado.uf;
+  document.getElementById('f-modalidade').value = estado.modalidade;
   atualizarChipsGrupo();
   atualizarChipsTipo();
   document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.prazo === estado.prazo));
   document.getElementById('raio-municipio').value = estado.raioMunicipio;
   document.getElementById('raio-km').value = estado.raioKm ?? '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
-  atualizarToggleOrdenarDistancia();
   document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.ordenar === estado.ordenarPor));
+  document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
   document.getElementById('mostrar-descartados').checked = estado.mostrarDescartados;
 
+  renderizarTags();
   renderizar();
 }
 function carregarFiltrosSalvosSelect(){
@@ -367,7 +505,13 @@ document.getElementById('excluir-filtro').addEventListener('click', ()=>{
 
 function filtrarDados(){
   return dados.filter(c=>{
-    if(estado.busca && !c.municipio.toLowerCase().includes(estado.busca)) return false;
+    if(estado.uf && c.uf !== estado.uf) return false;
+    if(estado.objeto && !normalizar(c.objeto).includes(normalizar(estado.objeto))) return false;
+    if(estado.orgao && !normalizar(c.orgao || '').includes(normalizar(estado.orgao))) return false;
+    if(estado.modalidade && c.modalidade !== estado.modalidade) return false;
+    if(estado.periodoIni && c.data_sessao < estado.periodoIni) return false;
+    if(estado.periodoFim && c.data_sessao > estado.periodoFim) return false;
+    if(estado.municipios.size > 0 && !estado.municipios.has(c.municipio)) return false;
     if(estado.grupos.size > 0 && !estado.grupos.has(c.grupo)) return false;
     if(estado.tipos.size > 0 && !estado.tipos.has(c.tipo_obra)) return false;
     if(estado.prazo !== 'todos'){
@@ -376,7 +520,7 @@ function filtrarDados(){
       if(estado.prazo === '21' && !(dias > 7 && dias <= 21)) return false;
       if(estado.prazo === 'mais' && !(dias > 21)) return false;
     }
-    if(estado.raioMunicipio && estado.raioKm){
+    if(estado.ordenarPor === 'distancia' && estado.raioMunicipio && estado.raioKm){
       const dist = distanciaAteReferencia(c.municipio);
       if(dist === null || dist > estado.raioKm) return false;
     }
@@ -413,8 +557,9 @@ function renderizar(){
     return;
   }
 
+  const usaDistancia = estado.ordenarPor === 'distancia' && estado.raioMunicipio;
   const ordenarItens = (lista) => {
-    if(estado.ordenarPor === 'distancia' && estado.raioMunicipio){
+    if(usaDistancia){
       return lista.sort((a,b)=>{
         const da = distanciaAteReferencia(a.municipio);
         const db = distanciaAteReferencia(b.municipio);
@@ -436,16 +581,18 @@ function renderizar(){
 
     doGrupo.forEach(c=>{
       const isDiscarded = descartados.has(c.id);
-      const dist = (estado.ordenarPor === 'distancia' && estado.raioMunicipio) ? distanciaAteReferencia(c.municipio) : null;
+      const dist = usaDistancia ? distanciaAteReferencia(c.municipio) : null;
       const card = document.createElement('div');
       card.className = 'certame' + (isDiscarded ? ' discarded' : '');
       card.innerHTML = `
         <div class="date">${formatarData(c.data_sessao)}</div>
         <div class="body">
-          <div class="mun">${c.municipio}${dist !== null ? ` <span class="dist">· ${dist.toFixed(0)} km</span>` : ''}</div>
+          <div class="mun">${c.municipio}${c.uf ? `/${c.uf}` : ''}${dist !== null ? ` <span class="dist">· ${dist.toFixed(0)} km</span>` : ''}</div>
           <div class="obj">${c.objeto}</div>
           <div class="meta">
             <span class="valor">${formatarMoeda(c.valor_estimado)}</span>
+            ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
+            ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}
             ${c.tipo_obra ? `<span class="src-tag tipo-tag">${c.tipo_obra}</span>` : ''}
             ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
           </div>
