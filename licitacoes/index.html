@@ -23,20 +23,66 @@
 
   <div class="data-banner" id="data-banner"></div>
 
+  <div class="update-bar">
+    <div class="update-info">Última atualização: <strong id="top-updated">—</strong></div>
+    <button class="btn" id="atualizar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
+      Atualizar
+    </button>
+  </div>
+
   <div class="metrics" id="metrics"></div>
 
   <div class="panel">
+
+    <div class="panel-row filtros-salvos-row">
+      <select id="filtros-salvos" class="input select-filtro">
+        <option value="">Filtros salvos…</option>
+      </select>
+      <button class="btn" id="salvar-filtro">Salvar filtro atual</button>
+      <button class="btn btn-ghost" id="excluir-filtro" disabled>Excluir</button>
+    </div>
+
     <div class="panel-row">
       <input type="text" id="busca-municipio" class="input" placeholder="Buscar município...">
       <button class="btn" id="copiar">Copiar lista</button>
     </div>
+
+    <div class="panel-sub-label">Grupo</div>
     <div class="panel-row chips" id="grupo-chips"></div>
+
+    <div class="panel-sub-label">Tipo de obra</div>
+    <div class="panel-row chips" id="tipo-chips"></div>
+
+    <div class="panel-sub-label">Prazo</div>
     <div class="panel-row chips" id="prazo-chips">
       <button class="chip active" data-prazo="todos">Todos os prazos</button>
       <button class="chip" data-prazo="7">Até 7 dias</button>
       <button class="chip" data-prazo="21">8 a 21 dias</button>
       <button class="chip" data-prazo="mais">Mais adiante</button>
     </div>
+
+    <div class="panel-sub-label">Raio de distância</div>
+    <div class="panel-row raio-row">
+      <select id="raio-municipio" class="input select-filtro">
+        <option value="">Município de referência…</option>
+      </select>
+      <input type="number" id="raio-km" class="input input-km" placeholder="km" min="1" max="500">
+      <div class="chips raio-quick">
+        <button class="chip" data-km="30">30 km</button>
+        <button class="chip" data-km="50">50 km</button>
+        <button class="chip" data-km="80">80 km</button>
+        <button class="chip" data-km="100">100 km</button>
+      </div>
+      <button class="btn btn-ghost" id="limpar-raio">Limpar</button>
+    </div>
+
+    <div class="panel-sub-label">Classificação</div>
+    <div class="panel-row chips" id="ordenar-chips">
+      <button class="chip active" data-ordenar="data">Ordenar por Data</button>
+      <button class="chip" data-ordenar="distancia" id="ordenar-distancia" disabled>Ordenar por Distância</button>
+    </div>
+
     <label class="checkbox-row">
       <input type="checkbox" id="mostrar-descartados"> Mostrar descartados
     </label>
@@ -46,7 +92,7 @@
 
 </main>
 
-<footer>Última atualização: <span id="footer-updated">—</span></footer>
+<footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
 <script src="app.js"></script>
 </body>

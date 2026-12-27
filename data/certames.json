@@ -9,6 +9,7 @@
       "objeto": "Adequação de Estradas Vicinais",
       "valor_estimado": 1148092.59,
       "grupo": "Pavimentação e/ou Drenagem",
+      "tipo_obra": "Pavimentação",
       "fontes": ["TCE-PB", "PNCP", "FAMUP"]
     },
     {
@@ -18,6 +19,7 @@
       "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
       "valor_estimado": 2340500.00,
       "grupo": "Pavimentação e/ou Drenagem",
+      "tipo_obra": "Pavimentação",
       "fontes": ["TCE-PB", "PNCP"]
     },
     {
@@ -27,6 +29,7 @@
       "objeto": "Construção de Escola Municipal de Educação Infantil",
       "valor_estimado": 3890000.00,
       "grupo": "Construções Diversas",
+      "tipo_obra": "Edificação Escolar",
       "fontes": ["PNCP", "FAMUP"]
     },
     {
@@ -36,6 +39,7 @@
       "objeto": "Reforma e Ampliação de Posto de Saúde",
       "valor_estimado": 760000.00,
       "grupo": "Construções Diversas",
+      "tipo_obra": "Edificação de Saúde",
       "fontes": ["TCE-PB"]
     },
     {
@@ -45,6 +49,7 @@
       "objeto": "Pavimentação e Drenagem com Construção de Praça Pública",
       "valor_estimado": 1980000.00,
       "grupo": "Obras Mistas",
+      "tipo_obra": "Praça e Urbanização",
       "fontes": ["TCE-PB", "PNCP", "FAMUP"]
     },
     {
@@ -54,6 +59,7 @@
       "objeto": "Construção de Ponte sobre o Riacho Seco",
       "valor_estimado": 540000.00,
       "grupo": "Observação",
+      "tipo_obra": "Obra de Arte Especial (Ponte)",
       "fontes": ["PNCP"]
     },
     {
@@ -63,6 +69,7 @@
       "objeto": "Serviços de Limpeza Urbana e Manutenção de Praças",
       "valor_estimado": 410000.00,
       "grupo": "Outras Obras",
+      "tipo_obra": "Serviços de Manutenção",
       "fontes": ["TCE-PB"]
     }
   ]
