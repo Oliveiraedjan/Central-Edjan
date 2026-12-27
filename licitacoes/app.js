@@ -18,6 +18,17 @@ const TIPOS_OBRA_ORDEM = [
   "Outras Edificações"
 ];
 
+const MODALIDADES_ORDEM = [
+  "Pregão",
+  "Concorrência",
+  "Concurso",
+  "Leilão",
+  "Diálogo Competitivo",
+  "Dispensa de Licitação",
+  "Inexigibilidade",
+  "Credenciamento"
+];
+
 const UFS_ORDEM = [
   "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB",
   "PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"
@@ -37,7 +48,7 @@ let estado = {
   periodoIni: "",
   periodoFim: "",
   municipios: new Set(),
-  modalidade: "",
+  modalidades: new Set(),
   grupos: new Set(),
   tipos: new Set(),
   prazo: "todos",
@@ -129,8 +140,9 @@ async function carregar(){
       montarSelectMunicipioReferencia();
     }
 
-    const dataFormatada = new Date(json.last_updated).toLocaleString('pt-BR');
-    document.getElementById('top-updated').textContent = dataFormatada;
+    // Mostra o momento real em que os dados foram buscados agora, não um campo fixo do arquivo
+    // (o arquivo de dados ainda é um placeholder, sem automação real de coleta).
+    document.getElementById('top-updated').textContent = new Date().toLocaleString('pt-BR');
     const banner = document.getElementById('data-banner');
     if(json.source === 'exemplo'){
       banner.textContent = 'Dados de exemplo — a busca automática ainda não está ligada.';
@@ -147,6 +159,7 @@ async function carregar(){
   }
   montarChipsGrupo();
   montarChipsTipo();
+  montarChipsModalidade();
   montarSelectUf();
   carregarFiltrosSalvosSelect();
   renderizarTags();
@@ -242,13 +255,54 @@ function atualizarResumoPrazo(){
   document.getElementById('prazo-count').textContent = estado.prazo !== 'todos' ? `(${PRAZO_LABELS[estado.prazo]})` : '';
 }
 
-// Seções recolhíveis (Grupo / Tipo de obra / Prazo), fechadas por padrão, lado a lado
-document.querySelectorAll('.collapse-head').forEach(head=>{
-  head.addEventListener('click', ()=>{
-    head.classList.toggle('open');
-    const body = document.getElementById(head.dataset.collapse + '-chips');
-    body.classList.toggle('open');
+function montarChipsModalidade(){
+  const wrap = document.getElementById('modalidade-chips');
+  wrap.innerHTML = '';
+  const todos = document.createElement('button');
+  todos.className = 'chip active';
+  todos.textContent = 'Todas as modalidades';
+  todos.onclick = () => { estado.modalidades.clear(); atualizarChipsModalidade(); renderizarTags(); renderizar(); };
+  wrap.appendChild(todos);
+  MODALIDADES_ORDEM.forEach(m=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = m;
+    chip.dataset.modalidade = m;
+    chip.onclick = () => {
+      if(estado.modalidades.has(m)) estado.modalidades.delete(m); else estado.modalidades.add(m);
+      atualizarChipsModalidade(); renderizarTags(); renderizar();
+    };
+    wrap.appendChild(chip);
   });
+}
+function atualizarChipsModalidade(){
+  const wrap = document.getElementById('modalidade-chips');
+  [...wrap.children].forEach(chip=>{
+    if(!chip.dataset.modalidade){ chip.classList.toggle('active', estado.modalidades.size === 0); }
+    else{ chip.classList.toggle('active', estado.modalidades.has(chip.dataset.modalidade)); }
+  });
+  document.getElementById('modalidade-count').textContent = estado.modalidades.size > 0 ? `(${estado.modalidades.size})` : '';
+}
+
+// Seções recolhíveis (Modalidade / Grupo / Tipo de obra / Prazo), fechadas por padrão, lado a lado
+document.querySelectorAll('.collapse-head').forEach(head=>{
+  head.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const body = document.getElementById(head.dataset.collapse + '-chips');
+    const vaiAbrir = !head.classList.contains('open');
+    // fecha os outros grupos abertos antes de abrir este
+    document.querySelectorAll('.collapse-head.open').forEach(h=>{ if(h !== head) h.classList.remove('open'); });
+    document.querySelectorAll('.collapse-body.open').forEach(b=>{ if(b !== body) b.classList.remove('open'); });
+    head.classList.toggle('open', vaiAbrir);
+    body.classList.toggle('open', vaiAbrir);
+  });
+});
+// Clicar fora de qualquer grupo recolhível fecha o que estiver aberto
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.collapse-wrap')){
+    document.querySelectorAll('.collapse-head.open').forEach(h=>h.classList.remove('open'));
+    document.querySelectorAll('.collapse-body.open').forEach(b=>b.classList.remove('open'));
+  }
 });
 
 // Classificação (Data / Distância) e painel de raio
@@ -326,16 +380,22 @@ function renderizarTags(){
   wrap.innerHTML = '';
   const tags = [];
 
-  if(estado.uf) tags.push({ label: `UF: ${estado.uf}`, onRemove: ()=>{ estado.uf=''; document.getElementById('f-uf').value=''; } });
+  if(estado.uf) tags.push({ label: `UF: ${estado.uf}`, onRemove: ()=>{ estado.uf=''; document.getElementById('f-uf').value=''; renderizarListaMunicipios(); } });
   if(estado.objeto) tags.push({ label: `Objeto: ${estado.objeto}`, onRemove: ()=>{ estado.objeto=''; } });
   if(estado.orgao) tags.push({ label: `Órgão: ${estado.orgao}`, onRemove: ()=>{ estado.orgao=''; } });
-  if(estado.modalidade) tags.push({ label: `Modalidade: ${estado.modalidade}`, onRemove: ()=>{ estado.modalidade=''; document.getElementById('f-modalidade').value=''; } });
-  if(estado.periodoIni && estado.periodoFim){
-    tags.push({ label: `Período: ${formatarDataCurta(estado.periodoIni)} a ${formatarDataCurta(estado.periodoFim)}`,
+  estado.modalidades.forEach(m=>{
+    tags.push({ label: `Modalidade: ${m}`, onRemove: ()=>{ estado.modalidades.delete(m); atualizarChipsModalidade(); } });
+  });
+  if(estado.periodoIni || estado.periodoFim){
+    let label;
+    if(estado.periodoIni && estado.periodoFim) label = `Período: ${formatarDataCurta(estado.periodoIni)} a ${formatarDataCurta(estado.periodoFim)}`;
+    else if(estado.periodoIni) label = `Período: a partir de ${formatarDataCurta(estado.periodoIni)}`;
+    else label = `Período: até ${formatarDataCurta(estado.periodoFim)}`;
+    tags.push({ label,
       onRemove: ()=>{ estado.periodoIni=''; estado.periodoFim=''; document.getElementById('f-periodo-ini').value=''; document.getElementById('f-periodo-fim').value=''; } });
   }
   estado.municipios.forEach(nome=>{
-    tags.push({ label: `Município: ${nome}`, onRemove: ()=>{ estado.municipios.delete(nome); renderizarTags(); renderizar(); renderizarListaMunicipios(); } });
+    tags.push({ label: `Município: ${nome}`, onRemove: ()=>{ estado.municipios.delete(nome); renderizarListaMunicipios(); } });
   });
 
   if(tags.length === 0){ wrap.classList.remove('show'); return; }
@@ -357,6 +417,7 @@ function renderizarTags(){
 document.getElementById('f-uf').addEventListener('change', e=>{
   estado.uf = e.target.value;
   renderizarTags(); renderizar();
+  renderizarListaMunicipios();
 });
 document.getElementById('f-objeto').addEventListener('keydown', e=>{
   if(e.key === 'Enter' && e.target.value.trim()){
@@ -372,23 +433,18 @@ document.getElementById('f-orgao').addEventListener('keydown', e=>{
     renderizarTags(); renderizar();
   }
 });
-document.getElementById('f-modalidade').addEventListener('change', e=>{
-  estado.modalidade = e.target.value;
+// Cada campo de data comita sozinho: se só um dos dois for preenchido, vale como filtro aberto
+// (ex.: só "Data final" preenchida filtra "até aquela data", sem exigir a outra ponta).
+function commitarPeriodo(campo){
+  const idCampo = campo === 'ini' ? 'f-periodo-ini' : 'f-periodo-fim';
+  const valor = document.getElementById(idCampo).value;
+  if(!valor) return;
+  if(campo === 'ini') estado.periodoIni = valor; else estado.periodoFim = valor;
+  document.getElementById(idCampo).value = '';
   renderizarTags(); renderizar();
-});
-function tentarCommitarPeriodo(){
-  const ini = document.getElementById('f-periodo-ini').value;
-  const fim = document.getElementById('f-periodo-fim').value;
-  if(ini && fim){
-    estado.periodoIni = ini;
-    estado.periodoFim = fim;
-    document.getElementById('f-periodo-ini').value = '';
-    document.getElementById('f-periodo-fim').value = '';
-    renderizarTags(); renderizar();
-  }
 }
-document.getElementById('f-periodo-ini').addEventListener('change', tentarCommitarPeriodo);
-document.getElementById('f-periodo-fim').addEventListener('change', tentarCommitarPeriodo);
+document.getElementById('f-periodo-ini').addEventListener('change', ()=>commitarPeriodo('ini'));
+document.getElementById('f-periodo-fim').addEventListener('change', ()=>commitarPeriodo('fim'));
 
 // Busca de município nacional: lista com caixa de seleção, permite marcar vários sem reabrir
 const inputMunicipio = document.getElementById('busca-municipio');
@@ -398,13 +454,16 @@ function renderizarListaMunicipios(){
   const termo = normalizar(inputMunicipio.value);
   municipioLista.innerHTML = '';
 
+  // Se uma UF estiver selecionada, a lista de municípios fica restrita a ela
+  const base = estado.uf ? municipiosLista.filter(m => m.uf === estado.uf) : municipiosLista;
+
   let encontrados = [];
-  if(termo.length >= 2 && municipiosLista.length > 0){
-    encontrados = municipiosLista.filter(m => normalizar(m.n).includes(termo)).slice(0, 25);
+  if(termo.length >= 2 && base.length > 0){
+    encontrados = base.filter(m => normalizar(m.n).includes(termo)).slice(0, 25);
   }
   // municípios já marcados que não aparecem na busca atual continuam visíveis, no topo
   const jaListados = new Set(encontrados.map(m=>m.n));
-  const marcadosForaDaBusca = municipiosLista.filter(m => estado.municipios.has(m.n) && !jaListados.has(m.n));
+  const marcadosForaDaBusca = base.filter(m => estado.municipios.has(m.n) && !jaListados.has(m.n));
   const itens = [...marcadosForaDaBusca, ...encontrados];
 
   if(itens.length === 0){ municipioLista.classList.remove('show'); return; }
@@ -431,7 +490,7 @@ function estadoParaFiltro(){
     uf: estado.uf,
     objeto: estado.objeto,
     orgao: estado.orgao,
-    modalidade: estado.modalidade,
+    modalidades: [...estado.modalidades],
     periodoIni: estado.periodoIni,
     periodoFim: estado.periodoFim,
     municipios: [...estado.municipios],
@@ -448,7 +507,8 @@ function aplicarFiltroSalvo(f){
   estado.uf = f.uf || '';
   estado.objeto = f.objeto || '';
   estado.orgao = f.orgao || '';
-  estado.modalidade = f.modalidade || '';
+  // compatível com filtros salvos antigos (campo único "modalidade")
+  estado.modalidades = new Set(f.modalidades || (f.modalidade ? [f.modalidade] : []));
   estado.periodoIni = f.periodoIni || '';
   estado.periodoFim = f.periodoFim || '';
   estado.municipios = new Set(f.municipios || []);
@@ -461,9 +521,9 @@ function aplicarFiltroSalvo(f){
   estado.mostrarDescartados = !!f.mostrarDescartados;
 
   document.getElementById('f-uf').value = estado.uf;
-  document.getElementById('f-modalidade').value = estado.modalidade;
   atualizarChipsGrupo();
   atualizarChipsTipo();
+  atualizarChipsModalidade();
   document.querySelectorAll('#prazo-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.prazo === estado.prazo));
   atualizarResumoPrazo();
   document.getElementById('raio-municipio').value = estado.raioMunicipio;
@@ -522,7 +582,7 @@ function filtrarDados(){
     if(estado.uf && c.uf !== estado.uf) return false;
     if(estado.objeto && !normalizar(c.objeto).includes(normalizar(estado.objeto))) return false;
     if(estado.orgao && !normalizar(c.orgao || '').includes(normalizar(estado.orgao))) return false;
-    if(estado.modalidade && c.modalidade !== estado.modalidade) return false;
+    if(estado.modalidades.size > 0 && !estado.modalidades.has(c.modalidade)) return false;
     if(estado.periodoIni && c.data_sessao < estado.periodoIni) return false;
     if(estado.periodoFim && c.data_sessao > estado.periodoFim) return false;
     if(estado.municipios.size > 0 && !estado.municipios.has(c.municipio)) return false;
