@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612270800";
+  var BUILD = "202612270900";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,20 +28,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612270800">
+<link rel="stylesheet" href="assets/style.css?v=202612270900">
 </head>
 <body>
 
 <!-- ===== Barra superior ===== -->
 <header id="topbar">
   <div class="topbar-inner">
-    <a href="#sobre" class="topbar-link">Quem somos</a>
-    <a href="#contato" class="topbar-link">Contato</a>
+    <a href="#sobre" class="topbar-link" id="link-quemsou">Quem sou</a>
+    <a href="#contato" class="topbar-link" id="link-contato">Contato</a>
     <button id="theme-toggle" class="icon-btn" aria-label="Alternar tema claro/escuro">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
     </button>
     <button id="btn-entrar" class="btn-entrar">Entrar</button>
+    <button id="btn-sair-top" class="btn-entrar" hidden>Sair</button>
   </div>
 </header>
 
@@ -49,13 +50,15 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612270800" alt="Edjan Cunha"></div>
-    <h1>Edjan Cunha</h1>
-    <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1 · João Pessoa</p>
+    <div class="mark"><img src="assets/avatar.png?v=202612270900" alt="Edjan Cunha"></div>
+    <h1>Edjan de Oliveira Cunha</h1>
+    <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1</p>
+    <p class="credentials">João Pessoa/PB</p>
+    <p class="contact-line" id="contato">(83) 9 9869-1191 · <a href="mailto:edjan.oliveira@gmail.com">edjan.oliveira@gmail.com</a></p>
   </section>
 
   <section id="sobre" class="content-section">
-    <h2>Quem somos</h2>
+    <h2>Quem sou</h2>
     <p>Engenheiro civil autônomo em João Pessoa (PB), atuando em gestão de obras públicas e privadas, licitações, orçamentação e documentação técnica. Esta central reúne as ferramentas usadas no dia a dia para dar suporte a clientes e parceiros com agilidade e transparência.</p>
   </section>
 
@@ -63,24 +66,19 @@
     <h2>Acesso de clientes</h2>
     <div class="client-grid">
       <div class="client-card">
-        <h3>Ver exemplo</h3>
-        <p>Visualize o painel com uma empresa fictícia, sem necessidade de chave de acesso.</p>
-        <button id="btn-ver-exemplo" class="btn-secondary">Ver exemplo</button>
-      </div>
-      <div class="client-card">
-        <h3>Acessar minha obra</h3>
+        <h3>Acessar minha área</h3>
         <p>Digite a chave de acesso fornecida para liberar a pasta da sua empresa.</p>
         <form id="form-chave-acesso" class="inline-form">
           <input type="text" id="input-chave" placeholder="Chave de acesso" autocomplete="off">
           <button type="submit" class="btn-secondary">Acessar</button>
         </form>
       </div>
+      <div class="client-card">
+        <h3>Exemplo de acesso</h3>
+        <p>Visualize o painel com uma empresa fictícia, sem necessidade de chave de acesso.</p>
+        <button id="btn-ver-exemplo" class="btn-secondary">Ver exemplo</button>
+      </div>
     </div>
-  </section>
-
-  <section id="contato" class="content-section">
-    <h2>Contato</h2>
-    <p>(83) 99869-1191 · <a href="mailto:edjan.oliveira@gmail.com">edjan.oliveira@gmail.com</a></p>
   </section>
 
   <footer>Painel pessoal de trabalho.</footer>
@@ -93,7 +91,7 @@
 </a>
 
 <!-- ===== Modal de login profissional ===== -->
-<div id="login-modal" class="modal" hidden>
+<div id="login-modal" class="modal popover-catcher" hidden>
   <div class="modal-box">
     <button class="modal-close" id="login-close" aria-label="Fechar">&times;</button>
     <h2>Acesso profissional</h2>
@@ -130,7 +128,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
     <nav class="sidebar-nav" id="sidebar-nav"></nav>
-    <button id="btn-sair" class="btn-sair">Sair</button>
   </aside>
 
   <div id="dashboard-main">
@@ -159,7 +156,7 @@
   </aside>
 </div>
 
-<script src="assets/app.js?v=202612270800"></script>
+<script src="assets/app.js?v=202612270900"></script>
 
 </body>
 </html>
