@@ -1,0 +1,69 @@
+{
+  "last_updated": "2026-12-27T00:00:00-03:00",
+  "source": "exemplo",
+  "certames": [
+    {
+      "id": "ex-001",
+      "data_sessao": "2026-12-27",
+      "municipio": "Mulungu",
+      "objeto": "Adequação de Estradas Vicinais",
+      "valor_estimado": 1148092.59,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "fontes": ["TCE-PB", "PNCP", "FAMUP"]
+    },
+    {
+      "id": "ex-002",
+      "data_sessao": "2026-12-30",
+      "municipio": "Guarabira",
+      "objeto": "Pavimentação em Paralelepípedo de Vias Urbanas",
+      "valor_estimado": 2340500.00,
+      "grupo": "Pavimentação e/ou Drenagem",
+      "fontes": ["TCE-PB", "PNCP"]
+    },
+    {
+      "id": "ex-003",
+      "data_sessao": "2027-01-10",
+      "municipio": "Araruna",
+      "objeto": "Construção de Escola Municipal de Educação Infantil",
+      "valor_estimado": 3890000.00,
+      "grupo": "Construções Diversas",
+      "fontes": ["PNCP", "FAMUP"]
+    },
+    {
+      "id": "ex-004",
+      "data_sessao": "2027-01-15",
+      "municipio": "Pirpirituba",
+      "objeto": "Reforma e Ampliação de Posto de Saúde",
+      "valor_estimado": 760000.00,
+      "grupo": "Construções Diversas",
+      "fontes": ["TCE-PB"]
+    },
+    {
+      "id": "ex-005",
+      "data_sessao": "2026-12-29",
+      "municipio": "Belém",
+      "objeto": "Pavimentação e Drenagem com Construção de Praça Pública",
+      "valor_estimado": 1980000.00,
+      "grupo": "Obras Mistas",
+      "fontes": ["TCE-PB", "PNCP", "FAMUP"]
+    },
+    {
+      "id": "ex-006",
+      "data_sessao": "2027-01-20",
+      "municipio": "Serra da Raiz",
+      "objeto": "Construção de Ponte sobre o Riacho Seco",
+      "valor_estimado": 540000.00,
+      "grupo": "Observação",
+      "fontes": ["PNCP"]
+    },
+    {
+      "id": "ex-007",
+      "data_sessao": "2027-01-05",
+      "municipio": "Bananeiras",
+      "objeto": "Serviços de Limpeza Urbana e Manutenção de Praças",
+      "valor_estimado": 410000.00,
+      "grupo": "Outras Obras",
+      "fontes": ["TCE-PB"]
+    }
+  ]
+}

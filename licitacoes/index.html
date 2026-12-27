@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relação de licitações — Edjan Cunha</title>
+<meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="module-body">
+
+<div class="module-header">
+  <a class="back-link" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Central</a>
+  <h1>Relação de licitações</h1>
+  <p class="module-sub">Certames de obras na Paraíba (TCE-PB, PNCP, Diário da FAMUP)</p>
+</div>
+
+<main class="module-main">
+
+  <div class="data-banner" id="data-banner"></div>
+
+  <div class="metrics" id="metrics"></div>
+
+  <div class="panel">
+    <div class="panel-row">
+      <input type="text" id="busca-municipio" class="input" placeholder="Buscar município...">
+      <button class="btn" id="copiar">Copiar lista</button>
+    </div>
+    <div class="panel-row chips" id="grupo-chips"></div>
+    <div class="panel-row chips" id="prazo-chips">
+      <button class="chip active" data-prazo="todos">Todos os prazos</button>
+      <button class="chip" data-prazo="7">Até 7 dias</button>
+      <button class="chip" data-prazo="21">8 a 21 dias</button>
+      <button class="chip" data-prazo="mais">Mais adiante</button>
+    </div>
+    <label class="checkbox-row">
+      <input type="checkbox" id="mostrar-descartados"> Mostrar descartados
+    </label>
+  </div>
+
+  <div id="resultados"></div>
+
+</main>
+
+<footer>Última atualização: <span id="footer-updated">—</span></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
