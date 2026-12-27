@@ -102,6 +102,12 @@
       showScreen('edit-profile');
     });
   }
+  var btnPaginaInicial = document.getElementById('btn-pagina-inicial');
+  if (btnPaginaInicial) {
+    btnPaginaInicial.addEventListener('click', function(){
+      showScreen('public');
+    });
+  }
 
   /* ---------- Editar perfil: foto e "Quem sou" (salvo só neste navegador, fase de testes) ---------- */
   var heroAvatarImg = document.querySelector('#hero .mark img');
@@ -213,7 +219,7 @@
   }
 
   var MENU = [
-    { key:'inicio', title:'Início',
+    { key:'inicio', title:'Painel geral',
       content:'<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
     { key:'cadastro', title:'Cadastro', items:[
         { key:'clientes', title:'Clientes (PF e PJ)', tag:'soon' },

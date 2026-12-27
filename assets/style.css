@@ -212,6 +212,12 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
 }
 .sidebar-toggle:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); }
 .sidebar-toggle svg{ width:16px; height:16px; }
+.sidebar-home-link{
+  all:unset; box-sizing:border-box; cursor:pointer; width:100%; display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:10px; margin-bottom:10px; color:var(--muted); font-size:.88rem;
+}
+.sidebar-home-link:hover{ background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--accent); }
+.sidebar-home-link svg{ width:16px; height:16px; flex-shrink:0; }
 .sidebar-nav{ display:flex; flex-direction:column; gap:2px; flex:1; overflow-y:auto; }
 
 .sidebar-group{ display:flex; flex-direction:column; }
