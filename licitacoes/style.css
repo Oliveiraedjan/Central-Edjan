@@ -44,13 +44,13 @@
 .filtros-salvos-vazio{ font-size:.82rem; color:var(--muted); padding:6px 10px; }
 
 .metrics{
-  display:flex; flex-direction:column; gap:10px;
+  display:flex; flex-direction:column; gap:8px;
 }
 .metric{
-  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 16px;
+  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:8px 14px;
 }
-.metric .value{ font-size:1.5rem; font-weight:700; font-family:"IBM Plex Mono",monospace; }
-.metric .label{ margin-top:4px; font-size:.78rem; color:var(--muted); }
+.metric .value{ font-size:1.1rem; font-weight:700; font-family:"IBM Plex Mono",monospace; }
+.metric .label{ margin-top:2px; font-size:.72rem; color:var(--muted); }
 
 .panel{
   background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:32px;
