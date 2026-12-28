@@ -169,6 +169,38 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
   background:var(--bg); color:var(--ink); font-size:.9rem;
 }
 
+/* ---- modal centralizado (gerar lista em PDF, previa) ---- */
+.modal-overlay{
+  position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.45);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.modal-card{
+  position:relative; width:100%; max-width:440px; max-height:86vh; overflow:auto;
+  background:var(--surface); border:1px solid var(--line); border-radius:16px;
+  padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.modal-card-wide{ max-width:760px; }
+.modal-card h2{ margin:0 0 16px; font-size:1.05rem; }
+.modelos-sub{ font-size:.85rem; color:var(--muted); margin:0 0 14px; }
+.modelos-acoes{ display:flex; align-items:center; gap:12px; margin-top:16px; flex-wrap:wrap; }
+.modelos-feedback{ font-size:.82rem; color:var(--live-ink); }
+textarea.input{ width:100%; resize:vertical; font-family:inherit; }
+.md-empresas-lista{ display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+.md-empresa-item{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--bg);
+}
+.md-empresa-info{ display:flex; flex-direction:column; gap:2px; }
+.md-empresa-nome{ font-weight:600; font-size:.9rem; }
+.md-empresa-meta{ font-size:.8rem; color:var(--muted); }
+.md-empresa-excluir{
+  flex-shrink:0; border:none; background:none; color:#dc3545; font-weight:700; font-size:1rem;
+  line-height:1; cursor:pointer; padding:4px 8px; border-radius:6px;
+}
+.md-empresa-excluir:hover{ background:rgba(220,53,69,.12); }
+.md-empresas-vazio{ font-size:.85rem; color:var(--muted); }
+.pdf-preview-frame{ width:100%; height:65vh; border:1px solid var(--line); border-radius:12px; background:#fff; }
+
 /* ---- visão de cliente ---- */
 .client-topbar{
   display:flex; align-items:center; gap:16px; padding:18px 24px; border-bottom:1px solid var(--line);
