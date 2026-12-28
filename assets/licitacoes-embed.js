@@ -864,11 +864,16 @@ function lerMeusDadosPdf(){
     endereco:'Rua Dr. Luiz Edir Queiroz Marinho, nº 305, Ed. Plaza Gold Building, apto 603, Bairro Aeroclube, João Pessoa, PB, CEP 58036-435'
   };
 }
-function lerEmpresasPdf(){
+function lerClientesPdf(){
   try{
-    const chave = window.CC_EMPRESAS_KEY || 'cc_empresas';
+    const chave = window.CC_CLIENTES_KEY || 'cc_clientes';
     return JSON.parse(localStorage.getItem(chave) || '[]');
   }catch(e){ return []; }
+}
+function contatoPrincipalPdf(cliente){
+  const contatos = cliente.contatos || [];
+  const c = contatos.find(x => x.favorito) || contatos[0];
+  return c ? c.valor : '';
 }
 function diasAteSessao(dataIso){
   const hoje = new Date(); hoje.setHours(0,0,0,0);
@@ -900,7 +905,7 @@ function listaParaRelatorio(){
   return grupos;
 }
 
-function gerarPdfBlob(empresa){
+function gerarPdfBlob(cliente){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit:'mm', format:'a4' });
   const margem = 15;
@@ -932,10 +937,10 @@ function gerarPdfBlob(empresa){
   doc.setDrawColor(220,220,220); doc.line(margem, y, 210 - margem, y); y += 6;
 
   doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,20);
-  doc.text('Enviado para: ' + (empresa ? empresa.nome : '-'), margem, y); y += 5;
+  doc.text('Enviado para: ' + (cliente ? cliente.nome : '-'), margem, y); y += 5;
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
-  const metaEmpresa = empresa ? [empresa.cnpj, empresa.contato].filter(Boolean).join(' · ') : '';
-  if (metaEmpresa) { doc.text(metaEmpresa, margem, y); y += 4.5; }
+  const metaCliente = cliente ? [cliente.documento, contatoPrincipalPdf(cliente)].filter(Boolean).join(' · ') : '';
+  if (metaCliente) { doc.text(metaCliente, margem, y); y += 4.5; }
   const hoje = new Date();
   doc.text('Data do envio: ' + hoje.toLocaleDateString('pt-BR'), margem, y); y += 8;
 
@@ -1007,12 +1012,12 @@ let pdfBlobAtual = null;
 let pdfUrlAtual = null;
 
 function abrirModalGerarPdf(){
-  const empresas = lerEmpresasPdf();
-  gerarPdfEmpresaSelect.innerHTML = empresas.map(emp => '<option value="' + emp.id + '">' + emp.nome + '</option>').join('');
-  const temEmpresas = empresas.length > 0;
-  gerarPdfEmpresaSelect.hidden = !temEmpresas;
-  gerarPdfSemEmpresa.hidden = temEmpresas;
-  gerarPdfConfirmar.disabled = !temEmpresas;
+  const clientes = lerClientesPdf();
+  gerarPdfEmpresaSelect.innerHTML = clientes.map(c => '<option value="' + c.id + '">' + c.nome + '</option>').join('');
+  const temClientes = clientes.length > 0;
+  gerarPdfEmpresaSelect.hidden = !temClientes;
+  gerarPdfSemEmpresa.hidden = temClientes;
+  gerarPdfConfirmar.disabled = !temClientes;
   gerarPdfModal.hidden = false;
 }
 if (gerarListaBtn) gerarListaBtn.addEventListener('click', abrirModalGerarPdf);
@@ -1021,11 +1026,11 @@ if (gerarPdfModal) gerarPdfModal.addEventListener('click', (e)=>{ if (e.target =
 
 if (gerarPdfConfirmar) {
   gerarPdfConfirmar.addEventListener('click', ()=>{
-    const empresas = lerEmpresasPdf();
-    const empresaId = gerarPdfEmpresaSelect.value;
-    const empresa = empresas.find(e => String(e.id) === String(empresaId)) || null;
+    const clientes = lerClientesPdf();
+    const clienteId = gerarPdfEmpresaSelect.value;
+    const cliente = clientes.find(c => String(c.id) === String(clienteId)) || null;
 
-    pdfBlobAtual = gerarPdfBlob(empresa);
+    pdfBlobAtual = gerarPdfBlob(cliente);
     if (pdfUrlAtual) URL.revokeObjectURL(pdfUrlAtual);
     pdfUrlAtual = URL.createObjectURL(pdfBlobAtual);
     pdfPreviewFrame.src = pdfUrlAtual;
