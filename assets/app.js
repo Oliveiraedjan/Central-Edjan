@@ -206,7 +206,6 @@
   /* ---------- Painel profissional: navegação lateral esquerda (acordeão) ---------- */
   var sidebarLeft = document.getElementById('sidebar-left');
   var sidebarLeftToggle = document.getElementById('sidebar-left-toggle');
-  var sidebarLeftOpen = document.getElementById('sidebar-left-open');
   var sidebarNav = document.getElementById('sidebar-nav');
   var panelTitle = document.getElementById('panel-title');
   var panelContent = document.getElementById('panel-content');
@@ -225,47 +224,50 @@
 
   if (sidebarLeftToggle) {
     sidebarLeftToggle.addEventListener('click', function(){
-      sidebarLeft.classList.add('collapsed');
-      sidebarLeftOpen.hidden = false;
-    });
-  }
-  if (sidebarLeftOpen) {
-    sidebarLeftOpen.addEventListener('click', function(){
-      sidebarLeft.classList.remove('collapsed');
-      sidebarLeftOpen.hidden = true;
+      var colapsado = sidebarLeft.classList.toggle('collapsed');
+      sidebarLeftToggle.setAttribute('aria-label', colapsado ? 'Abrir menu' : 'Recolher menu');
     });
   }
 
+  var ICON_GRID = '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
+  var ICON_CADASTRO = '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c0-1.7 1.3-3 3-3s3 1.3 3 3"/><path d="M14 9h4M14 13h4"/>';
+  var ICON_SERVICOS = '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2-2z"/>';
+  var ICON_LICITACOES = '<path d="M12 3v18M9 21h6M5 7h14M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/>';
+  var ICON_CUSTOS = '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>';
+  var ICON_FINANCAS = '<path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M16 12h3a1 1 0 011 1v2a1 1 0 01-1 1h-3a2 2 0 010-4z"/>';
+  var ICON_RELATORIOS = '<path d="M4 20V10M10 20V4M16 20v-7M4 20h16"/>';
+  var ICON_ARQUIVOS = '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>';
+
   var MENU = [
-    { key:'inicio', title:'Painel geral',
+    { key:'inicio', title:'Painel geral', icon:ICON_GRID,
       content:'<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
-    { key:'cadastro', title:'Cadastro', items:[
+    { key:'cadastro', title:'Cadastro', icon:ICON_CADASTRO, items:[
         { key:'clientes', title:'Clientes (PF e PJ)', tag:'soon' },
         { key:'fornecedores', title:'Fornecedores de materiais', tag:'soon' },
         { key:'maodeobra', title:'Mão de obra (empreiteiros)', tag:'soon' },
         { key:'projetistas', title:'Projetistas', tag:'soon' }
     ]},
-    { key:'obras', title:'Obras / Projetos / Serviços avulsos', items:[
+    { key:'obras', title:'Serviços', icon:ICON_SERVICOS, items:[
         { key:'medicoes', title:'Medições', desc:'Acompanhamento de medições e pagamentos dos contratos em execução', tag:'soon' },
         { key:'atestados', title:'Atestados e ARTs', desc:'Controle de atestados de capacidade técnica e ARTs vinculadas a cada obra', tag:'soon' },
         { key:'prazos', title:'Prazos de obra', desc:'Cronograma e marcos contratuais, com alerta do que vence primeiro', tag:'soon' },
         { key:'pasta-obra', title:'Pasta padrão de obra', desc:'Organização documental da fase pós-certame', tag:'soon' }
     ]},
-    { key:'licitacoes', title:'Licitações', items:[
+    { key:'licitacoes', title:'Licitações', icon:ICON_LICITACOES, items:[
         { key:'relacao', title:'Relação de licitações', desc:'Monitoramento de certames na Paraíba, com filtros e métricas por grupo de obra', tag:'live', embed:'licitacoes' },
         { key:'recursos', title:'Recursos administrativos', desc:'Acompanhamento de recursos e impugnações em andamento, com prazo até a decisão', tag:'soon' },
         { key:'acervo', title:'Acervo de jurisprudência', desc:'Decisões do TCU sobre licitações, organizadas por tema para consulta rápida', tag:'soon' },
         { key:'pasta-certame', title:'Pasta de certame', desc:'Estrutura documental padrão para organizar cada certame disputado', tag:'soon' }
     ]},
-    { key:'custos', title:'Custos', items:[
+    { key:'custos', title:'Custos', icon:ICON_CUSTOS, items:[
         { key:'orcamentos', title:'Orçamentos e propostas', desc:'Composições de custo com bases oficiais (SINAPI, SICRO, ORSE, SBC) e cálculo de BDI', tag:'soon' },
         { key:'aditivos', title:'Aditivos e reajustes', desc:'Controle de reequilíbrio contratual, separando parcelas por faixa de preço', tag:'soon' }
     ]},
-    { key:'financas', title:'Finanças',
+    { key:'financas', title:'Finanças', icon:ICON_FINANCAS,
       content:'<div class="item"><div class="title"><p>Finanças</p></div><span class="tag soon">Em breve</span></div>' },
-    { key:'relatorios', title:'Relatórios',
+    { key:'relatorios', title:'Relatórios', icon:ICON_RELATORIOS,
       content:'<div class="item"><div class="title"><p>Relatórios</p></div><span class="tag soon">Em breve</span></div>' },
-    { key:'arquivos', title:'Arquivos', items:[
+    { key:'arquivos', title:'Arquivos', icon:ICON_ARQUIVOS, items:[
         { key:'memoriais', title:'Memoriais descritivos', desc:'Modelos e arquivos de memoriais técnicos por projeto', tag:'soon' },
         { key:'laudos', title:'Laudos técnicos', desc:'Laudos de vistoria e levantamento arquitetônico por imóvel', tag:'soon' },
         { key:'correspondencia', title:'Correspondência oficial', desc:'Ofícios, pareceres e respostas formais a órgãos e prefeituras', tag:'soon' },
@@ -287,10 +289,15 @@
     return '<span class="cat-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>';
   }
 
+  function catIconSvg(cat){
+    return '<span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (cat.icon || '') + '</svg></span>';
+  }
+
   function renderSidebar(){
     sidebarNav.innerHTML = MENU.map(function(cat){
       var hasItems = !!(cat.items && cat.items.length);
       var header = '<button class="sidebar-cat" data-cat="' + cat.key + '">'
+        + catIconSvg(cat)
         + '<span class="cat-title">' + cat.title + '</span>'
         + (hasItems ? chevronSvg() : '')
         + '</button>';
@@ -383,6 +390,10 @@
     }
     var catBtn = e.target.closest('.sidebar-cat');
     if (catBtn) {
+      if (sidebarLeft.classList.contains('collapsed')) {
+        sidebarLeft.classList.remove('collapsed');
+        sidebarLeftToggle.setAttribute('aria-label', 'Recolher menu');
+      }
       var key = catBtn.getAttribute('data-cat');
       var cat = findCat(key);
       if (cat.items && cat.items.length) {
@@ -399,12 +410,11 @@
   /* ---------- Painel direito (filtros, a definir por menu) ---------- */
   var sidebarRight = document.getElementById('sidebar-right');
   var sidebarRightToggle = document.getElementById('sidebar-right-toggle');
-  var sidebarRightClose = document.getElementById('sidebar-right-close');
   if (sidebarRightToggle) {
-    sidebarRightToggle.addEventListener('click', function(){ sidebarRight.hidden = false; });
-  }
-  if (sidebarRightClose) {
-    sidebarRightClose.addEventListener('click', function(){ sidebarRight.hidden = true; });
+    sidebarRightToggle.addEventListener('click', function(){
+      var colapsado = sidebarRight.classList.toggle('collapsed');
+      sidebarRightToggle.setAttribute('aria-label', colapsado ? 'Abrir filtros' : 'Recolher filtros');
+    });
   }
 
 })();

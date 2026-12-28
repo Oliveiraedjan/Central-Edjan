@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612272355";
+  var BUILD = "202612280000";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612272355">
-<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612272355">
+<link rel="stylesheet" href="assets/style.css?v=202612280000">
+<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612280000">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612272355" alt="Edjan Cunha"></div>
+    <div class="mark"><img src="assets/avatar.png?v=202612280000" alt="Edjan Cunha"></div>
     <h1>Edjan de Oliveira Cunha</h1>
     <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1</p>
     <p class="credentials">João Pessoa/PB</p>
@@ -147,7 +147,7 @@
   </header>
   <main class="client-main edit-profile-main">
     <div class="edit-profile-photo-row">
-      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612272355" alt="Foto de perfil"></div>
+      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612280000" alt="Foto de perfil"></div>
       <input type="file" id="input-foto-perfil" accept="image/*" hidden>
       <button id="btn-mudar-foto" class="btn-secondary">Mudar foto</button>
     </div>
@@ -169,20 +169,14 @@
     </button>
     <button id="btn-pagina-inicial" class="sidebar-home-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-      Página inicial
+      <span class="home-label">Página inicial</span>
     </button>
     <nav class="sidebar-nav" id="sidebar-nav"></nav>
   </aside>
 
   <div id="dashboard-main">
     <header id="dashboard-topbar">
-      <button id="sidebar-left-open" class="sidebar-toggle" hidden aria-label="Abrir menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
       <h1 id="panel-title">Início</h1>
-      <button id="sidebar-right-toggle" class="icon-btn" aria-label="Abrir filtros">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-      </button>
     </header>
     <section id="panel-content"></section>
 
@@ -332,12 +326,12 @@
     </section>
   </div>
 
-  <aside id="sidebar-right" class="sidebar-right" hidden>
+  <aside id="sidebar-right" class="sidebar-right collapsed">
+    <button id="sidebar-right-toggle" class="sidebar-toggle" aria-label="Abrir filtros">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
     <div class="sidebar-right-head">
       <span>Filtros</span>
-      <button id="sidebar-right-close" class="icon-btn" aria-label="Recolher filtros">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
     </div>
     <div class="sidebar-right-body">
       <span class="tag soon">Em breve</span>
@@ -345,8 +339,8 @@
   </aside>
 </div>
 
-<script src="assets/app.js?v=202612272355"></script>
-<script src="assets/licitacoes-embed.js?v=202612272355"></script>
+<script src="assets/app.js?v=202612280000"></script>
+<script src="assets/licitacoes-embed.js?v=202612280000"></script>
 
 </body>
 </html>
