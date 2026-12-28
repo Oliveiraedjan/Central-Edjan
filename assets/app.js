@@ -254,12 +254,7 @@
   var MENU = [
     { key:'inicio', title:'Painel geral', icon:ICON_GRID,
       content:'<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
-    { key:'cadastro', title:'Cadastro', icon:ICON_CADASTRO, items:[
-        { key:'clientes', title:'Clientes', desc:'Cadastro de clientes e contratantes, com contatos, endereços, dados bancários e avaliação', tag:'live', embed:'clientes' },
-        { key:'fornecedores', title:'Fornecedores', tag:'soon' },
-        { key:'maodeobra', title:'Parcerias', tag:'soon' },
-        { key:'projetistas', title:'Consultorias', tag:'soon' }
-    ]},
+    { key:'cadastro', title:'Cadastro', icon:ICON_CADASTRO, embed:'clientes' },
     { key:'obras', title:'Serviços', icon:ICON_SERVICOS, items:[
         { key:'medicoes', title:'Medições', desc:'Acompanhamento de medições e pagamentos dos contratos em execução', tag:'soon' },
         { key:'atestados', title:'Atestados e ARTs', desc:'Controle de atestados de capacidade técnica e ARTs vinculadas a cada obra', tag:'soon' },
@@ -372,6 +367,12 @@
     var cat = findCat(catKey);
     if (!cat) return;
     closeAllGroups();
+    if (cat.embed) {
+      mostrarEmbed(cat.embed);
+      panelTitle.textContent = '';
+      setActiveStates(catKey, null);
+      return;
+    }
     mostrarPanelContent();
     panelTitle.textContent = cat.title;
     panelContent.innerHTML = cat.content || '';
@@ -518,12 +519,18 @@
     }catch(e){ /* sem dados antigos para migrar, ou localStorage indisponível */ }
   })();
 
-  var cliLista = document.getElementById('cli-lista');
-  var cliListaVazia = document.getElementById('cli-lista-vazio');
-  var cliBusca = document.getElementById('cli-busca');
+  var cliSelectToggle = document.getElementById('cli-select-toggle');
+  var cliSelectBusca = document.getElementById('cli-select-busca');
+  var cliSelectLista = document.getElementById('cli-select-lista');
+  var cliSelectCount = document.getElementById('cli-select-count');
   var cliNovoBtn = document.getElementById('cli-novo');
   var cliFormPanel = document.getElementById('cli-form-panel');
   var cliFormTitulo = document.getElementById('cli-form-titulo');
+  var cliFechar = document.getElementById('cli-fechar');
+  var cliTagsSugestoes = document.getElementById('cli-tags-sugestoes');
+  var cliTagsLista = document.getElementById('cli-tags-lista');
+  var cliTagInput = document.getElementById('cli-tag-input');
+  var cliTagAdd = document.getElementById('cli-tag-add');
   var cliTipoPf = document.getElementById('cli-tipo-pf');
   var cliTipoPj = document.getElementById('cli-tipo-pj');
   var cliNomeLabel = document.getElementById('cli-nome-label');
@@ -556,21 +563,71 @@
   var cliExcluir = document.getElementById('cli-excluir');
   var cliFeedback = document.getElementById('cli-feedback');
 
-  if (cliLista) {
+  if (cliFormPanel) {
 
     var cliEditandoId = null;
     var cliTipoAtual = 'pf';
     var cliRepresentanteResposta = 'nao';
+    var cliSnapshotInicial = null;
+    var cliTagsAtual = [];
     var cliContatosAtual = [];
     var cliEnderecosAtual = [];
     var cliContasAtual = [];
     var cliCriteriosAtual = [];
     var cliAreasAtual = [];
+    var TAGS_SUGERIDAS = ['Clientes', 'Fornecedores', 'Parcerias', 'Consultorias'];
 
     var CRITERIOS_PADRAO = ['Honestidade', 'Cuidados a se tomar', 'Problemas com pagamento', 'Problemas com entendimento'];
 
     function novoId(){ return Date.now() + Math.random(); }
     function esc(v){ return (v || '').toString().replace(/"/g,'&quot;'); }
+
+    /* ---- tags (livres, com sugestões) ---- */
+    function renderSugestoesTags(){
+      if (!cliTagsSugestoes) return;
+      cliTagsSugestoes.innerHTML = TAGS_SUGERIDAS.map(function(t){
+        return '<button type="button" class="chip cli-tag-sugestao" data-tag="' + esc(t) + '">' + t + '</button>';
+      }).join('');
+    }
+    function renderTags(){
+      if (!cliTagsLista) return;
+      if (cliTagsAtual.length === 0) { cliTagsLista.innerHTML = ''; return; }
+      cliTagsLista.innerHTML = cliTagsAtual.map(function(tag, i){
+        return '<span class="cli-tag-chip">' + esc(tag)
+          + '<button type="button" class="cli-tag-remover" data-i="' + i + '" title="Remover">&times;</button></span>';
+      }).join('');
+    }
+    function adicionarTag(valor){
+      valor = (valor || '').trim();
+      if (!valor) return;
+      if (cliTagsAtual.some(function(t){ return t.toLowerCase() === valor.toLowerCase(); })) return;
+      cliTagsAtual.push(valor);
+      renderTags();
+    }
+    renderSugestoesTags();
+    if (cliTagAdd) {
+      cliTagAdd.addEventListener('click', function(){ adicionarTag(cliTagInput.value); cliTagInput.value = ''; });
+    }
+    if (cliTagInput) {
+      cliTagInput.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') { e.preventDefault(); adicionarTag(cliTagInput.value); cliTagInput.value = ''; }
+      });
+    }
+    if (cliTagsLista) {
+      cliTagsLista.addEventListener('click', function(e){
+        var btn = e.target.closest('.cli-tag-remover');
+        if (!btn) return;
+        cliTagsAtual.splice(Number(btn.getAttribute('data-i')), 1);
+        renderTags();
+      });
+    }
+    if (cliTagsSugestoes) {
+      cliTagsSugestoes.addEventListener('click', function(e){
+        var btn = e.target.closest('.cli-tag-sugestao');
+        if (!btn) return;
+        adicionarTag(btn.getAttribute('data-tag'));
+      });
+    }
 
     function atualizarVinculoVisibilidade(){
       if (cliTipoAtual === 'pj') {
@@ -941,19 +998,49 @@
     }
 
     /* ---- abrir/fechar formulário ---- */
+    /* ---- montar objeto do cliente a partir do formulário (usado para salvar e para detectar alterações) ---- */
+    function montarClienteAtual(){
+      coletarContatosDoDom();
+      coletarEnderecosDoDom();
+      coletarContasDoDom();
+      coletarCriteriosDoDom();
+      return {
+        tipo: cliTipoAtual,
+        nome: cliNome.value.trim(),
+        documento: cliDoc.value.trim(),
+        dataNascimento: cliNasc.value,
+        ehRepresentante: cliTipoAtual === 'pf' ? (cliRepresentanteResposta === 'sim') : false,
+        vinculo: cliVinculo.value.trim(),
+        tags: cliTagsAtual,
+        contatos: cliContatosAtual,
+        enderecos: cliEnderecosAtual,
+        areasAtuacao: cliAreasAtual,
+        anotacoes: cliAnotacoes.value.trim(),
+        contasBancarias: cliContasAtual,
+        avaliacao: { criterios: cliCriteriosAtual, observacoes: cliAvaliacaoObs.value.trim() }
+      };
+    }
+    function tirarSnapshot(){
+      cliSnapshotInicial = JSON.stringify(montarClienteAtual());
+    }
+    function formularioAlterado(){
+      return JSON.stringify(montarClienteAtual()) !== cliSnapshotInicial;
+    }
+
     function limparFormulario(){
       cliEditandoId = null;
       cliRepresentanteResposta = 'nao';
       atualizarVinculoVisual();
       aplicarTipo('pf');
       cliNome.value = ''; cliDoc.value = ''; cliNasc.value = ''; cliVinculo.value = '';
+      cliTagsAtual = [];
       cliContatosAtual = [];
       cliEnderecosAtual = [];
       cliAreasAtual = []; cliAnotacoes.value = '';
       cliContasAtual = [];
       cliCriteriosAtual = CRITERIOS_PADRAO.map(function(nome){ return { id: novoId(), nome: nome, nota:'3' }; });
       cliAvaliacaoObs.value = '';
-      renderContatos(); renderAreas(); renderEnderecos(); renderContas(); renderCriterios();
+      renderTags(); renderContatos(); renderAreas(); renderEnderecos(); renderContas(); renderCriterios();
       abrirPrimeiraAba();
       cliFeedback.textContent = '';
       cliExcluir.hidden = true;
@@ -962,6 +1049,7 @@
       limparFormulario();
       cliFormTitulo.textContent = 'Novo cliente';
       cliFormPanel.hidden = false;
+      tirarSnapshot();
       cliNome.focus();
     }
     function abrirClienteExistente(cliente){
@@ -973,6 +1061,7 @@
       cliDoc.value = cliente.documento || '';
       cliNasc.value = cliente.dataNascimento || '';
       cliVinculo.value = cliente.vinculo || '';
+      cliTagsAtual = (cliente.tags || []).slice();
       cliContatosAtual = (cliente.contatos || []).map(function(c){ return Object.assign({}, c); });
       cliEnderecosAtual = (cliente.enderecos || []).map(function(e){ return Object.assign({}, e); });
       cliAreasAtual = (cliente.areasAtuacao || []).slice();
@@ -980,118 +1069,148 @@
       cliContasAtual = (cliente.contasBancarias || []).map(function(c){ return Object.assign({}, c); });
       cliCriteriosAtual = ((cliente.avaliacao && cliente.avaliacao.criterios) || []).map(function(c){ return Object.assign({}, c); });
       cliAvaliacaoObs.value = (cliente.avaliacao && cliente.avaliacao.observacoes) || '';
-      renderContatos(); renderAreas(); renderEnderecos(); renderContas(); renderCriterios();
+      renderTags(); renderContatos(); renderAreas(); renderEnderecos(); renderContas(); renderCriterios();
       abrirPrimeiraAba();
       cliFeedback.textContent = '';
       cliExcluir.hidden = false;
       cliFormTitulo.textContent = cliente.nome || 'Cliente';
       cliFormPanel.hidden = false;
+      tirarSnapshot();
     }
-    if (cliNovoBtn) cliNovoBtn.addEventListener('click', abrirNovoCliente);
-    if (cliCancelar) cliCancelar.addEventListener('click', function(){ cliFormPanel.hidden = true; });
 
     /* ---- salvar / excluir ---- */
-    if (cliSalvar) {
-      cliSalvar.addEventListener('click', function(){
-        var nome = cliNome.value.trim();
-        if (!nome) {
-          cliFeedback.textContent = cliTipoAtual === 'pf' ? 'Informe o nome.' : 'Informe a razão social.';
-          return;
-        }
-        coletarContatosDoDom();
-        coletarEnderecosDoDom();
-        coletarContasDoDom();
-        coletarCriteriosDoDom();
-        var lista = lerClientes();
-        var agora = Date.now();
-        var cliente = {
-          id: cliEditandoId || novoId(),
-          tipo: cliTipoAtual,
-          nome: nome,
-          documento: cliDoc.value.trim(),
-          dataNascimento: cliNasc.value,
-          ehRepresentante: cliTipoAtual === 'pf' ? (cliRepresentanteResposta === 'sim') : false,
-          vinculo: cliVinculo.value.trim(),
-          contatos: cliContatosAtual,
-          enderecos: cliEnderecosAtual,
-          areasAtuacao: cliAreasAtual,
-          anotacoes: cliAnotacoes.value.trim(),
-          contasBancarias: cliContasAtual,
-          avaliacao: { criterios: cliCriteriosAtual, observacoes: cliAvaliacaoObs.value.trim() },
-          criadoEm: cliEditandoId ? (lista.find(function(c){ return String(c.id) === String(cliEditandoId); }) || {}).criadoEm || agora : agora,
-          atualizadoEm: agora
-        };
-        if (cliEditandoId) {
-          lista = lista.map(function(c){ return String(c.id) === String(cliEditandoId) ? cliente : c; });
-        } else {
-          lista.push(cliente);
-        }
-        salvarClientes(lista);
-        renderizarListaClientes();
-        cliFeedback.textContent = 'Cliente salvo.';
-        cliEditandoId = cliente.id;
-        cliExcluir.hidden = false;
-        setTimeout(function(){ cliFeedback.textContent = ''; }, 2500);
-      });
+    function salvarClienteAtual(){
+      var nome = cliNome.value.trim();
+      if (!nome) {
+        cliFeedback.textContent = cliTipoAtual === 'pf' ? 'Informe o nome.' : 'Informe a razão social.';
+        return false;
+      }
+      var dados = montarClienteAtual();
+      var lista = lerClientes();
+      var agora = Date.now();
+      var cliente = Object.assign({
+        id: cliEditandoId || novoId(),
+        criadoEm: cliEditandoId ? (lista.find(function(c){ return String(c.id) === String(cliEditandoId); }) || {}).criadoEm || agora : agora,
+        atualizadoEm: agora
+      }, dados);
+      if (cliEditandoId) {
+        lista = lista.map(function(c){ return String(c.id) === String(cliEditandoId) ? cliente : c; });
+      } else {
+        lista.push(cliente);
+      }
+      salvarClientes(lista);
+      renderizarSelectClientes();
+      cliFeedback.textContent = 'Cliente salvo.';
+      cliEditandoId = cliente.id;
+      cliExcluir.hidden = false;
+      tirarSnapshot();
+      setTimeout(function(){ cliFeedback.textContent = ''; }, 2500);
+      return true;
     }
+    if (cliSalvar) cliSalvar.addEventListener('click', salvarClienteAtual);
     if (cliExcluir) {
       cliExcluir.addEventListener('click', function(){
         if (!cliEditandoId) return;
         if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
         var lista = lerClientes().filter(function(c){ return String(c.id) !== String(cliEditandoId); });
         salvarClientes(lista);
-        renderizarListaClientes();
+        renderizarSelectClientes();
         cliFormPanel.hidden = true;
       });
     }
 
-    /* ---- lista de clientes ---- */
-    function contatoPrincipal(cliente){
-      var c = (cliente.contatos || []).find(function(x){ return x.favorito; }) || (cliente.contatos || [])[0];
-      return c ? c.valor : '';
-    }
-    function renderizarListaClientes(filtro){
-      var lista = lerClientes();
-      if (filtro) {
-        var f = filtro.toLowerCase();
-        lista = lista.filter(function(c){
-          return (c.nome || '').toLowerCase().indexOf(f) !== -1 || (c.documento || '').toLowerCase().indexOf(f) !== -1;
-        });
+    /* ---- fechar / trocar de cliente, com aviso de alterações não salvas ---- */
+    function tentarTrocarCliente(callback){
+      if (cliFormPanel.hidden) { callback(); return; }
+      if (formularioAlterado()) {
+        if (window.confirm('Há alterações não salvas neste cliente. Deseja salvar antes de continuar?')) {
+          if (!salvarClienteAtual()) return;
+        } else if (!window.confirm('Descartar as alterações e continuar sem salvar?')) {
+          return;
+        }
       }
-      cliListaVazia.hidden = lista.length > 0;
-      cliLista.innerHTML = lista.map(function(c){
-        var meta = [c.documento, contatoPrincipal(c)].filter(Boolean).join(' · ');
-        return '<div class="cli-card" data-id="' + c.id + '">'
-          + '<div class="cli-card-info">'
-          + '<span class="cli-card-nome">' + (c.nome || '') + '<span class="cli-card-tag">' + (c.tipo === 'pj' ? 'PJ' : 'PF') + '</span></span>'
-          + (meta ? '<span class="cli-card-meta">' + meta + '</span>' : '')
-          + '</div>'
-          + '<div class="cli-card-acoes"><button type="button" class="cli-card-excluir" data-id="' + c.id + '" title="Excluir">&times;</button></div>'
+      callback();
+    }
+    function fecharFormulario(){
+      tentarTrocarCliente(function(){ cliFormPanel.hidden = true; });
+    }
+    if (cliNovoBtn) cliNovoBtn.addEventListener('click', function(){ tentarTrocarCliente(abrirNovoCliente); });
+    if (cliCancelar) cliCancelar.addEventListener('click', fecharFormulario);
+    if (cliFechar) cliFechar.addEventListener('click', fecharFormulario);
+
+    /* ---- seletor pesquisável de clientes (lista suspensa, como em Licitações) ---- */
+    function fecharSelectCliente(){
+      if (cliSelectToggle) cliSelectToggle.classList.remove('open');
+      var body = document.getElementById('cli-select-chips');
+      if (body) body.classList.remove('open');
+    }
+    function renderizarSelectClientes(filtro){
+      var todos = lerClientes();
+      var termo = (filtro !== undefined ? filtro : (cliSelectBusca ? cliSelectBusca.value : '')).trim().toLowerCase();
+      var lista = termo
+        ? todos.filter(function(c){ return (c.nome || '').toLowerCase().indexOf(termo) !== -1 || (c.documento || '').toLowerCase().indexOf(termo) !== -1; })
+        : todos;
+      lista = lista.slice().sort(function(a, b){ return (a.nome || '').localeCompare(b.nome || '', 'pt-BR'); });
+      if (cliSelectCount) cliSelectCount.textContent = todos.length ? '(' + todos.length + ')' : '';
+      if (!cliSelectLista) return;
+      if (lista.length === 0) {
+        cliSelectLista.innerHTML = '<p class="cli-linha-vazia">Nenhum cliente encontrado.</p>';
+        return;
+      }
+      cliSelectLista.innerHTML = lista.map(function(c){
+        return '<div class="municipio-item cli-select-item" data-id="' + c.id + '">'
+          + '<span>' + esc(c.nome) + (c.documento ? ' <span class="muni-uf">' + esc(c.documento) + '</span>' : '') + '</span>'
+          + '<button type="button" class="cli-linha-excluir cli-select-excluir" data-id="' + c.id + '" title="Excluir">&times;</button>'
           + '</div>';
       }).join('');
     }
-    if (cliBusca) {
-      cliBusca.addEventListener('input', function(){ renderizarListaClientes(cliBusca.value.trim()); });
+    if (cliSelectToggle) {
+      cliSelectToggle.addEventListener('click', function(e){
+        e.stopImmediatePropagation();
+        var body = document.getElementById('cli-select-chips');
+        var vaiAbrir = !cliSelectToggle.classList.contains('open');
+        document.querySelectorAll('.collapse-head.open').forEach(function(h){ if (h !== cliSelectToggle) h.classList.remove('open'); });
+        document.querySelectorAll('.collapse-body.open').forEach(function(b){ if (b !== body) b.classList.remove('open'); });
+        cliSelectToggle.classList.toggle('open', vaiAbrir);
+        if (body) body.classList.toggle('open', vaiAbrir);
+        if (vaiAbrir) {
+          if (cliSelectBusca) cliSelectBusca.value = '';
+          renderizarSelectClientes('');
+          if (cliSelectBusca) cliSelectBusca.focus();
+        }
+      });
     }
-    cliLista.addEventListener('click', function(e){
-      var delBtn = e.target.closest('.cli-card-excluir');
-      if (delBtn) {
-        if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
-        var idDel = delBtn.getAttribute('data-id');
-        var lista = lerClientes().filter(function(c){ return String(c.id) !== idDel; });
-        salvarClientes(lista);
-        renderizarListaClientes(cliBusca ? cliBusca.value.trim() : '');
-        return;
-      }
-      var card = e.target.closest('.cli-card');
-      if (card) {
-        var idSel = card.getAttribute('data-id');
+    if (cliSelectBusca) {
+      cliSelectBusca.addEventListener('input', function(){ renderizarSelectClientes(cliSelectBusca.value); });
+    }
+    if (cliSelectLista) {
+      cliSelectLista.addEventListener('click', function(e){
+        var delBtn = e.target.closest('.cli-select-excluir');
+        if (delBtn) {
+          e.stopPropagation();
+          if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
+          var idDel = delBtn.getAttribute('data-id');
+          var lista = lerClientes().filter(function(c){ return String(c.id) !== idDel; });
+          salvarClientes(lista);
+          if (cliEditandoId && String(cliEditandoId) === idDel) {
+            cliFormPanel.hidden = true;
+            cliEditandoId = null;
+          }
+          renderizarSelectClientes(cliSelectBusca ? cliSelectBusca.value : '');
+          return;
+        }
+        var item = e.target.closest('.cli-select-item');
+        if (!item) return;
+        var idSel = item.getAttribute('data-id');
         var cliente = lerClientes().find(function(c){ return String(c.id) === idSel; });
-        if (cliente) abrirClienteExistente(cliente);
-      }
-    });
-
-    renderizarListaClientes();
+        if (!cliente) return;
+        tentarTrocarCliente(function(){
+          abrirClienteExistente(cliente);
+          fecharSelectCliente();
+        });
+      });
+    }
+    renderizarSelectClientes('');
   }
 
 })();
