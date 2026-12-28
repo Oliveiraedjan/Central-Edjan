@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612280200";
+  var BUILD = "202612280300";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612280200">
-<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612280200">
+<link rel="stylesheet" href="assets/style.css?v=202612280300">
+<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612280300">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612280200" alt="Edjan Cunha"></div>
+    <div class="mark"><img src="assets/avatar.png?v=202612280300" alt="Edjan Cunha"></div>
     <h1>Edjan de Oliveira Cunha</h1>
     <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1</p>
     <p class="credentials">João Pessoa/PB</p>
@@ -63,35 +63,43 @@
     <p>Engenheiro civil autônomo em João Pessoa (PB), atuando em gestão de obras públicas e privadas, licitações, orçamentação e documentação técnica. Esta central reúne as ferramentas usadas no dia a dia para dar suporte a clientes e parceiros com agilidade e transparência.</p>
   </section>
 
+  <section id="acesso-profissional" class="content-section" hidden>
+    <div class="content-section-header">
+      <h2>Acesso profissional</h2>
+      <button class="panel-collapse-toggle" id="acesso-profissional-toggle" aria-label="Recolher">
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="client-grid" id="acesso-profissional-body">
+      <div class="client-card">
+        <h3>Editar perfil</h3>
+        <button id="btn-editar-perfil" class="btn-secondary client-card-action">Editar perfil</button>
+      </div>
+      <div class="client-card">
+        <h3>Área de trabalho</h3>
+        <button id="btn-acessar-painel" class="btn-secondary client-card-action">Acessar área de trabalho</button>
+      </div>
+    </div>
+  </section>
+
   <section id="acesso-clientes" class="content-section">
-    <h2>Acesso de clientes</h2>
-    <div class="client-grid">
+    <div class="content-section-header">
+      <h2>Acesso de clientes</h2>
+      <button class="panel-collapse-toggle" id="acesso-clientes-toggle" aria-label="Recolher">
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="client-grid" id="acesso-clientes-body">
       <div class="client-card">
         <h3>Acessar minha área</h3>
-        <p>Digite a chave de acesso fornecida para liberar a pasta da sua empresa.</p>
-        <form id="form-chave-acesso" class="inline-form">
+        <form id="form-chave-acesso" class="inline-form client-card-action">
           <input type="text" id="input-chave" placeholder="Chave de acesso" autocomplete="off">
           <button type="submit" class="btn-secondary">Acessar</button>
         </form>
       </div>
       <div class="client-card">
         <h3>Exemplo de acesso</h3>
-        <p>Visualize o painel com uma empresa fictícia, sem necessidade de chave de acesso.</p>
-        <button id="btn-ver-exemplo" class="btn-secondary">Ver exemplo</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="acesso-profissional" class="content-section" hidden>
-    <h2>Acesso profissional</h2>
-    <div class="client-grid">
-      <div class="client-card">
-        <h3>Editar perfil</h3>
-        <button id="btn-editar-perfil" class="btn-secondary">Editar perfil</button>
-      </div>
-      <div class="client-card">
-        <h3>Área de trabalho</h3>
-        <button id="btn-acessar-painel" class="btn-secondary">Acessar área de trabalho</button>
+        <button id="btn-ver-exemplo" class="btn-secondary client-card-action">Ver exemplo</button>
       </div>
     </div>
   </section>
@@ -147,7 +155,7 @@
   </header>
   <main class="client-main edit-profile-main">
     <div class="edit-profile-photo-row">
-      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612280200" alt="Foto de perfil"></div>
+      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612280300" alt="Foto de perfil"></div>
       <input type="file" id="input-foto-perfil" accept="image/*" hidden>
       <button id="btn-mudar-foto" class="btn-secondary">Mudar foto</button>
     </div>
@@ -418,47 +426,36 @@
                 <label for="cli-doc" id="cli-doc-label">CPF</label>
                 <input type="text" id="cli-doc" class="input">
               </div>
-              <div class="campo" id="cli-rg-campo">
-                <label for="cli-rg">RG</label>
-                <input type="text" id="cli-rg" class="input">
-              </div>
               <div class="campo" id="cli-nasc-campo">
-                <label for="cli-nasc">Data de nascimento</label>
+                <label for="cli-nasc" id="cli-nasc-label">Data de nascimento</label>
                 <input type="date" id="cli-nasc" class="input">
               </div>
-              <div class="campo campo-largo" id="cli-vinculo-campo">
+              <div class="campo campo-largo" id="cli-vinculo-pergunta-campo">
+                <label>É representante de alguma pessoa?</label>
+                <div class="chips">
+                  <button type="button" class="chip" id="cli-vinculo-sim" data-resp="sim">Sim</button>
+                  <button type="button" class="chip active" id="cli-vinculo-nao" data-resp="nao">Não</button>
+                </div>
+              </div>
+              <div class="campo campo-largo" id="cli-vinculo-campo" hidden>
                 <label for="cli-vinculo" id="cli-vinculo-label">Empresa que representa</label>
                 <input type="text" id="cli-vinculo" class="input">
               </div>
             </div>
 
-            <div class="panel-sub-label">Contatos*</div>
+            <div class="cli-sub-header">
+              <div class="panel-sub-label">Contatos</div>
+              <button type="button" class="btn" id="cli-contato-add">Adicionar+</button>
+            </div>
             <div id="cli-contatos-lista" class="cli-lista-dinamica"></div>
-            <button type="button" class="btn" id="cli-contato-add">+ Contato</button>
           </div>
 
           <div class="cli-tab-panel" data-tab-panel="enderecos" hidden>
-            <div class="panel-sub-label">Endereço residencial</div>
-            <div class="processo-grid">
-              <div class="campo"><label for="cli-res-cep">CEP</label><input type="text" id="cli-res-cep" class="input"></div>
-              <div class="campo campo-largo"><label for="cli-res-logradouro">Logradouro</label><input type="text" id="cli-res-logradouro" class="input"></div>
-              <div class="campo"><label for="cli-res-numero">Número</label><input type="text" id="cli-res-numero" class="input"></div>
-              <div class="campo"><label for="cli-res-complemento">Complemento</label><input type="text" id="cli-res-complemento" class="input"></div>
-              <div class="campo"><label for="cli-res-bairro">Bairro</label><input type="text" id="cli-res-bairro" class="input"></div>
-              <div class="campo"><label for="cli-res-cidade">Cidade</label><input type="text" id="cli-res-cidade" class="input"></div>
-              <div class="campo"><label for="cli-res-uf">UF</label><input type="text" id="cli-res-uf" class="input" maxlength="2"></div>
+            <div class="cli-sub-header">
+              <div class="panel-sub-label">Endereços</div>
+              <button type="button" class="btn" id="cli-endereco-add">Adicionar+</button>
             </div>
-
-            <div class="panel-sub-label">Endereço comercial / obra</div>
-            <div class="processo-grid">
-              <div class="campo"><label for="cli-com-cep">CEP</label><input type="text" id="cli-com-cep" class="input"></div>
-              <div class="campo campo-largo"><label for="cli-com-logradouro">Logradouro</label><input type="text" id="cli-com-logradouro" class="input"></div>
-              <div class="campo"><label for="cli-com-numero">Número</label><input type="text" id="cli-com-numero" class="input"></div>
-              <div class="campo"><label for="cli-com-complemento">Complemento</label><input type="text" id="cli-com-complemento" class="input"></div>
-              <div class="campo"><label for="cli-com-bairro">Bairro</label><input type="text" id="cli-com-bairro" class="input"></div>
-              <div class="campo"><label for="cli-com-cidade">Cidade</label><input type="text" id="cli-com-cidade" class="input"></div>
-              <div class="campo"><label for="cli-com-uf">UF</label><input type="text" id="cli-com-uf" class="input" maxlength="2"></div>
-            </div>
+            <div id="cli-enderecos-lista" class="cli-lista-dinamica"></div>
           </div>
 
           <div class="cli-tab-panel" data-tab-panel="extras" hidden>
@@ -475,9 +472,11 @@
           </div>
 
           <div class="cli-tab-panel" data-tab-panel="financeiro" hidden>
-            <div class="panel-sub-label">Dados bancários</div>
+            <div class="cli-sub-header">
+              <div class="panel-sub-label">Dados bancários</div>
+              <button type="button" class="btn" id="cli-conta-add">Adicionar+</button>
+            </div>
             <div id="cli-contas-lista" class="cli-lista-dinamica"></div>
-            <button type="button" class="btn" id="cli-conta-add">+ Conta / chave PIX</button>
           </div>
 
           <div class="cli-tab-panel" data-tab-panel="avaliacao" hidden>
@@ -548,8 +547,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<script src="assets/app.js?v=202612280200"></script>
-<script src="assets/licitacoes-embed.js?v=202612280200"></script>
+<script src="assets/app.js?v=202612280300"></script>
+<script src="assets/licitacoes-embed.js?v=202612280300"></script>
 
 </body>
 </html>
