@@ -372,7 +372,7 @@
     if (!it) return;
     if (it.embed) {
       mostrarEmbed(it.embed);
-      panelTitle.textContent = cat.title + ' · ' + it.title;
+      panelTitle.textContent = '';
       setActiveStates(catKey, itemKey);
       return;
     }
