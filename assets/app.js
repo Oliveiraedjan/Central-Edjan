@@ -242,7 +242,7 @@
     { key:'inicio', title:'Painel geral', icon:ICON_GRID,
       content:'<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
     { key:'cadastro', title:'Cadastro', icon:ICON_CADASTRO, items:[
-        { key:'clientes', title:'Clientes (PF e PJ)', tag:'soon' },
+        { key:'clientes', title:'Clientes (PF e PJ)', desc:'Cadastro de clientes e contratantes, com contatos, endereços, dados bancários e avaliação', tag:'live', embed:'clientes' },
         { key:'fornecedores', title:'Fornecedores de materiais', tag:'soon' },
         { key:'maodeobra', title:'Mão de obra (empreiteiros)', tag:'soon' },
         { key:'projetistas', title:'Projetistas', tag:'soon' }
@@ -271,7 +271,7 @@
         { key:'memoriais', title:'Memoriais descritivos', desc:'Modelos e arquivos de memoriais técnicos por projeto', tag:'soon' },
         { key:'laudos', title:'Laudos técnicos', desc:'Laudos de vistoria e levantamento arquitetônico por imóvel', tag:'soon' },
         { key:'correspondencia', title:'Correspondência oficial', desc:'Ofícios, pareceres e respostas formais a órgãos e prefeituras', tag:'soon' },
-        { key:'modelos', title:'Modelos e minutas', desc:'Seus dados padrão e empresas cadastradas, usados para gerar a lista de licitações em PDF', tag:'live', embed:'modelos' }
+        { key:'modelos', title:'Modelos e minutas', desc:'Seus dados padrão, usados para gerar a lista de licitações em PDF', tag:'live', embed:'modelos' }
     ]}
   ];
 
@@ -417,10 +417,9 @@
     });
   }
 
-  /* ---------- Modelos: meus dados + empresas cadastradas ---------- */
-  /* Chaves usadas também pelo gerador de PDF em licitacoes-embed.js/licitacoes/app.js */
+  /* ---------- Modelos: meus dados ---------- */
+  /* Chave usada também pelo gerador de PDF em licitacoes-embed.js/licitacoes/app.js */
   window.CC_MEUS_DADOS_KEY = 'cc_meus_dados';
-  window.CC_EMPRESAS_KEY = 'cc_empresas';
 
   var mdNome = document.getElementById('md-nome');
   var mdCrea = document.getElementById('md-crea');
@@ -429,14 +428,6 @@
   var mdEndereco = document.getElementById('md-endereco');
   var mdSalvarDados = document.getElementById('md-salvar-dados');
   var mdFeedbackDados = document.getElementById('md-feedback-dados');
-
-  var mdEmpresasLista = document.getElementById('md-empresas-lista');
-  var mdEmpNome = document.getElementById('md-emp-nome');
-  var mdEmpCnpj = document.getElementById('md-emp-cnpj');
-  var mdEmpContato = document.getElementById('md-emp-contato');
-  var mdEmpEndereco = document.getElementById('md-emp-endereco');
-  var mdSalvarEmpresa = document.getElementById('md-salvar-empresa');
-  var mdFeedbackEmpresa = document.getElementById('md-feedback-empresa');
 
   function lerMeusDados(){
     try{
@@ -478,64 +469,502 @@
     });
   }
 
-  function lerEmpresas(){
-    try{ return JSON.parse(localStorage.getItem(window.CC_EMPRESAS_KEY) || '[]'); }
+  preencherFormDados();
+
+  /* ---------- Cadastro de clientes (PF/PJ) ---------- */
+  /* Chave usada também pelo gerador de PDF em licitacoes-embed.js/licitacoes/app.js */
+  window.CC_CLIENTES_KEY = 'cc_clientes';
+  var CC_EMPRESAS_KEY_ANTIGA = 'cc_empresas'; // chave da lista simples da Fase 1, migrada abaixo
+
+  function lerClientes(){
+    try{ return JSON.parse(localStorage.getItem(window.CC_CLIENTES_KEY) || '[]'); }
     catch(e){ return []; }
   }
-  function salvarEmpresas(lista){
-    try{ localStorage.setItem(window.CC_EMPRESAS_KEY, JSON.stringify(lista)); }
+  function salvarClientes(lista){
+    try{ localStorage.setItem(window.CC_CLIENTES_KEY, JSON.stringify(lista)); }
     catch(e){ /* localStorage indisponível, segue sem persistir */ }
   }
-  function renderizarEmpresas(){
-    if (!mdEmpresasLista) return;
-    var lista = lerEmpresas();
-    if (lista.length === 0) {
-      mdEmpresasLista.innerHTML = '<p class="md-empresas-vazio">Nenhuma empresa cadastrada ainda.</p>';
-      return;
+  (function migrarEmpresasAntigas(){
+    try{
+      if (localStorage.getItem(window.CC_CLIENTES_KEY) !== null) return; // já migrado (ou já existe lista nova)
+      var antigas = JSON.parse(localStorage.getItem(CC_EMPRESAS_KEY_ANTIGA) || '[]');
+      if (!antigas.length) return;
+      var migrados = antigas.map(function(emp){
+        return {
+          id: emp.id || Date.now() + Math.random(),
+          tipo:'pj', nome: emp.nome || '', documento: emp.cnpj || '', rg:'', dataNascimento:'', vinculo: emp.contato || '',
+          contatos: emp.contato ? [{ id: Date.now() + Math.random(), tipo:'outro', valor: emp.contato, observacoes:'', favorito:true }] : [],
+          enderecoResidencial:{ cep:'', logradouro:'', numero:'', complemento:'', bairro:'', cidade:'', uf:'' },
+          enderecoComercial:{ cep:'', logradouro: emp.endereco || '', numero:'', complemento:'', bairro:'', cidade:'', uf:'' },
+          areasAtuacao: [], anotacoes:'', contasBancarias:[],
+          avaliacao:{ criterios:[], observacoes:'' },
+          criadoEm: Date.now(), atualizadoEm: Date.now()
+        };
+      });
+      salvarClientes(migrados);
+    }catch(e){ /* sem dados antigos para migrar, ou localStorage indisponível */ }
+  })();
+
+  var cliLista = document.getElementById('cli-lista');
+  var cliListaVazia = document.getElementById('cli-lista-vazio');
+  var cliBusca = document.getElementById('cli-busca');
+  var cliNovoBtn = document.getElementById('cli-novo');
+  var cliFormPanel = document.getElementById('cli-form-panel');
+  var cliFormTitulo = document.getElementById('cli-form-titulo');
+  var cliTipoPf = document.getElementById('cli-tipo-pf');
+  var cliTipoPj = document.getElementById('cli-tipo-pj');
+  var cliNomeLabel = document.getElementById('cli-nome-label');
+  var cliNome = document.getElementById('cli-nome');
+  var cliDocLabel = document.getElementById('cli-doc-label');
+  var cliDoc = document.getElementById('cli-doc');
+  var cliRgCampo = document.getElementById('cli-rg-campo');
+  var cliRg = document.getElementById('cli-rg');
+  var cliNascCampo = document.getElementById('cli-nasc-campo');
+  var cliNasc = document.getElementById('cli-nasc');
+  var cliVinculoLabel = document.getElementById('cli-vinculo-label');
+  var cliVinculo = document.getElementById('cli-vinculo');
+  var cliContatosLista = document.getElementById('cli-contatos-lista');
+  var cliContatoAdd = document.getElementById('cli-contato-add');
+  var cliAreasLista = document.getElementById('cli-areas-lista');
+  var cliAreaInput = document.getElementById('cli-area-input');
+  var cliAreaAdd = document.getElementById('cli-area-add');
+  var cliAnotacoes = document.getElementById('cli-anotacoes');
+  var cliContasLista = document.getElementById('cli-contas-lista');
+  var cliContaAdd = document.getElementById('cli-conta-add');
+  var cliCriteriosLista = document.getElementById('cli-criterios-lista');
+  var cliCriterioAdd = document.getElementById('cli-criterio-add');
+  var cliAvaliacaoObs = document.getElementById('cli-avaliacao-obs');
+  var cliSalvar = document.getElementById('cli-salvar');
+  var cliCancelar = document.getElementById('cli-cancelar');
+  var cliExcluir = document.getElementById('cli-excluir');
+  var cliFeedback = document.getElementById('cli-feedback');
+
+  if (cliLista) {
+
+    var cliEditandoId = null;
+    var cliTipoAtual = 'pf';
+    var cliContatosAtual = [];
+    var cliContasAtual = [];
+    var cliCriteriosAtual = [];
+    var cliAreasAtual = [];
+
+    var CRITERIOS_PADRAO = ['Honestidade', 'Cuidados a se tomar', 'Problemas com pagamento', 'Problemas com entendimento'];
+
+    function novoId(){ return Date.now() + Math.random(); }
+
+    function aplicarTipo(tipo){
+      cliTipoAtual = tipo;
+      cliTipoPf.classList.toggle('active', tipo === 'pf');
+      cliTipoPj.classList.toggle('active', tipo === 'pj');
+      if (tipo === 'pf') {
+        cliNomeLabel.textContent = 'Nome*';
+        cliDocLabel.textContent = 'CPF';
+        cliVinculoLabel.textContent = 'Empresa que representa';
+        cliRgCampo.hidden = false;
+        cliNascCampo.hidden = false;
+      } else {
+        cliNomeLabel.textContent = 'Razão social*';
+        cliDocLabel.textContent = 'CNPJ';
+        cliVinculoLabel.textContent = 'Pessoa de contato';
+        cliRgCampo.hidden = true;
+        cliNascCampo.hidden = true;
+      }
     }
-    mdEmpresasLista.innerHTML = lista.map(function(emp){
-      var meta = [emp.cnpj, emp.contato].filter(Boolean).join(' · ');
-      return '<div class="md-empresa-item">'
-        + '<div class="md-empresa-info"><span class="md-empresa-nome">' + emp.nome + '</span>'
-        + (meta ? '<span class="md-empresa-meta">' + meta + '</span>' : '')
-        + '</div>'
-        + '<button class="md-empresa-excluir" data-id="' + emp.id + '" aria-label="Excluir empresa">&times;</button>'
-        + '</div>';
-    }).join('');
-  }
-  if (mdEmpresasLista) {
-    mdEmpresasLista.addEventListener('click', function(e){
-      var btn = e.target.closest('.md-empresa-excluir');
-      if (!btn) return;
-      var id = btn.getAttribute('data-id');
-      var lista = lerEmpresas().filter(function(emp){ return String(emp.id) !== id; });
-      salvarEmpresas(lista);
-      renderizarEmpresas();
+    if (cliTipoPf) cliTipoPf.addEventListener('click', function(){ aplicarTipo('pf'); });
+    if (cliTipoPj) cliTipoPj.addEventListener('click', function(){ aplicarTipo('pj'); });
+
+    /* ---- abas ---- */
+    var cliTabs = document.querySelectorAll('.cli-tab');
+    var cliTabPanels = document.querySelectorAll('.cli-tab-panel');
+    cliTabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        var alvo = tab.getAttribute('data-tab');
+        cliTabs.forEach(function(t){ t.classList.toggle('active', t === tab); });
+        cliTabPanels.forEach(function(p){ p.hidden = (p.getAttribute('data-tab-panel') !== alvo); });
+      });
     });
-  }
-  if (mdSalvarEmpresa) {
-    mdSalvarEmpresa.addEventListener('click', function(){
-      var nome = mdEmpNome.value.trim();
-      if (!nome) {
-        mdFeedbackEmpresa.textContent = 'Informe o nome da empresa.';
+    function abrirPrimeiraAba(){
+      cliTabs.forEach(function(t, i){ t.classList.toggle('active', i === 0); });
+      cliTabPanels.forEach(function(p, i){ p.hidden = (i !== 0); });
+    }
+
+    /* ---- contatos ---- */
+    var TIPOS_CONTATO = [['celular','Celular'],['whatsapp','WhatsApp'],['email','E-mail'],['residencial','Residencial'],['comercial','Comercial'],['outro','Outro']];
+    function coletarContatosDoDom(){
+      if (!cliContatosLista) return;
+      var linhas = cliContatosLista.querySelectorAll('.cli-linha');
+      cliContatosAtual = Array.prototype.map.call(linhas, function(linha){
+        var id = linha.getAttribute('data-id');
+        var atual = cliContatosAtual.find(function(c){ return String(c.id) === id; }) || {};
+        return {
+          id: atual.id || id,
+          tipo: linha.querySelector('.cli-contato-tipo').value,
+          valor: linha.querySelector('.cli-contato-valor').value,
+          observacoes: linha.querySelector('.cli-contato-obs').value,
+          favorito: !!atual.favorito
+        };
+      });
+    }
+    function renderContatos(){
+      if (!cliContatosLista) return;
+      if (cliContatosAtual.length === 0) {
+        cliContatosLista.innerHTML = '<p class="cli-linha-vazia">Nenhum contato adicionado ainda.</p>';
         return;
       }
-      var lista = lerEmpresas();
-      lista.push({
-        id: Date.now(),
-        nome: nome,
-        cnpj: mdEmpCnpj.value.trim(),
-        contato: mdEmpContato.value.trim(),
-        endereco: mdEmpEndereco.value.trim()
+      cliContatosLista.innerHTML = cliContatosAtual.map(function(c){
+        var opts = TIPOS_CONTATO.map(function(t){
+          return '<option value="' + t[0] + '"' + (t[0] === c.tipo ? ' selected' : '') + '>' + t[1] + '</option>';
+        }).join('');
+        return '<div class="cli-linha cli-linha-contato" data-id="' + c.id + '">'
+          + '<select class="input cli-contato-tipo">' + opts + '</select>'
+          + '<input type="text" class="input cli-contato-valor" placeholder="Número ou e-mail" value="' + (c.valor || '').replace(/"/g,'&quot;') + '">'
+          + '<input type="text" class="input cli-contato-obs" placeholder="Observações" value="' + (c.observacoes || '').replace(/"/g,'&quot;') + '">'
+          + '<button type="button" class="cli-linha-favorito' + (c.favorito ? ' ativo' : '') + '" data-id="' + c.id + '" title="Marcar como principal">&hearts;</button>'
+          + '<button type="button" class="cli-linha-excluir" data-id="' + c.id + '" title="Remover">&times;</button>'
+          + '</div>';
+      }).join('');
+    }
+    if (cliContatoAdd) {
+      cliContatoAdd.addEventListener('click', function(){
+        coletarContatosDoDom();
+        cliContatosAtual.push({ id: novoId(), tipo:'celular', valor:'', observacoes:'', favorito: cliContatosAtual.length === 0 });
+        renderContatos();
       });
-      salvarEmpresas(lista);
-      mdEmpNome.value = ''; mdEmpCnpj.value = ''; mdEmpContato.value = ''; mdEmpEndereco.value = '';
-      renderizarEmpresas();
-      mdFeedbackEmpresa.textContent = 'Empresa adicionada.';
-      setTimeout(function(){ mdFeedbackEmpresa.textContent = ''; }, 2500);
+    }
+    if (cliContatosLista) {
+      cliContatosLista.addEventListener('click', function(e){
+        var favBtn = e.target.closest('.cli-linha-favorito');
+        var delBtn = e.target.closest('.cli-linha-excluir');
+        if (favBtn) {
+          coletarContatosDoDom();
+          var idFav = favBtn.getAttribute('data-id');
+          cliContatosAtual.forEach(function(c){ c.favorito = (String(c.id) === idFav); });
+          renderContatos();
+        } else if (delBtn) {
+          coletarContatosDoDom();
+          var idDel = delBtn.getAttribute('data-id');
+          cliContatosAtual = cliContatosAtual.filter(function(c){ return String(c.id) !== idDel; });
+          renderContatos();
+        }
+      });
+    }
+
+    /* ---- contas bancárias ---- */
+    var TIPOS_CONTA = [['corrente','Conta corrente'],['poupanca','Poupança'],['pix','Chave PIX']];
+    function coletarContasDoDom(){
+      if (!cliContasLista) return;
+      var linhas = cliContasLista.querySelectorAll('.cli-linha');
+      cliContasAtual = Array.prototype.map.call(linhas, function(linha){
+        var id = linha.getAttribute('data-id');
+        return {
+          id: id,
+          tipo: linha.querySelector('.cli-conta-tipo').value,
+          banco: linha.querySelector('.cli-conta-banco').value,
+          dado: linha.querySelector('.cli-conta-dado').value,
+          observacoes: linha.querySelector('.cli-conta-obs').value
+        };
+      });
+    }
+    function renderContas(){
+      if (!cliContasLista) return;
+      if (cliContasAtual.length === 0) {
+        cliContasLista.innerHTML = '<p class="cli-linha-vazia">Nenhuma conta ou chave PIX adicionada ainda.</p>';
+        return;
+      }
+      cliContasLista.innerHTML = cliContasAtual.map(function(c){
+        var opts = TIPOS_CONTA.map(function(t){
+          return '<option value="' + t[0] + '"' + (t[0] === c.tipo ? ' selected' : '') + '>' + t[1] + '</option>';
+        }).join('');
+        return '<div class="cli-linha cli-linha-conta" data-id="' + c.id + '">'
+          + '<select class="input cli-conta-tipo">' + opts + '</select>'
+          + '<input type="text" class="input cli-conta-banco" placeholder="Banco / instituição" value="' + (c.banco || '').replace(/"/g,'&quot;') + '">'
+          + '<input type="text" class="input cli-conta-dado" placeholder="Agência e conta, ou chave PIX" value="' + (c.dado || '').replace(/"/g,'&quot;') + '">'
+          + '<input type="text" class="input cli-conta-obs" placeholder="Observações" value="' + (c.observacoes || '').replace(/"/g,'&quot;') + '">'
+          + '<button type="button" class="cli-linha-excluir" data-id="' + c.id + '" title="Remover">&times;</button>'
+          + '</div>';
+      }).join('');
+    }
+    if (cliContaAdd) {
+      cliContaAdd.addEventListener('click', function(){
+        coletarContasDoDom();
+        cliContasAtual.push({ id: novoId(), tipo:'corrente', banco:'', dado:'', observacoes:'' });
+        renderContas();
+      });
+    }
+    if (cliContasLista) {
+      cliContasLista.addEventListener('click', function(e){
+        var delBtn = e.target.closest('.cli-linha-excluir');
+        if (!delBtn) return;
+        coletarContasDoDom();
+        var idDel = delBtn.getAttribute('data-id');
+        cliContasAtual = cliContasAtual.filter(function(c){ return String(c.id) !== idDel; });
+        renderContas();
+      });
+    }
+
+    /* ---- avaliação: critérios editáveis ---- */
+    function coletarCriteriosDoDom(){
+      if (!cliCriteriosLista) return;
+      var linhas = cliCriteriosLista.querySelectorAll('.cli-linha');
+      cliCriteriosAtual = Array.prototype.map.call(linhas, function(linha){
+        var id = linha.getAttribute('data-id');
+        return {
+          id: id,
+          nome: linha.querySelector('.cli-criterio-nome').value,
+          nota: linha.querySelector('.cli-criterio-nota').value
+        };
+      });
+    }
+    function renderCriterios(){
+      if (!cliCriteriosLista) return;
+      if (cliCriteriosAtual.length === 0) {
+        cliCriteriosLista.innerHTML = '<p class="cli-linha-vazia">Nenhum critério adicionado ainda.</p>';
+        return;
+      }
+      cliCriteriosLista.innerHTML = cliCriteriosAtual.map(function(c){
+        var opts = [1,2,3,4,5].map(function(n){
+          return '<option value="' + n + '"' + (String(n) === String(c.nota) ? ' selected' : '') + '>' + n + '</option>';
+        }).join('');
+        return '<div class="cli-linha cli-linha-criterio" data-id="' + c.id + '">'
+          + '<input type="text" class="input cli-criterio-nome" placeholder="Ex: Honestidade" value="' + (c.nome || '').replace(/"/g,'&quot;') + '">'
+          + '<select class="input cli-criterio-nota">' + opts + '</select>'
+          + '<button type="button" class="cli-linha-excluir" data-id="' + c.id + '" title="Remover">&times;</button>'
+          + '</div>';
+      }).join('');
+    }
+    if (cliCriterioAdd) {
+      cliCriterioAdd.addEventListener('click', function(){
+        coletarCriteriosDoDom();
+        cliCriteriosAtual.push({ id: novoId(), nome:'', nota:'3' });
+        renderCriterios();
+      });
+    }
+    if (cliCriteriosLista) {
+      cliCriteriosLista.addEventListener('click', function(e){
+        var delBtn = e.target.closest('.cli-linha-excluir');
+        if (!delBtn) return;
+        coletarCriteriosDoDom();
+        var idDel = delBtn.getAttribute('data-id');
+        cliCriteriosAtual = cliCriteriosAtual.filter(function(c){ return String(c.id) !== idDel; });
+        renderCriterios();
+      });
+    }
+
+    /* ---- área de atuação (tags) ---- */
+    function renderAreas(){
+      if (!cliAreasLista) return;
+      if (cliAreasAtual.length === 0) {
+        cliAreasLista.innerHTML = '';
+        return;
+      }
+      cliAreasLista.innerHTML = cliAreasAtual.map(function(area, i){
+        return '<span class="cli-tag-chip">' + area.replace(/</g,'&lt;')
+          + '<button type="button" class="cli-tag-remover" data-i="' + i + '" title="Remover">&times;</button></span>';
+      }).join('');
+    }
+    function adicionarArea(){
+      var valor = cliAreaInput.value.trim();
+      if (!valor) return;
+      cliAreasAtual.push(valor);
+      cliAreaInput.value = '';
+      renderAreas();
+    }
+    if (cliAreaAdd) cliAreaAdd.addEventListener('click', adicionarArea);
+    if (cliAreaInput) {
+      cliAreaInput.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') { e.preventDefault(); adicionarArea(); }
+      });
+    }
+    if (cliAreasLista) {
+      cliAreasLista.addEventListener('click', function(e){
+        var btn = e.target.closest('.cli-tag-remover');
+        if (!btn) return;
+        cliAreasAtual.splice(Number(btn.getAttribute('data-i')), 1);
+        renderAreas();
+      });
+    }
+
+    /* ---- abrir/fechar formulário ---- */
+    function limparFormulario(){
+      cliEditandoId = null;
+      aplicarTipo('pf');
+      cliNome.value = ''; cliDoc.value = ''; cliRg.value = ''; cliNasc.value = ''; cliVinculo.value = '';
+      cliContatosAtual = [];
+      document.getElementById('cli-res-cep').value = ''; document.getElementById('cli-res-logradouro').value = '';
+      document.getElementById('cli-res-numero').value = ''; document.getElementById('cli-res-complemento').value = '';
+      document.getElementById('cli-res-bairro').value = ''; document.getElementById('cli-res-cidade').value = '';
+      document.getElementById('cli-res-uf').value = '';
+      document.getElementById('cli-com-cep').value = ''; document.getElementById('cli-com-logradouro').value = '';
+      document.getElementById('cli-com-numero').value = ''; document.getElementById('cli-com-complemento').value = '';
+      document.getElementById('cli-com-bairro').value = ''; document.getElementById('cli-com-cidade').value = '';
+      document.getElementById('cli-com-uf').value = '';
+      cliAreasAtual = []; cliAnotacoes.value = '';
+      cliContasAtual = [];
+      cliCriteriosAtual = CRITERIOS_PADRAO.map(function(nome){ return { id: novoId(), nome: nome, nota:'3' }; });
+      cliAvaliacaoObs.value = '';
+      renderContatos(); renderAreas(); renderContas(); renderCriterios();
+      abrirPrimeiraAba();
+      cliFeedback.textContent = '';
+      cliExcluir.hidden = true;
+    }
+    function abrirNovoCliente(){
+      limparFormulario();
+      cliFormTitulo.textContent = 'Novo cliente';
+      cliFormPanel.hidden = false;
+      cliNome.focus();
+    }
+    function abrirClienteExistente(cliente){
+      cliEditandoId = cliente.id;
+      aplicarTipo(cliente.tipo || 'pf');
+      cliNome.value = cliente.nome || '';
+      cliDoc.value = cliente.documento || '';
+      cliRg.value = cliente.rg || '';
+      cliNasc.value = cliente.dataNascimento || '';
+      cliVinculo.value = cliente.vinculo || '';
+      cliContatosAtual = (cliente.contatos || []).map(function(c){ return Object.assign({}, c); });
+      var er = cliente.enderecoResidencial || {};
+      document.getElementById('cli-res-cep').value = er.cep || ''; document.getElementById('cli-res-logradouro').value = er.logradouro || '';
+      document.getElementById('cli-res-numero').value = er.numero || ''; document.getElementById('cli-res-complemento').value = er.complemento || '';
+      document.getElementById('cli-res-bairro').value = er.bairro || ''; document.getElementById('cli-res-cidade').value = er.cidade || '';
+      document.getElementById('cli-res-uf').value = er.uf || '';
+      var ec = cliente.enderecoComercial || {};
+      document.getElementById('cli-com-cep').value = ec.cep || ''; document.getElementById('cli-com-logradouro').value = ec.logradouro || '';
+      document.getElementById('cli-com-numero').value = ec.numero || ''; document.getElementById('cli-com-complemento').value = ec.complemento || '';
+      document.getElementById('cli-com-bairro').value = ec.bairro || ''; document.getElementById('cli-com-cidade').value = ec.cidade || '';
+      document.getElementById('cli-com-uf').value = ec.uf || '';
+      cliAreasAtual = (cliente.areasAtuacao || []).slice();
+      cliAnotacoes.value = cliente.anotacoes || '';
+      cliContasAtual = (cliente.contasBancarias || []).map(function(c){ return Object.assign({}, c); });
+      cliCriteriosAtual = ((cliente.avaliacao && cliente.avaliacao.criterios) || []).map(function(c){ return Object.assign({}, c); });
+      cliAvaliacaoObs.value = (cliente.avaliacao && cliente.avaliacao.observacoes) || '';
+      renderContatos(); renderAreas(); renderContas(); renderCriterios();
+      abrirPrimeiraAba();
+      cliFeedback.textContent = '';
+      cliExcluir.hidden = false;
+      cliFormTitulo.textContent = cliente.nome || 'Cliente';
+      cliFormPanel.hidden = false;
+    }
+    if (cliNovoBtn) cliNovoBtn.addEventListener('click', abrirNovoCliente);
+    if (cliCancelar) cliCancelar.addEventListener('click', function(){ cliFormPanel.hidden = true; });
+
+    /* ---- salvar / excluir ---- */
+    if (cliSalvar) {
+      cliSalvar.addEventListener('click', function(){
+        var nome = cliNome.value.trim();
+        if (!nome) {
+          cliFeedback.textContent = cliTipoAtual === 'pf' ? 'Informe o nome.' : 'Informe a razão social.';
+          return;
+        }
+        coletarContatosDoDom();
+        coletarContasDoDom();
+        coletarCriteriosDoDom();
+        var lista = lerClientes();
+        var agora = Date.now();
+        var cliente = {
+          id: cliEditandoId || novoId(),
+          tipo: cliTipoAtual,
+          nome: nome,
+          documento: cliDoc.value.trim(),
+          rg: cliRg.value.trim(),
+          dataNascimento: cliNasc.value,
+          vinculo: cliVinculo.value.trim(),
+          contatos: cliContatosAtual,
+          enderecoResidencial: {
+            cep: document.getElementById('cli-res-cep').value.trim(),
+            logradouro: document.getElementById('cli-res-logradouro').value.trim(),
+            numero: document.getElementById('cli-res-numero').value.trim(),
+            complemento: document.getElementById('cli-res-complemento').value.trim(),
+            bairro: document.getElementById('cli-res-bairro').value.trim(),
+            cidade: document.getElementById('cli-res-cidade').value.trim(),
+            uf: document.getElementById('cli-res-uf').value.trim()
+          },
+          enderecoComercial: {
+            cep: document.getElementById('cli-com-cep').value.trim(),
+            logradouro: document.getElementById('cli-com-logradouro').value.trim(),
+            numero: document.getElementById('cli-com-numero').value.trim(),
+            complemento: document.getElementById('cli-com-complemento').value.trim(),
+            bairro: document.getElementById('cli-com-bairro').value.trim(),
+            cidade: document.getElementById('cli-com-cidade').value.trim(),
+            uf: document.getElementById('cli-com-uf').value.trim()
+          },
+          areasAtuacao: cliAreasAtual,
+          anotacoes: cliAnotacoes.value.trim(),
+          contasBancarias: cliContasAtual,
+          avaliacao: { criterios: cliCriteriosAtual, observacoes: cliAvaliacaoObs.value.trim() },
+          criadoEm: cliEditandoId ? (lista.find(function(c){ return String(c.id) === String(cliEditandoId); }) || {}).criadoEm || agora : agora,
+          atualizadoEm: agora
+        };
+        if (cliEditandoId) {
+          lista = lista.map(function(c){ return String(c.id) === String(cliEditandoId) ? cliente : c; });
+        } else {
+          lista.push(cliente);
+        }
+        salvarClientes(lista);
+        renderizarListaClientes();
+        cliFeedback.textContent = 'Cliente salvo.';
+        cliEditandoId = cliente.id;
+        cliExcluir.hidden = false;
+        setTimeout(function(){ cliFeedback.textContent = ''; }, 2500);
+      });
+    }
+    if (cliExcluir) {
+      cliExcluir.addEventListener('click', function(){
+        if (!cliEditandoId) return;
+        if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
+        var lista = lerClientes().filter(function(c){ return String(c.id) !== String(cliEditandoId); });
+        salvarClientes(lista);
+        renderizarListaClientes();
+        cliFormPanel.hidden = true;
+      });
+    }
+
+    /* ---- lista de clientes ---- */
+    function contatoPrincipal(cliente){
+      var c = (cliente.contatos || []).find(function(x){ return x.favorito; }) || (cliente.contatos || [])[0];
+      return c ? c.valor : '';
+    }
+    function renderizarListaClientes(filtro){
+      var lista = lerClientes();
+      if (filtro) {
+        var f = filtro.toLowerCase();
+        lista = lista.filter(function(c){
+          return (c.nome || '').toLowerCase().indexOf(f) !== -1 || (c.documento || '').toLowerCase().indexOf(f) !== -1;
+        });
+      }
+      cliListaVazia.hidden = lista.length > 0;
+      cliLista.innerHTML = lista.map(function(c){
+        var meta = [c.documento, contatoPrincipal(c)].filter(Boolean).join(' · ');
+        return '<div class="cli-card" data-id="' + c.id + '">'
+          + '<div class="cli-card-info">'
+          + '<span class="cli-card-nome">' + (c.nome || '') + '<span class="cli-card-tag">' + (c.tipo === 'pj' ? 'PJ' : 'PF') + '</span></span>'
+          + (meta ? '<span class="cli-card-meta">' + meta + '</span>' : '')
+          + '</div>'
+          + '<div class="cli-card-acoes"><button type="button" class="cli-card-excluir" data-id="' + c.id + '" title="Excluir">&times;</button></div>'
+          + '</div>';
+      }).join('');
+    }
+    if (cliBusca) {
+      cliBusca.addEventListener('input', function(){ renderizarListaClientes(cliBusca.value.trim()); });
+    }
+    cliLista.addEventListener('click', function(e){
+      var delBtn = e.target.closest('.cli-card-excluir');
+      if (delBtn) {
+        if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
+        var idDel = delBtn.getAttribute('data-id');
+        var lista = lerClientes().filter(function(c){ return String(c.id) !== idDel; });
+        salvarClientes(lista);
+        renderizarListaClientes(cliBusca ? cliBusca.value.trim() : '');
+        return;
+      }
+      var card = e.target.closest('.cli-card');
+      if (card) {
+        var idSel = card.getAttribute('data-id');
+        var cliente = lerClientes().find(function(c){ return String(c.id) === idSel; });
+        if (cliente) abrirClienteExistente(cliente);
+      }
     });
+
+    renderizarListaClientes();
   }
-  preencherFormDados();
-  renderizarEmpresas();
 
 })();
