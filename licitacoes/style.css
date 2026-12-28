@@ -53,8 +53,8 @@
 .metric .label{ margin-top:4px; font-size:.78rem; color:var(--muted); }
 
 .panel{
-  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:20px;
-  display:flex; flex-direction:column; gap:12px;
+  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px; margin-bottom:32px;
+  display:flex; flex-direction:column; gap:20px;
 }
 .panel-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 .input{
@@ -96,6 +96,7 @@
 .panel-sub-label{
   font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
   font-family:"IBM Plex Mono",monospace; margin-top:4px;
+  padding-top:16px; border-top:1px solid var(--line);
 }
 .btn-ghost{ color:var(--muted); }
 .btn-ghost:disabled{ opacity:.4; cursor:default; }
