@@ -27,7 +27,7 @@
 .panel-title{
   font-size:.95rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); margin:0;
 }
-.panel-header-filtros{ display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.panel-header-filtros{ display:flex; align-items:center; justify-content:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
 .panel-header-filtros .collapse-head{ white-space:nowrap; }
 .filtros-salvos-painel.open{ flex-direction:column; align-items:stretch; min-width:220px; max-width:320px; }
 .filtro-salvo-item{
@@ -195,7 +195,7 @@
 .collapse-head.open{ color:var(--accent); border-color:var(--accent); background:var(--surface); }
 .collapse-head .chevron{ width:14px; height:14px; transition:transform .15s ease; flex-shrink:0; }
 .collapse-head.open .chevron{ transform:rotate(90deg); }
-.collapse-count{ color:var(--accent); }
+.collapse-count{ color:var(--accent); margin-left:5px; position:relative; top:2px; }
 .collapse-head.open .collapse-count{ color:inherit; }
 .collapse-body{
   display:none; margin-top:4px; padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--bg);
