@@ -207,25 +207,11 @@ textarea.input{ width:100%; resize:vertical; font-family:inherit; }
 .pdf-preview-frame{ width:100%; height:65vh; border:1px solid var(--line); border-radius:12px; background:#fff; }
 
 /* ---- cadastro de clientes ---- */
-.cli-lista{ display:flex; flex-direction:column; gap:8px; margin-top:16px; }
-.cli-card{
-  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
-  padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--bg); cursor:pointer;
-}
-.cli-card:hover{ border-color:var(--accent); }
-.cli-card-info{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-.cli-card-nome{ font-weight:600; font-size:.92rem; display:flex; align-items:center; gap:8px; }
-.cli-card-tag{
-  font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; font-family:"IBM Plex Mono",monospace;
-  padding:2px 7px; border-radius:100px; border:1px solid var(--line); color:var(--muted);
-}
-.cli-card-meta{ font-size:.8rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cli-card-acoes{ flex-shrink:0; display:flex; align-items:center; gap:6px; }
-.cli-card-excluir{
-  border:none; background:none; color:#dc3545; font-weight:700; font-size:1.1rem;
-  line-height:1; cursor:pointer; padding:4px 8px; border-radius:6px;
-}
-.cli-card-excluir:hover{ background:rgba(220,53,69,.12); }
+.cli-select-campo{ flex:1; min-width:0; }
+.cli-select-item{ justify-content:space-between; }
+.cli-select-item > span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cli-select-item .cli-linha-excluir{ flex-shrink:0; }
+.cli-tags-sugestoes{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
 
 .cli-tabs{ display:flex; gap:4px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:0; }
 .cli-tab{
