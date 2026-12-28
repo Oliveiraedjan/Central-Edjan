@@ -95,8 +95,9 @@
 
 .panel-sub-label{
   font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
-  font-family:"IBM Plex Mono",monospace; margin-top:4px;
+  font-family:"IBM Plex Mono",monospace; margin-top:24px;
 }
+#ordenar-chips{ margin-top:14px; }
 .btn-ghost{ color:var(--muted); }
 .btn-ghost:disabled{ opacity:.4; cursor:default; }
 .btn-ghost:disabled:hover{ border-color:var(--line); color:var(--muted); }
@@ -117,7 +118,7 @@
 /* Bloco de filtros do processo: UF / Objeto / Órgão / Modalidade / Período */
 .processo-grid{
   display:grid; grid-template-columns:1fr 1fr; gap:12px;
-  padding-bottom:12px; border-bottom:1px dashed var(--line);
+  padding-bottom:12px;
 }
 @media (max-width:640px){ .processo-grid{ grid-template-columns:1fr; } }
 .campo{ display:flex; flex-direction:column; gap:5px; }
