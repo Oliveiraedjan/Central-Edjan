@@ -68,7 +68,13 @@
     positionLoginBox();
   }
   function closeLogin(){ loginModal.hidden = true; }
-  if (btnEntrar) btnEntrar.addEventListener('click', openLogin);
+  /* TEMPORÁRIO (a pedido do Edjan, 27/12): login desativado, "Entrar" vai direto pro painel.
+     Pra reativar o login depois, troca a linha abaixo de volta para:
+     if (btnEntrar) btnEntrar.addEventListener('click', openLogin); */
+  if (btnEntrar) btnEntrar.addEventListener('click', function(){
+    loggedIn = true;
+    showScreen('dashboard');
+  });
   if (loginClose) loginClose.addEventListener('click', closeLogin);
   if (loginModal) loginModal.addEventListener('click', function(e){ if (e.target === loginModal) closeLogin(); });
   window.addEventListener('resize', function(){ if (loginModal && !loginModal.hidden) positionLoginBox(); });
