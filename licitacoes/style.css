@@ -179,12 +179,16 @@
 
 /* Seções recolhíveis, lado a lado, com cara de botão (não de linha de texto solta) */
 .collapse-wrap{ display:flex; flex-direction:column; gap:0; }
-.collapse-row{ display:flex; gap:10px; flex-wrap:wrap; }
+.collapse-row{ display:flex; gap:14px; row-gap:10px; flex-wrap:wrap; }
 .collapse-head{
-  display:flex; align-items:center; gap:6px; cursor:pointer;
+  display:flex; align-items:center; gap:6px; cursor:pointer; flex-shrink:0;
   padding:8px 14px; border:1px solid var(--line); border-radius:100px; background:var(--bg);
   font-family:"IBM Plex Mono",monospace; font-size:.76rem; text-transform:uppercase; letter-spacing:.05em;
   color:var(--muted); transition:border-color .15s ease, color .15s ease;
+}
+@media (max-width:1300px){
+  .collapse-head{ padding:7px 11px; font-size:.72rem; gap:5px; }
+  .collapse-row{ gap:10px; row-gap:8px; }
 }
 .collapse-head:hover{ color:var(--accent); border-color:var(--accent); }
 .collapse-head.open{ color:var(--accent); border-color:var(--accent); background:var(--surface); }
