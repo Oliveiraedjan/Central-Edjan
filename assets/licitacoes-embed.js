@@ -849,4 +849,212 @@ function renderizar(){
 
 carregar();
 
+/* ---------- Gerar lista de licitações em PDF ---------- */
+const PRAZO_ALERTA_DIAS = 5; // marca como "perto de vencer" certames com sessão em até 5 dias
+
+function lerMeusDadosPdf(){
+  try{
+    const chave = window.CC_MEUS_DADOS_KEY || 'cc_meus_dados';
+    const salvo = JSON.parse(localStorage.getItem(chave) || 'null');
+    if (salvo) return salvo;
+  }catch(e){ /* segue com os valores padrão */ }
+  return {
+    nome:'Edjan de Oliveira Cunha', crea:'161.256.236-1', telefone:'(83) 99869-1191',
+    email:'edjan.oliveira@gmail.com',
+    endereco:'Rua Dr. Luiz Edir Queiroz Marinho, nº 305, Ed. Plaza Gold Building, apto 603, Bairro Aeroclube, João Pessoa, PB, CEP 58036-435'
+  };
+}
+function lerEmpresasPdf(){
+  try{
+    const chave = window.CC_EMPRESAS_KEY || 'cc_empresas';
+    return JSON.parse(localStorage.getItem(chave) || '[]');
+  }catch(e){ return []; }
+}
+function diasAteSessao(dataIso){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const [y,m,d] = dataIso.split('-').map(Number);
+  const sessao = new Date(y, m-1, d);
+  return Math.round((sessao - hoje) / 86400000);
+}
+function listaParaRelatorio(){
+  const filtrados = estado.mostrarDescartados ? dados.slice() : filtrarDados();
+  const visiveis = estado.mostrarDescartados ? filtrados : filtrados.filter(c => !descartados.has(c.id));
+  const usaRaio = !!(estado.raioMunicipio && estado.raioKm);
+  const grupos = [];
+  GRUPOS_ORDEM.forEach(grupo=>{
+    const doGrupo = visiveis.filter(c => c.grupo === grupo).sort((a,b)=> a.data_sessao.localeCompare(b.data_sessao));
+    if (doGrupo.length === 0) return;
+    grupos.push({
+      grupo,
+      itens: doGrupo.map(c=>{
+        const dist = usaRaio ? distanciaAteReferencia(c.municipio) : null;
+        return {
+          certame: c,
+          pertoDeVencer: diasAteSessao(c.data_sessao) >= 0 && diasAteSessao(c.data_sessao) <= PRAZO_ALERTA_DIAS,
+          dentroDoRaio: dist !== null && dist <= estado.raioKm,
+          distancia: dist
+        };
+      })
+    });
+  });
+  return grupos;
+}
+
+function gerarPdfBlob(empresa){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const margem = 15;
+  const larguraUtil = 210 - margem * 2;
+  let y = margem;
+
+  function novaPaginaSeNecessario(alturaNecessaria){
+    if (y + alturaNecessaria > 297 - margem) {
+      doc.addPage();
+      y = margem;
+    }
+  }
+
+  const meusDados = lerMeusDadosPdf();
+
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+  doc.text('Relação de licitações', margem, y); y += 8;
+
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
+  doc.text(meusDados.nome || '', margem, y); y += 4.5;
+  const linha2 = [meusDados.crea ? 'CREA ' + meusDados.crea : '', meusDados.telefone, meusDados.email].filter(Boolean).join(' · ');
+  if (linha2) { doc.text(linha2, margem, y); y += 4.5; }
+  if (meusDados.endereco) {
+    const enderecoQuebrado = doc.splitTextToSize(meusDados.endereco, larguraUtil);
+    doc.text(enderecoQuebrado, margem, y); y += enderecoQuebrado.length * 4.2;
+  }
+  y += 2;
+
+  doc.setDrawColor(220,220,220); doc.line(margem, y, 210 - margem, y); y += 6;
+
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,20);
+  doc.text('Enviado para: ' + (empresa ? empresa.nome : '-'), margem, y); y += 5;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
+  const metaEmpresa = empresa ? [empresa.cnpj, empresa.contato].filter(Boolean).join(' · ') : '';
+  if (metaEmpresa) { doc.text(metaEmpresa, margem, y); y += 4.5; }
+  const hoje = new Date();
+  doc.text('Data do envio: ' + hoje.toLocaleDateString('pt-BR'), margem, y); y += 8;
+
+  const grupos = listaParaRelatorio();
+  if (grupos.length === 0) {
+    doc.setFont('helvetica', 'italic'); doc.setFontSize(10);
+    doc.text('Nenhum certame encontrado com os filtros atuais.', margem, y);
+  }
+
+  grupos.forEach(({ grupo, itens })=>{
+    novaPaginaSeNecessario(10);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(0,96,108);
+    doc.text(grupo.toUpperCase() + ' (' + itens.length + ')', margem, y); y += 6;
+
+    itens.forEach(({ certame: c, pertoDeVencer, dentroDoRaio, distancia })=>{
+      const linhaPrincipal = c.municipio + (c.uf ? '/' + c.uf : '') + ' - ' + c.objeto;
+      const linhaQuebrada = doc.splitTextToSize(linhaPrincipal, larguraUtil - 4);
+      const linhasMeta = [c.orgao, c.modalidade, c.portal].filter(Boolean).join(' · ');
+      const alturaBloco = 5 + linhaQuebrada.length * 4.2 + (linhasMeta ? 4 : 0) + 3;
+      novaPaginaSeNecessario(alturaBloco);
+
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+      doc.text(formatarData(c.data_sessao), margem, y);
+
+      let xTag = margem + 14;
+      if (pertoDeVencer) {
+        doc.setFontSize(7.5); doc.setTextColor(180,60,0);
+        doc.text('PRAZO PRÓXIMO', xTag, y);
+        xTag += doc.getTextWidth('PRAZO PRÓXIMO') + 4;
+      }
+      if (dentroDoRaio) {
+        doc.setFontSize(7.5); doc.setTextColor(0,96,108);
+        doc.text('DENTRO DO RAIO' + (distancia !== null ? ' (' + distancia.toFixed(0) + ' km)' : ''), xTag, y);
+      }
+      y += 4.6;
+
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+      doc.text(linhaQuebrada, margem + 14, y);
+      y += linhaQuebrada.length * 4.2;
+
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(20,20,20);
+      doc.text(formatarMoeda(c.valor_estimado), margem + 14, y); y += 4.2;
+
+      if (linhasMeta) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120,120,120);
+        doc.text(linhasMeta, margem + 14, y); y += 4.2;
+      }
+      y += 2.5;
+    });
+    y += 3;
+  });
+
+  return doc.output('blob');
+}
+
+const gerarListaBtn = document.getElementById('gerar-lista-pdf');
+const gerarPdfModal = document.getElementById('gerar-pdf-modal');
+const gerarPdfFechar = document.getElementById('gerar-pdf-fechar');
+const gerarPdfEmpresaSelect = document.getElementById('gerar-pdf-empresa');
+const gerarPdfSemEmpresa = document.getElementById('gerar-pdf-sem-empresa');
+const gerarPdfConfirmar = document.getElementById('gerar-pdf-confirmar');
+const pdfPreviewModal = document.getElementById('pdf-preview-modal');
+const pdfPreviewFechar = document.getElementById('pdf-preview-fechar');
+const pdfPreviewFrame = document.getElementById('pdf-preview-frame');
+const pdfBaixarBtn = document.getElementById('pdf-baixar');
+const pdfCompartilharBtn = document.getElementById('pdf-compartilhar');
+
+let pdfBlobAtual = null;
+let pdfUrlAtual = null;
+
+function abrirModalGerarPdf(){
+  const empresas = lerEmpresasPdf();
+  gerarPdfEmpresaSelect.innerHTML = empresas.map(emp => '<option value="' + emp.id + '">' + emp.nome + '</option>').join('');
+  const temEmpresas = empresas.length > 0;
+  gerarPdfEmpresaSelect.hidden = !temEmpresas;
+  gerarPdfSemEmpresa.hidden = temEmpresas;
+  gerarPdfConfirmar.disabled = !temEmpresas;
+  gerarPdfModal.hidden = false;
+}
+if (gerarListaBtn) gerarListaBtn.addEventListener('click', abrirModalGerarPdf);
+if (gerarPdfFechar) gerarPdfFechar.addEventListener('click', ()=>{ gerarPdfModal.hidden = true; });
+if (gerarPdfModal) gerarPdfModal.addEventListener('click', (e)=>{ if (e.target === gerarPdfModal) gerarPdfModal.hidden = true; });
+
+if (gerarPdfConfirmar) {
+  gerarPdfConfirmar.addEventListener('click', ()=>{
+    const empresas = lerEmpresasPdf();
+    const empresaId = gerarPdfEmpresaSelect.value;
+    const empresa = empresas.find(e => String(e.id) === String(empresaId)) || null;
+
+    pdfBlobAtual = gerarPdfBlob(empresa);
+    if (pdfUrlAtual) URL.revokeObjectURL(pdfUrlAtual);
+    pdfUrlAtual = URL.createObjectURL(pdfBlobAtual);
+    pdfPreviewFrame.src = pdfUrlAtual;
+
+    const arquivo = new File([pdfBlobAtual], 'lista-de-licitacoes.pdf', { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      pdfCompartilharBtn.hidden = false;
+      pdfCompartilharBtn.onclick = ()=>{
+        navigator.share({ files: [arquivo], title: 'Relação de licitações' }).catch(()=>{});
+      };
+    } else {
+      pdfCompartilharBtn.hidden = true;
+    }
+
+    gerarPdfModal.hidden = true;
+    pdfPreviewModal.hidden = false;
+  });
+}
+
+if (pdfBaixarBtn) {
+  pdfBaixarBtn.addEventListener('click', ()=>{
+    if (!pdfUrlAtual) return;
+    const a = document.createElement('a');
+    a.href = pdfUrlAtual;
+    a.download = 'lista-de-licitacoes.pdf';
+    a.click();
+  });
+}
+if (pdfPreviewFechar) pdfPreviewFechar.addEventListener('click', ()=>{ pdfPreviewModal.hidden = true; });
+if (pdfPreviewModal) pdfPreviewModal.addEventListener('click', (e)=>{ if (e.target === pdfPreviewModal) pdfPreviewModal.hidden = true; });
+
 })();

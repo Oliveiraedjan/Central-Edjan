@@ -209,17 +209,17 @@
   var sidebarNav = document.getElementById('sidebar-nav');
   var panelTitle = document.getElementById('panel-title');
   var panelContent = document.getElementById('panel-content');
-  var licitacoesEmbed = document.getElementById('licitacoes-embed');
+  var embedSections = Array.prototype.slice.call(document.querySelectorAll('[data-embed-section]'));
 
   function mostrarPanelContent(){
     panelContent.hidden = false;
-    if (licitacoesEmbed) licitacoesEmbed.hidden = true;
+    embedSections.forEach(function(s){ s.hidden = true; });
   }
   function mostrarEmbed(embedKey){
-    if (embedKey === 'licitacoes' && licitacoesEmbed) {
-      panelContent.hidden = true;
-      licitacoesEmbed.hidden = false;
-    }
+    var alvo = document.getElementById(embedKey + '-embed');
+    if (!alvo) return;
+    panelContent.hidden = true;
+    embedSections.forEach(function(s){ s.hidden = (s !== alvo); });
   }
 
   if (sidebarLeftToggle) {
@@ -271,7 +271,7 @@
         { key:'memoriais', title:'Memoriais descritivos', desc:'Modelos e arquivos de memoriais técnicos por projeto', tag:'soon' },
         { key:'laudos', title:'Laudos técnicos', desc:'Laudos de vistoria e levantamento arquitetônico por imóvel', tag:'soon' },
         { key:'correspondencia', title:'Correspondência oficial', desc:'Ofícios, pareceres e respostas formais a órgãos e prefeituras', tag:'soon' },
-        { key:'modelos', title:'Modelos e minutas', desc:'Modelos reutilizáveis de documentos técnicos recorrentes', tag:'soon' }
+        { key:'modelos', title:'Modelos e minutas', desc:'Seus dados padrão e empresas cadastradas, usados para gerar a lista de licitações em PDF', tag:'live', embed:'modelos' }
     ]}
   ];
 
@@ -416,5 +416,126 @@
       sidebarRightToggle.setAttribute('aria-label', colapsado ? 'Abrir filtros' : 'Recolher filtros');
     });
   }
+
+  /* ---------- Modelos: meus dados + empresas cadastradas ---------- */
+  /* Chaves usadas também pelo gerador de PDF em licitacoes-embed.js/licitacoes/app.js */
+  window.CC_MEUS_DADOS_KEY = 'cc_meus_dados';
+  window.CC_EMPRESAS_KEY = 'cc_empresas';
+
+  var mdNome = document.getElementById('md-nome');
+  var mdCrea = document.getElementById('md-crea');
+  var mdTelefone = document.getElementById('md-telefone');
+  var mdEmail = document.getElementById('md-email');
+  var mdEndereco = document.getElementById('md-endereco');
+  var mdSalvarDados = document.getElementById('md-salvar-dados');
+  var mdFeedbackDados = document.getElementById('md-feedback-dados');
+
+  var mdEmpresasLista = document.getElementById('md-empresas-lista');
+  var mdEmpNome = document.getElementById('md-emp-nome');
+  var mdEmpCnpj = document.getElementById('md-emp-cnpj');
+  var mdEmpContato = document.getElementById('md-emp-contato');
+  var mdEmpEndereco = document.getElementById('md-emp-endereco');
+  var mdSalvarEmpresa = document.getElementById('md-salvar-empresa');
+  var mdFeedbackEmpresa = document.getElementById('md-feedback-empresa');
+
+  function lerMeusDados(){
+    try{
+      var salvo = JSON.parse(localStorage.getItem(window.CC_MEUS_DADOS_KEY) || 'null');
+      if (salvo) return salvo;
+    }catch(e){ /* localStorage indisponível, segue com os valores padrão */ }
+    return {
+      nome:'Edjan de Oliveira Cunha',
+      crea:'161.256.236-1',
+      telefone:'(83) 99869-1191',
+      email:'edjan.oliveira@gmail.com',
+      endereco:'Rua Dr. Luiz Edir Queiroz Marinho, nº 305, Ed. Plaza Gold Building, apto 603, Bairro Aeroclube, João Pessoa, PB, CEP 58036-435'
+    };
+  }
+  function salvarMeusDados(dadosPessoais){
+    try{ localStorage.setItem(window.CC_MEUS_DADOS_KEY, JSON.stringify(dadosPessoais)); }
+    catch(e){ /* localStorage indisponível, segue sem persistir */ }
+  }
+  function preencherFormDados(){
+    if (!mdNome) return;
+    var d = lerMeusDados();
+    mdNome.value = d.nome || '';
+    mdCrea.value = d.crea || '';
+    mdTelefone.value = d.telefone || '';
+    mdEmail.value = d.email || '';
+    mdEndereco.value = d.endereco || '';
+  }
+  if (mdSalvarDados) {
+    mdSalvarDados.addEventListener('click', function(){
+      salvarMeusDados({
+        nome: mdNome.value.trim(),
+        crea: mdCrea.value.trim(),
+        telefone: mdTelefone.value.trim(),
+        email: mdEmail.value.trim(),
+        endereco: mdEndereco.value.trim()
+      });
+      mdFeedbackDados.textContent = 'Salvo.';
+      setTimeout(function(){ mdFeedbackDados.textContent = ''; }, 2500);
+    });
+  }
+
+  function lerEmpresas(){
+    try{ return JSON.parse(localStorage.getItem(window.CC_EMPRESAS_KEY) || '[]'); }
+    catch(e){ return []; }
+  }
+  function salvarEmpresas(lista){
+    try{ localStorage.setItem(window.CC_EMPRESAS_KEY, JSON.stringify(lista)); }
+    catch(e){ /* localStorage indisponível, segue sem persistir */ }
+  }
+  function renderizarEmpresas(){
+    if (!mdEmpresasLista) return;
+    var lista = lerEmpresas();
+    if (lista.length === 0) {
+      mdEmpresasLista.innerHTML = '<p class="md-empresas-vazio">Nenhuma empresa cadastrada ainda.</p>';
+      return;
+    }
+    mdEmpresasLista.innerHTML = lista.map(function(emp){
+      var meta = [emp.cnpj, emp.contato].filter(Boolean).join(' · ');
+      return '<div class="md-empresa-item">'
+        + '<div class="md-empresa-info"><span class="md-empresa-nome">' + emp.nome + '</span>'
+        + (meta ? '<span class="md-empresa-meta">' + meta + '</span>' : '')
+        + '</div>'
+        + '<button class="md-empresa-excluir" data-id="' + emp.id + '" aria-label="Excluir empresa">&times;</button>'
+        + '</div>';
+    }).join('');
+  }
+  if (mdEmpresasLista) {
+    mdEmpresasLista.addEventListener('click', function(e){
+      var btn = e.target.closest('.md-empresa-excluir');
+      if (!btn) return;
+      var id = btn.getAttribute('data-id');
+      var lista = lerEmpresas().filter(function(emp){ return String(emp.id) !== id; });
+      salvarEmpresas(lista);
+      renderizarEmpresas();
+    });
+  }
+  if (mdSalvarEmpresa) {
+    mdSalvarEmpresa.addEventListener('click', function(){
+      var nome = mdEmpNome.value.trim();
+      if (!nome) {
+        mdFeedbackEmpresa.textContent = 'Informe o nome da empresa.';
+        return;
+      }
+      var lista = lerEmpresas();
+      lista.push({
+        id: Date.now(),
+        nome: nome,
+        cnpj: mdEmpCnpj.value.trim(),
+        contato: mdEmpContato.value.trim(),
+        endereco: mdEmpEndereco.value.trim()
+      });
+      salvarEmpresas(lista);
+      mdEmpNome.value = ''; mdEmpCnpj.value = ''; mdEmpContato.value = ''; mdEmpEndereco.value = '';
+      renderizarEmpresas();
+      mdFeedbackEmpresa.textContent = 'Empresa adicionada.';
+      setTimeout(function(){ mdFeedbackEmpresa.textContent = ''; }, 2500);
+    });
+  }
+  preencherFormDados();
+  renderizarEmpresas();
 
 })();
