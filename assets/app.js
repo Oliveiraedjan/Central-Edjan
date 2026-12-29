@@ -48,6 +48,10 @@
     dashboardView.hidden = screen !== 'dashboard';
     clientView.hidden = screen !== 'client';
     if (editProfileView) editProfileView.hidden = screen !== 'edit-profile';
+    // A área de trabalho (dashboard) ocupa a tela inteira, sem o espaçamento de página
+    // pública; isso também é o que deixa o ajuste de altura do celular (100dvh) funcionar
+    // sem sobrar borda do fundo da página abaixo dela.
+    document.body.classList.toggle('tela-dashboard', screen === 'dashboard');
     updateChrome();
   }
 

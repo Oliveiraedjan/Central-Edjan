@@ -113,7 +113,8 @@ let estado = {
   raioKm: null,
   ordenarPor: "data",
   agrupamento: "grupo",
-  mostrarDescartados: false
+  mostrarDescartados: false,
+  mostrarObjetoCompleto: false
 };
 
 // Correções manuais: quando o robô classifica errado um certame (modalidade, portal,
@@ -497,8 +498,14 @@ if(painelPesquisaToggle && painelPesquisaBody){
 
 // Classificação (Data / Distância) e painel de raio
 function atualizarVisibilidadeRaioPanel(){
-  document.getElementById('raio-panel').hidden =
-    !(estado.ordenarPor === 'distancia' || estado.agrupamento === 'distancia');
+  const painel = document.getElementById('raio-panel');
+  const precisaRaioKm = estado.ordenarPor === 'distancia';
+  painel.hidden = !(precisaRaioKm || estado.agrupamento === 'distancia');
+  // Quando a distância só está sendo usada para Agrupamento (não para Ordenar), o filtro
+  // de raio em km não tem efeito nenhum: basta escolher o município de referência para a
+  // lista já sair organizada do mais próximo ao mais distante. Nesse caso ocultamos o campo
+  // de km e os atalhos de raio, deixando o campo de município sozinho, com espaço de sobra.
+  painel.classList.toggle('raio-panel-sem-km', !precisaRaioKm);
 }
 document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
   chip.addEventListener('click', ()=>{
@@ -534,6 +541,20 @@ function atualizarToggleMostrarTudo(){
 btnMostrarTudo.addEventListener('click', ()=>{
   estado.mostrarDescartados = !estado.mostrarDescartados;
   atualizarToggleMostrarTudo();
+  renderizar();
+});
+
+// Alterna entre o objeto resumido padrão e o objeto completo (quando existir no certame).
+const btnObjetoCompleto = document.getElementById('mostrar-objeto-completo');
+const spanObjetoCompletoEstado = document.getElementById('toggle-objeto-completo-estado');
+function atualizarToggleObjetoCompleto(){
+  btnObjetoCompleto.classList.toggle('on', estado.mostrarObjetoCompleto);
+  btnObjetoCompleto.setAttribute('aria-checked', String(estado.mostrarObjetoCompleto));
+  spanObjetoCompletoEstado.textContent = estado.mostrarObjetoCompleto ? 'Ligado' : 'Desligado';
+}
+btnObjetoCompleto.addEventListener('click', ()=>{
+  estado.mostrarObjetoCompleto = !estado.mostrarObjetoCompleto;
+  atualizarToggleObjetoCompleto();
   renderizar();
 });
 document.getElementById('atualizar').addEventListener('click', ()=> carregar());
@@ -716,7 +737,8 @@ function estadoParaFiltro(){
     raioKm: estado.raioKm,
     ordenarPor: estado.ordenarPor,
     agrupamento: estado.agrupamento,
-    mostrarDescartados: estado.mostrarDescartados
+    mostrarDescartados: estado.mostrarDescartados,
+    mostrarObjetoCompleto: estado.mostrarObjetoCompleto
   };
 }
 function aplicarFiltroSalvo(f){
@@ -736,6 +758,7 @@ function aplicarFiltroSalvo(f){
   estado.ordenarPor = f.ordenarPor || 'data';
   estado.agrupamento = f.agrupamento || 'grupo';
   estado.mostrarDescartados = !!f.mostrarDescartados;
+  estado.mostrarObjetoCompleto = !!f.mostrarObjetoCompleto;
 
   document.getElementById('f-objeto').value = estado.objeto;
   document.getElementById('f-orgao').value = estado.orgao;
@@ -754,6 +777,7 @@ function aplicarFiltroSalvo(f){
   document.querySelectorAll('#agrupar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.agrupar === estado.agrupamento));
   atualizarVisibilidadeRaioPanel();
   atualizarToggleMostrarTudo();
+  atualizarToggleObjetoCompleto();
 
   renderizarTags();
   renderizar();
@@ -924,13 +948,13 @@ function renderizar(){
 
     doGrupo.forEach(c=>{
       const isDiscarded = descartados.has(c.id);
-      const dist = usaDistancia ? distanciaAteReferencia(c.municipio) : null;
+      const objetoExibido = estado.mostrarObjetoCompleto ? (c.objeto_completo || c.objeto) : c.objeto;
       const card = document.createElement('div');
       card.className = 'certame' + (isDiscarded ? ' discarded' : '');
       card.innerHTML = `
         <div class="date">${formatarData(c.data_sessao)}</div>
         <div class="body">
-          <div class="linha-principal">${c.municipio}${c.uf ? `/${c.uf}` : ''}${dist !== null ? ` <span class="dist">· ${dist.toFixed(0)} km</span>` : ''} - ${c.objeto} - <span class="valor">${formatarMoeda(c.valor_estimado)}</span></div>
+          <div class="linha-principal">${c.municipio}${c.uf ? `/${c.uf}` : ''} - ${objetoExibido} - <span class="valor">${formatarMoeda(c.valor_estimado)}</span></div>
           <div class="meta">
             ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
             ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}

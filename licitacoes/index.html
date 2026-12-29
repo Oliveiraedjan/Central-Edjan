@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612290106";
+  var BUILD = "202612290456";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612290106">
-<link rel="stylesheet" href="style.css?v=202612290106">
+<link rel="stylesheet" href="../assets/style.css?v=202612290456">
+<link rel="stylesheet" href="style.css?v=202612290456">
 </head>
 <body class="module-body">
 
@@ -98,11 +98,11 @@
           <div class="municipio-lista" id="municipio-lista"></div>
         </div>
       </div>
-      <div class="campo campo-largo">
+      <div class="campo">
         <label for="f-objeto">Objeto</label>
         <input type="text" id="f-objeto" class="input" placeholder="Palavra-chave no objeto…">
       </div>
-      <div class="campo campo-largo">
+      <div class="campo">
         <label for="f-orgao">Órgão</label>
         <input type="text" id="f-orgao" class="input" placeholder="Nome do órgão…">
       </div>
@@ -189,6 +189,14 @@
         <span class="toggle-knob"></span>
       </button>
       <span class="toggle-estado" id="toggle-filtros-estado">Ligado</span>
+
+      <span class="toggle-divisor"></span>
+
+      <span>Nome do objeto completo</span>
+      <button type="button" class="toggle-switch" id="mostrar-objeto-completo" role="switch" aria-checked="false">
+        <span class="toggle-knob"></span>
+      </button>
+      <span class="toggle-estado" id="toggle-objeto-completo-estado">Desligado</span>
     </div>
     </div>
   </div>
@@ -256,6 +264,6 @@
   });
 })();
 </script>
-<script src="app.js?v=202612290106"></script>
+<script src="app.js?v=202612290456"></script>
 </body>
 </html>
