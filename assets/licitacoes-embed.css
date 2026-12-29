@@ -261,3 +261,7 @@
 .action-btn.include:hover{ border-color:var(--live-ink); color:var(--live-ink); }
 
 .empty{ color:var(--muted); font-size:.9rem; padding:30px 0; text-align:center; }
+
+/* ---- edição de classificação por certame (toggle + modal) ---- */
+.certame-toggle{ transform:scale(.85); }
+.action-btn.editar{ text-align:center; }
