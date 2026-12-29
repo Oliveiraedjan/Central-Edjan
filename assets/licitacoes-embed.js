@@ -91,8 +91,10 @@ const UFS_ORDEM = [
 
 const DISCARD_KEY = "licitacoes_descartados";
 const FILTROS_SALVOS_KEY = "licitacoes_filtros_salvos";
+const CORRECOES_KEY = "licitacoes_correcoes";
 
 let dados = [];
+let dadosBrutos = []; // como veio do robô/arquivo, sem as correções manuais aplicadas
 let municipiosLista = []; // [{i,n,uf,lat,lon}, ...] todo o Brasil
 let municipiosCoords = new Map(); // nome normalizado -> {lat, lon}
 
@@ -110,8 +112,29 @@ let estado = {
   raioMunicipio: "",
   raioKm: null,
   ordenarPor: "data",
+  agrupamento: "grupo",
   mostrarDescartados: false
 };
+
+// Correções manuais: quando o robô classifica errado um certame (modalidade, portal,
+// grupo/categoria ou tipo de obra resumido), a correção fica salva por id, sobrepondo
+// o que veio do arquivo de dados, até que o robô volte a ler aquele certame.
+function lerCorrecoes(){
+  try{ return JSON.parse(localStorage.getItem(CORRECOES_KEY) || "{}"); }
+  catch(e){ return {}; }
+}
+function salvarCorrecoesStorage(obj){
+  try{ localStorage.setItem(CORRECOES_KEY, JSON.stringify(obj)); }
+  catch(e){ /* ambiente sem localStorage: segue sem persistir */ }
+}
+let correcoes = lerCorrecoes();
+function mesclarCorrecao(c){
+  const cor = correcoes[c.id];
+  return cor ? Object.assign({}, c, cor) : c;
+}
+function aplicarCorrecoesEmDados(){
+  dados = dadosBrutos.map(mesclarCorrecao);
+}
 
 function normalizar(texto){
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -159,6 +182,20 @@ function distanciaKm(lat1, lon1, lat2, lon2){
 function coordsDe(nomeMunicipio){
   return municipiosCoords.get(normalizar(nomeMunicipio)) || null;
 }
+// Dias entre hoje e a data da sessão (negativo = sessão já passou)
+function diasAte(dataIso){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const [y,m,d] = dataIso.split('-').map(Number);
+  const alvo = new Date(y, m - 1, d);
+  return Math.round((alvo - hoje) / 86400000);
+}
+function faixaPrazo(dataIso){
+  const dias = diasAte(dataIso);
+  if(dias <= 7) return "Prazo de até 7 dias";
+  if(dias <= 30) return "Prazo de 7 a 30 dias";
+  return "Prazo maior que 30 dias";
+}
+const FAIXAS_PRAZO_ORDEM = ["Prazo de até 7 dias", "Prazo de 7 a 30 dias", "Prazo maior que 30 dias"];
 function distanciaAteReferencia(nomeMunicipio){
   if(!estado.raioMunicipio) return null;
   const ref = coordsDe(estado.raioMunicipio);
@@ -178,7 +215,8 @@ async function carregar(){
       municipiosLista.length === 0 ? fetch('data/municipios-brasil.json', { cache: 'no-store' }) : Promise.resolve(null)
     ]);
     const json = await respCertames.json();
-    dados = json.certames || [];
+    dadosBrutos = json.certames || [];
+    aplicarCorrecoesEmDados();
 
     if(respMunicipios){
       const jsonMun = await respMunicipios.json();
@@ -458,12 +496,27 @@ if(painelPesquisaToggle && painelPesquisaBody){
 }
 
 // Classificação (Data / Distância) e painel de raio
+function atualizarVisibilidadeRaioPanel(){
+  document.getElementById('raio-panel').hidden =
+    !(estado.ordenarPor === 'distancia' || estado.agrupamento === 'distancia');
+}
 document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
   chip.addEventListener('click', ()=>{
     document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.remove('active'));
     chip.classList.add('active');
     estado.ordenarPor = chip.dataset.ordenar;
-    document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
+    atualizarVisibilidadeRaioPanel();
+    renderizar();
+  });
+});
+
+// Agrupamento: escolhe como a lista de certames é dividida em seções
+document.querySelectorAll('#agrupar-chips .chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('#agrupar-chips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    estado.agrupamento = chip.dataset.agrupar;
+    atualizarVisibilidadeRaioPanel();
     renderizar();
   });
 });
@@ -662,6 +715,7 @@ function estadoParaFiltro(){
     raioMunicipio: estado.raioMunicipio,
     raioKm: estado.raioKm,
     ordenarPor: estado.ordenarPor,
+    agrupamento: estado.agrupamento,
     mostrarDescartados: estado.mostrarDescartados
   };
 }
@@ -680,6 +734,7 @@ function aplicarFiltroSalvo(f){
   estado.raioMunicipio = f.raioMunicipio || '';
   estado.raioKm = f.raioKm ?? null;
   estado.ordenarPor = f.ordenarPor || 'data';
+  estado.agrupamento = f.agrupamento || 'grupo';
   estado.mostrarDescartados = !!f.mostrarDescartados;
 
   document.getElementById('f-objeto').value = estado.objeto;
@@ -696,7 +751,8 @@ function aplicarFiltroSalvo(f){
   document.getElementById('raio-km').value = estado.raioKm ?? '';
   document.querySelectorAll('.raio-quick .chip').forEach(c=>c.classList.toggle('active', parseFloat(c.dataset.km) === estado.raioKm));
   document.querySelectorAll('#ordenar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.ordenar === estado.ordenarPor));
-  document.getElementById('raio-panel').hidden = (estado.ordenarPor !== 'distancia');
+  document.querySelectorAll('#agrupar-chips .chip').forEach(c=>c.classList.toggle('active', c.dataset.agrupar === estado.agrupamento));
+  atualizarVisibilidadeRaioPanel();
   atualizarToggleMostrarTudo();
 
   renderizarTags();
@@ -772,6 +828,46 @@ function renderizarMetricas(filtrados){
   `;
 }
 
+// Monta as seções da lista de acordo com o Agrupamento escolhido.
+// Cada entrada: { titulo (ou null p/ seção sem título), itens }.
+function montarSecoes(visiveis, usaDistancia){
+  const agrupamento = estado.agrupamento;
+
+  if(agrupamento === 'nenhum'){
+    return [{ titulo: null, itens: visiveis }];
+  }
+
+  if(agrupamento === 'municipio'){
+    const nomes = [...new Set(visiveis.map(c => c.municipio))].sort((a,b)=> a.localeCompare(b, 'pt-BR'));
+    return nomes.map(nome => ({ titulo: nome, itens: visiveis.filter(c => c.municipio === nome) }));
+  }
+
+  if(agrupamento === 'tipo'){
+    return TIPOS_OBRA_ORDEM.map(tipo => ({
+      titulo: tipo,
+      itens: visiveis.filter(c => (c.tipos_obra || []).includes(tipo))
+    }));
+  }
+
+  if(agrupamento === 'portal'){
+    return PORTAIS_ORDEM.map(portal => ({ titulo: portal, itens: visiveis.filter(c => c.portal === portal) }));
+  }
+
+  if(agrupamento === 'prazo'){
+    return FAIXAS_PRAZO_ORDEM.map(faixa => ({ titulo: faixa, itens: visiveis.filter(c => faixaPrazo(c.data_sessao) === faixa) }));
+  }
+
+  if(agrupamento === 'distancia'){
+    if(!estado.raioMunicipio){
+      return [{ titulo: null, itens: [], aviso: 'Selecione um município de referência para agrupar por distância.' }];
+    }
+    return [{ titulo: null, itens: visiveis }];
+  }
+
+  // 'grupo' (padrão)
+  return GRUPOS_ORDEM.map(grupo => ({ titulo: grupo, itens: visiveis.filter(c => c.grupo === grupo) }));
+}
+
 function renderizar(){
   // "Mostrar tudo" ignora todos os filtros ativos (UF, município, modalidade, objeto, período etc.)
   // e também os certames marcados como descartados.
@@ -790,7 +886,7 @@ function renderizar(){
     return;
   }
 
-  const usaDistancia = estado.ordenarPor === 'distancia' && estado.raioMunicipio;
+  const usaDistancia = (estado.ordenarPor === 'distancia' || estado.agrupamento === 'distancia') && estado.raioMunicipio;
   const ordenarItens = (lista) => {
     if(usaDistancia){
       return lista.sort((a,b)=>{
@@ -804,13 +900,22 @@ function renderizar(){
     return lista.sort((a,b)=> a.data_sessao.localeCompare(b.data_sessao));
   };
 
-  GRUPOS_ORDEM.forEach(grupo=>{
-    const doGrupo = ordenarItens(visiveis.filter(c => c.grupo === grupo));
+  const secoes = montarSecoes(visiveis, usaDistancia);
+
+  if(secoes.length === 1 && secoes[0].aviso){
+    wrap.innerHTML = `<p class="empty">${secoes[0].aviso}</p>`;
+    return;
+  }
+
+  secoes.forEach(({ titulo, itens })=>{
+    const doGrupo = ordenarItens(itens);
     if(doGrupo.length === 0) return;
 
     const section = document.createElement('div');
     section.className = 'grupo-section';
-    section.innerHTML = `<p class="grupo-title">${grupo} <span class="n">(${doGrupo.length})</span></p>`;
+    if(titulo){
+      section.innerHTML = `<p class="grupo-title">${titulo} <span class="n">(${doGrupo.length})</span></p>`;
+    }
 
     doGrupo.forEach(c=>{
       const isDiscarded = descartados.has(c.id);
@@ -830,22 +935,127 @@ function renderizar(){
           </div>
         </div>
         <div class="actions">
-          ${isDiscarded
-            ? '<button class="action-btn include">Incluir</button>'
-            : '<button class="action-btn discard">Descartar</button>'}
+          <button type="button" class="toggle-switch certame-toggle ${isDiscarded ? '' : 'on'}" role="switch" aria-checked="${!isDiscarded}" title="Incluir na lista impressa"></button>
+          <button class="action-btn editar" data-id="${c.id}">Editar</button>
         </div>
       `;
-      const btn = card.querySelector('.action-btn');
-      btn.addEventListener('click', ()=>{
+      const toggle = card.querySelector('.toggle-switch');
+      toggle.innerHTML = '<span class="toggle-knob"></span>';
+      toggle.addEventListener('click', ()=>{
         if(isDiscarded) descartados.delete(c.id); else descartados.add(c.id);
         salvarDescartados(descartados);
         renderizar();
       });
+      card.querySelector('.action-btn.editar').addEventListener('click', ()=> abrirModalEditar(c));
       section.appendChild(card);
     });
     wrap.appendChild(section);
   });
 }
+
+/* ---- editar classificação de um certame (corrige leitura errada do robô) ---- */
+let certameEditando = null;
+let correcaoRascunho = null;
+
+function criarChipsSelecaoUnica(containerId, opcoes, valorAtual, onSelect){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  opcoes.forEach(opcao=>{
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip' + (opcao === valorAtual ? ' active' : '');
+    chip.textContent = opcao;
+    chip.addEventListener('click', ()=> onSelect(opcao));
+    wrap.appendChild(chip);
+  });
+}
+function criarChipsSelecaoMultipla(containerId, opcoes, valoresAtuais, onToggle){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  opcoes.forEach(opcao=>{
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip' + (valoresAtuais.includes(opcao) ? ' active' : '');
+    chip.textContent = opcao;
+    chip.addEventListener('click', ()=> onToggle(opcao));
+    wrap.appendChild(chip);
+  });
+}
+
+function renderizarCategoriaDoModal(){
+  const opcoes = CATEGORIAS_POR_GRUPO[correcaoRascunho.grupo] || [];
+  if(!opcoes.includes(correcaoRascunho.categoria)) correcaoRascunho.categoria = opcoes[0] || '';
+  criarChipsSelecaoUnica('editar-categoria-chips', opcoes, correcaoRascunho.categoria, (cat)=>{
+    correcaoRascunho.categoria = cat;
+    renderizarCategoriaDoModal();
+  });
+}
+
+function renderizarModalEditar(){
+  criarChipsSelecaoUnica('editar-modalidade-chips', MODALIDADES_ORDEM, correcaoRascunho.modalidade, (m)=>{
+    correcaoRascunho.modalidade = m;
+    renderizarModalEditar();
+  });
+  criarChipsSelecaoUnica('editar-portal-chips', PORTAIS_ORDEM, correcaoRascunho.portal, (p)=>{
+    correcaoRascunho.portal = p;
+    renderizarModalEditar();
+  });
+  criarChipsSelecaoUnica('editar-grupo-chips', GRUPOS_ORDEM, correcaoRascunho.grupo, (g)=>{
+    correcaoRascunho.grupo = g;
+    renderizarModalEditar();
+  });
+  renderizarCategoriaDoModal();
+  criarChipsSelecaoMultipla('editar-tipos-chips', TIPOS_OBRA_ORDEM, correcaoRascunho.tipos_obra, (tipo)=>{
+    const i = correcaoRascunho.tipos_obra.indexOf(tipo);
+    if(i === -1) correcaoRascunho.tipos_obra.push(tipo); else correcaoRascunho.tipos_obra.splice(i, 1);
+    renderizarModalEditar();
+  });
+}
+
+function abrirModalEditar(c){
+  certameEditando = c;
+  correcaoRascunho = {
+    modalidade: c.modalidade,
+    portal: c.portal,
+    grupo: c.grupo,
+    categoria: c.categoria,
+    tipos_obra: (c.tipos_obra || []).slice()
+  };
+  document.getElementById('editar-certame-titulo').textContent =
+    `${c.municipio}${c.uf ? '/' + c.uf : ''} - ${c.objeto}`;
+  document.getElementById('editar-feedback').textContent = '';
+  document.getElementById('editar-restaurar').hidden = !correcoes[c.id];
+  renderizarModalEditar();
+  document.getElementById('editar-modal').hidden = false;
+}
+function fecharModalEditar(){
+  document.getElementById('editar-modal').hidden = true;
+  certameEditando = null;
+  correcaoRascunho = null;
+}
+document.getElementById('editar-fechar').addEventListener('click', fecharModalEditar);
+document.getElementById('editar-cancelar').addEventListener('click', fecharModalEditar);
+document.getElementById('editar-salvar').addEventListener('click', ()=>{
+  if(!certameEditando) return;
+  correcoes[certameEditando.id] = Object.assign({}, correcaoRascunho);
+  salvarCorrecoesStorage(correcoes);
+  aplicarCorrecoesEmDados();
+  montarChipsTipo();
+  atualizarChipsTipo();
+  document.getElementById('editar-feedback').textContent = 'Classificação salva.';
+  renderizar();
+  setTimeout(fecharModalEditar, 700);
+});
+document.getElementById('editar-restaurar').addEventListener('click', ()=>{
+  if(!certameEditando) return;
+  delete correcoes[certameEditando.id];
+  salvarCorrecoesStorage(correcoes);
+  aplicarCorrecoesEmDados();
+  montarChipsTipo();
+  atualizarChipsTipo();
+  renderizar();
+  fecharModalEditar();
+});
 
 carregar();
 

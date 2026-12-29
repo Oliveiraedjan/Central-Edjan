@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612282200";
+  var BUILD = "202612282300";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612282200">
-<link rel="stylesheet" href="style.css?v=202612282200">
+<link rel="stylesheet" href="../assets/style.css?v=202612282300">
+<link rel="stylesheet" href="style.css?v=202612282300">
 </head>
 <body class="module-body">
 
@@ -149,6 +149,17 @@
       <button class="chip" data-ordenar="distancia">Ordenar por Distância</button>
     </div>
 
+    <div class="panel-sub-label">Agrupamento</div>
+    <div class="panel-row chips" id="agrupar-chips">
+      <button class="chip" data-agrupar="municipio">Município</button>
+      <button class="chip active" data-agrupar="grupo">Grupo</button>
+      <button class="chip" data-agrupar="tipo">Tipo de obra</button>
+      <button class="chip" data-agrupar="portal">Portal</button>
+      <button class="chip" data-agrupar="nenhum">Nenhum</button>
+      <button class="chip" data-agrupar="prazo">Prazos</button>
+      <button class="chip" data-agrupar="distancia">Distância</button>
+    </div>
+
     <div class="panel-row raio-row" id="raio-panel" hidden>
       <div class="campo-dropdown dd-wrap raio-municipio-campo">
         <button class="collapse-head" data-collapse="raio-municipio">
@@ -186,6 +197,47 @@
 
 </main>
 
+<!-- ===== Modal: editar classificação do certame ===== -->
+<div id="editar-modal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="editar-fechar" aria-label="Fechar">&times;</button>
+    <h2>Editar classificação</h2>
+    <p class="modelos-sub" id="editar-certame-titulo"></p>
+
+    <div class="campo campo-largo">
+      <label>Modalidade</label>
+      <div class="chips" id="editar-modalidade-chips"></div>
+    </div>
+
+    <div class="campo campo-largo">
+      <label>Portal</label>
+      <div class="chips" id="editar-portal-chips"></div>
+    </div>
+
+    <div class="campo campo-largo">
+      <label>Grupo</label>
+      <div class="chips" id="editar-grupo-chips"></div>
+    </div>
+
+    <div class="campo campo-largo">
+      <label>Categoria</label>
+      <div class="chips" id="editar-categoria-chips"></div>
+    </div>
+
+    <div class="campo campo-largo">
+      <label>Tipo de obra (resumo)</label>
+      <div class="chips" id="editar-tipos-chips"></div>
+    </div>
+
+    <div class="modelos-acoes">
+      <button class="btn btn-primario" id="editar-salvar">Salvar</button>
+      <button class="btn" id="editar-cancelar">Cancelar</button>
+      <button class="btn btn-ghost" id="editar-restaurar">Restaurar original</button>
+      <span class="modelos-feedback" id="editar-feedback"></span>
+    </div>
+  </div>
+</div>
+
 <footer>Edjan de Oliveira Cunha · Engenheiro Civil · CREA-PB 161.256.236-1</footer>
 
 <script>
@@ -204,6 +256,6 @@
   });
 })();
 </script>
-<script src="app.js?v=202612282200"></script>
+<script src="app.js?v=202612282300"></script>
 </body>
 </html>
