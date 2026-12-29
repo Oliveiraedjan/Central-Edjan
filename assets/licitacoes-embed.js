@@ -114,7 +114,7 @@ let estado = {
   ordenarPor: "data",
   agrupamento: "grupo",
   mostrarDescartados: false,
-  mostrarObjetoCompleto: false
+  mostrarObjetoCompleto: true
 };
 
 // Correções manuais: quando o robô classifica errado um certame (modalidade, portal,
@@ -244,6 +244,9 @@ async function carregar(){
   montarChipsUf();
   renderizarListaFiltrosSalvos();
   renderizarTags();
+  atualizarVisibilidadeRaioPanel();
+  atualizarToggleMostrarTudo();
+  atualizarToggleObjetoCompleto();
   renderizar();
   btn.disabled = false;
   btn.innerHTML = original;
@@ -499,13 +502,7 @@ if(painelPesquisaToggle && painelPesquisaBody){
 // Classificação (Data / Distância) e painel de raio
 function atualizarVisibilidadeRaioPanel(){
   const painel = document.getElementById('raio-panel');
-  const precisaRaioKm = estado.ordenarPor === 'distancia';
-  painel.hidden = !(precisaRaioKm || estado.agrupamento === 'distancia');
-  // Quando a distância só está sendo usada para Agrupamento (não para Ordenar), o filtro
-  // de raio em km não tem efeito nenhum: basta escolher o município de referência para a
-  // lista já sair organizada do mais próximo ao mais distante. Nesse caso ocultamos o campo
-  // de km e os atalhos de raio, deixando o campo de município sozinho, com espaço de sobra.
-  painel.classList.toggle('raio-panel-sem-km', !precisaRaioKm);
+  painel.hidden = estado.ordenarPor !== 'distancia';
 }
 document.querySelectorAll('#ordenar-chips .chip').forEach(chip=>{
   chip.addEventListener('click', ()=>{
@@ -756,7 +753,9 @@ function aplicarFiltroSalvo(f){
   estado.raioMunicipio = f.raioMunicipio || '';
   estado.raioKm = f.raioKm ?? null;
   estado.ordenarPor = f.ordenarPor || 'data';
-  estado.agrupamento = f.agrupamento || 'grupo';
+  // "distancia" não existe mais como opção de Agrupamento (virou só critério de
+  // Ordenar/Proximidade); filtros salvos antes dessa mudança caem para "grupo".
+  estado.agrupamento = (f.agrupamento && f.agrupamento !== 'distancia') ? f.agrupamento : 'grupo';
   estado.mostrarDescartados = !!f.mostrarDescartados;
   estado.mostrarObjetoCompleto = !!f.mostrarObjetoCompleto;
 
@@ -842,7 +841,9 @@ function filtrarDados(){
 }
 
 function renderizarMetricas(filtrados){
-  const incluidos = estado.mostrarDescartados ? filtrados : filtrados.filter(c => !descartados.has(c.id));
+  // As métricas refletem o que entraria na lista impressa: sempre sem os descartados,
+  // independente do toggle "Filtros" (que só liga/desliga os filtros de busca).
+  const incluidos = filtrados.filter(c => !descartados.has(c.id));
   const municipios = new Set(incluidos.map(c=>c.municipio));
   const total = incluidos.reduce((s,c)=> s + c.valor_estimado, 0);
   document.getElementById('metrics').innerHTML = `
@@ -881,13 +882,6 @@ function montarSecoes(visiveis, usaDistancia){
     return FAIXAS_PRAZO_ORDEM.map(faixa => ({ titulo: faixa, itens: visiveis.filter(c => faixaPrazo(c.data_sessao) === faixa) }));
   }
 
-  if(agrupamento === 'distancia'){
-    if(!estado.raioMunicipio){
-      return [{ titulo: null, itens: [], aviso: 'Selecione um município de referência para agrupar por distância.' }];
-    }
-    return [{ titulo: null, itens: visiveis }];
-  }
-
   // 'grupo' (padrão)
   return GRUPOS_ORDEM.map(grupo => ({ titulo: grupo, itens: visiveis.filter(c => c.grupo === grupo) }));
 }
@@ -898,9 +892,10 @@ function renderizar(){
   const filtrados = estado.mostrarDescartados ? dados.slice() : filtrarDados();
   renderizarMetricas(filtrados);
 
-  const visiveis = estado.mostrarDescartados
-    ? filtrados
-    : filtrados.filter(c => !descartados.has(c.id));
+  // O botão "Incluir na lista impressa" de cada certame só decide o que entra no PDF
+  // (ver listaParaRelatorio); ele nunca tira o certame da tela. Por isso a lista
+  // exibida aqui nunca filtra por "descartados" — só mostra com a marcação visual.
+  const visiveis = filtrados;
 
   const wrap = document.getElementById('resultados');
   wrap.innerHTML = '';
@@ -910,7 +905,7 @@ function renderizar(){
     return;
   }
 
-  const usaDistancia = (estado.ordenarPor === 'distancia' || estado.agrupamento === 'distancia') && estado.raioMunicipio;
+  const usaDistancia = estado.ordenarPor === 'distancia' && estado.raioMunicipio;
   const ordenarItens = (lista) => {
     if(usaDistancia){
       return lista.sort((a,b)=>{
@@ -1122,7 +1117,9 @@ function diasAteSessao(dataIso){
 }
 function listaParaRelatorio(){
   const filtrados = estado.mostrarDescartados ? dados.slice() : filtrarDados();
-  const visiveis = estado.mostrarDescartados ? filtrados : filtrados.filter(c => !descartados.has(c.id));
+  // A lista impressa nunca inclui os certames marcados como descartados,
+  // independente do toggle "Filtros" (que só liga/desliga os filtros de busca).
+  const visiveis = filtrados.filter(c => !descartados.has(c.id));
   const usaRaio = !!(estado.raioMunicipio && estado.raioKm);
   const grupos = [];
   GRUPOS_ORDEM.forEach(grupo=>{

@@ -116,13 +116,6 @@
 .input-km{ width:72px; min-width:72px; flex:none; text-align:center; }
 .raio-quick{ display:flex; gap:6px; }
 
-/* Agrupamento por Distância (sem Ordenar por Distância): o raio em km não se aplica,
-   então escondemos esses campos e deixamos só o município de referência, com mais espaço
-   para o painel de busca não ficar espremido perto de outros elementos. */
-.raio-panel-sem-km .input-km,
-.raio-panel-sem-km .raio-quick{ display:none; }
-.raio-panel-sem-km .raio-municipio-campo{ max-width:420px; flex:1 1 100%; }
-
 .tipo-tag{ border-color:var(--accent); color:var(--accent); }
 .orgao-tag{ color:var(--ink); }
 
@@ -140,7 +133,7 @@
 }
 .campo .input{ width:100%; }
 
-.tags-ativas{ display:none; flex-wrap:wrap; gap:8px; }
+.tags-ativas{ display:none; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .tags-ativas.show{ display:flex; }
 .tag-filtro{
   display:inline-flex; align-items:center; gap:7px; padding:5px 6px 5px 12px; border-radius:100px;
@@ -190,7 +183,7 @@
 }
 
 /* Seções recolhíveis, lado a lado, com cara de botão (não de linha de texto solta) */
-.collapse-wrap{ display:flex; flex-direction:column; gap:0; }
+.collapse-wrap{ display:flex; flex-direction:column; gap:0; margin-bottom:16px; }
 .collapse-row{ display:flex; gap:28px; row-gap:16px; flex-wrap:wrap; }
 .collapse-head{
   display:flex; align-items:center; gap:6px; cursor:pointer; flex-shrink:0;
