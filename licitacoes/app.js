@@ -906,6 +906,11 @@ function renderizar(){
     return;
   }
 
+  const tituloLista = document.createElement('p');
+  tituloLista.className = 'lista-titulo';
+  tituloLista.textContent = 'RELAÇÕES DE LICITAÇÕES';
+  wrap.appendChild(tituloLista);
+
   secoes.forEach(({ titulo, itens })=>{
     const doGrupo = ordenarItens(itens);
     if(doGrupo.length === 0) return;
