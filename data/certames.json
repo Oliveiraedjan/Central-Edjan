@@ -22,7 +22,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Licitanet"
+      "portal": "Licitanet",
+      "numero_processo": "0786/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-002",
@@ -44,7 +46,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0977/2027",
+      "hora_sessao": "08:30"
     },
     {
       "id": "ex-003",
@@ -66,7 +70,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0486/2027",
+      "hora_sessao": "15:30"
     },
     {
       "id": "ex-004",
@@ -88,7 +94,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Licitanet"
+      "portal": "Licitanet",
+      "numero_processo": "0917/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-005",
@@ -110,7 +118,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BNC"
+      "portal": "BNC",
+      "numero_processo": "0381/2027",
+      "hora_sessao": "15:00"
     },
     {
       "id": "ex-006",
@@ -132,7 +142,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0655/2027",
+      "hora_sessao": "15:30"
     },
     {
       "id": "ex-007",
@@ -154,7 +166,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Outros"
+      "portal": "Outros",
+      "numero_processo": "0741/2027",
+      "hora_sessao": "08:30"
     },
     {
       "id": "ex-008",
@@ -176,7 +190,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0207/2027",
+      "hora_sessao": "14:30"
     },
     {
       "id": "ex-009",
@@ -198,7 +214,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0363/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-010",
@@ -220,7 +238,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Presencial"
+      "portal": "Presencial",
+      "numero_processo": "0129/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-011",
@@ -242,7 +262,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0774/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-012",
@@ -265,7 +287,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0840/2027",
+      "hora_sessao": "11:00"
     },
     {
       "id": "ex-013",
@@ -288,7 +312,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Presencial"
+      "portal": "Presencial",
+      "numero_processo": "0149/2027",
+      "hora_sessao": "14:30"
     },
     {
       "id": "ex-014",
@@ -311,7 +337,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0245/2027",
+      "hora_sessao": "15:30"
     },
     {
       "id": "ex-015",
@@ -333,7 +361,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0615/2027",
+      "hora_sessao": "08:30"
     },
     {
       "id": "ex-016",
@@ -355,7 +385,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0762/2027",
+      "hora_sessao": "09:00"
     },
     {
       "id": "ex-017",
@@ -377,7 +409,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0958/2027",
+      "hora_sessao": "11:00"
     },
     {
       "id": "ex-018",
@@ -399,7 +433,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BNC"
+      "portal": "BNC",
+      "numero_processo": "0990/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-019",
@@ -421,7 +457,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Outros"
+      "portal": "Outros",
+      "numero_processo": "0458/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-020",
@@ -443,7 +481,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0317/2027",
+      "hora_sessao": "08:30"
     },
     {
       "id": "ex-021",
@@ -465,7 +505,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0306/2027",
+      "hora_sessao": "14:30"
     },
     {
       "id": "ex-022",
@@ -487,7 +529,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BNC"
+      "portal": "BNC",
+      "numero_processo": "0228/2027",
+      "hora_sessao": "09:00"
     },
     {
       "id": "ex-023",
@@ -509,7 +553,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Licitanet"
+      "portal": "Licitanet",
+      "numero_processo": "0720/2027",
+      "hora_sessao": "09:00"
     },
     {
       "id": "ex-024",
@@ -531,7 +577,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0308/2027",
+      "hora_sessao": "10:00"
     },
     {
       "id": "ex-025",
@@ -553,7 +601,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0673/2027",
+      "hora_sessao": "14:00"
     },
     {
       "id": "ex-026",
@@ -575,7 +625,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0164/2027",
+      "hora_sessao": "09:00"
     },
     {
       "id": "ex-027",
@@ -597,7 +649,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0445/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-028",
@@ -619,7 +673,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Outros"
+      "portal": "Outros",
+      "numero_processo": "0611/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-029",
@@ -641,7 +697,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BNC"
+      "portal": "BNC",
+      "numero_processo": "0854/2027",
+      "hora_sessao": "15:00"
     },
     {
       "id": "ex-030",
@@ -663,7 +721,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0312/2027",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-031",
@@ -685,7 +745,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0953/2027",
+      "hora_sessao": "11:00"
     },
     {
       "id": "ex-032",
@@ -707,7 +769,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Presencial"
+      "portal": "Presencial",
+      "numero_processo": "0131/2027",
+      "hora_sessao": "15:00"
     },
     {
       "id": "ex-033",
@@ -729,7 +793,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0786/2027",
+      "hora_sessao": "14:00"
     },
     {
       "id": "ex-034",
@@ -751,7 +817,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Outros"
+      "portal": "Outros",
+      "numero_processo": "0290/2027",
+      "hora_sessao": "08:30"
     },
     {
       "id": "ex-035",
@@ -773,7 +841,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0268/2027",
+      "hora_sessao": "14:00"
     },
     {
       "id": "ex-036",
@@ -795,7 +865,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0559/2027",
+      "hora_sessao": "11:00"
     },
     {
       "id": "ex-037",
@@ -817,7 +889,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0372/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-038",
@@ -839,7 +913,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Presencial"
+      "portal": "Presencial",
+      "numero_processo": "0328/2027",
+      "hora_sessao": "08:30"
     },
     {
       "id": "ex-039",
@@ -861,7 +937,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0395/2027",
+      "hora_sessao": "09:00"
     },
     {
       "id": "ex-040",
@@ -883,7 +961,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0631/2027",
+      "hora_sessao": "11:00"
     },
     {
       "id": "ex-041",
@@ -905,7 +985,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0547/2027",
+      "hora_sessao": "14:00"
     },
     {
       "id": "ex-042",
@@ -927,7 +1009,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0145/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-043",
@@ -949,7 +1033,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0862/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-044",
@@ -971,7 +1057,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Licitanet"
+      "portal": "Licitanet",
+      "numero_processo": "0827/2026",
+      "hora_sessao": "09:30"
     },
     {
       "id": "ex-045",
@@ -994,7 +1082,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BLL"
+      "portal": "BLL",
+      "numero_processo": "0202/2027",
+      "hora_sessao": "14:30"
     },
     {
       "id": "ex-046",
@@ -1016,7 +1106,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Presencial"
+      "portal": "Presencial",
+      "numero_processo": "0910/2027",
+      "hora_sessao": "15:30"
     },
     {
       "id": "ex-047",
@@ -1038,7 +1130,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "BNC"
+      "portal": "BNC",
+      "numero_processo": "0872/2027",
+      "hora_sessao": "10:00"
     },
     {
       "id": "ex-048",
@@ -1060,7 +1154,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0385/2027",
+      "hora_sessao": "14:30"
     },
     {
       "id": "ex-049",
@@ -1082,7 +1178,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0869/2027",
+      "hora_sessao": "14:00"
     },
     {
       "id": "ex-050",
@@ -1104,7 +1202,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0368/2027",
+      "hora_sessao": "09:00"
     },
     {
       "id": "ex-051",
@@ -1126,7 +1226,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Portal de compras públicas"
+      "portal": "Portal de compras públicas",
+      "numero_processo": "0342/2027",
+      "hora_sessao": "10:30"
     },
     {
       "id": "ex-052",
@@ -1148,7 +1250,9 @@
         "PNCP",
         "FAMUP"
       ],
-      "portal": "Licitanet"
+      "portal": "Licitanet",
+      "numero_processo": "0993/2027",
+      "hora_sessao": "09:30"
     }
   ]
 }

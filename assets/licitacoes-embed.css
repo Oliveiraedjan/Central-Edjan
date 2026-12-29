@@ -116,9 +116,6 @@
 .input-km{ width:72px; min-width:72px; flex:none; text-align:center; }
 .raio-quick{ display:flex; gap:6px; }
 
-.tipo-tag{ border-color:var(--accent); color:var(--accent); }
-.orgao-tag{ color:var(--ink); }
-
 /* Bloco de filtros do processo: UF / Objeto / Órgão / Modalidade / Período */
 .processo-grid{
   display:grid; grid-template-columns:1fr 1fr; gap:12px;
@@ -241,23 +238,57 @@
 .grupo-title .n{ color:var(--accent); }
 
 .certame{
-  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px;
-  display:flex; gap:14px; align-items:flex-start; margin-bottom:10px;
+  background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px;
+  margin-bottom:10px;
 }
-.certame .date{
-  font-family:"IBM Plex Mono",monospace; font-size:.78rem; color:var(--accent); flex-shrink:0; width:52px; text-align:center;
-  border:1px solid var(--line); border-radius:12px; padding:6px 4px;
+.certame.discarded{ opacity:.5; }
+
+/* linha de topo: nº de ordem, modalidade, processo, órgão e (quando ativo) a distância */
+.certame-topo{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--line);
+  font-size:.78rem; color:var(--muted);
 }
-.certame .body{ flex:1; min-width:0; }
-.certame .linha-principal{ font-size:.92rem; line-height:1.4; }
-.certame .linha-principal .valor{ font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--ink); }
-.certame .meta{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center; }
+.certame-topo-principal{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0; }
+.certame-topo .sep{ color:var(--line); }
+.ordem-badge{
+  font-family:"IBM Plex Mono",monospace; font-size:.72rem; font-weight:600; color:var(--ink);
+  border:1px solid var(--line); border-radius:6px; padding:2px 7px; flex-shrink:0;
+}
+.certame-modalidade{ font-weight:700; letter-spacing:.03em; text-transform:uppercase; color:var(--ink); }
+.certame-processo{ font-family:"IBM Plex Mono",monospace; color:var(--muted); }
+.certame-orgao{ color:var(--accent); }
+.certame-distancia{ white-space:nowrap; flex-shrink:0; }
+
+/* linha principal: quando, onde, valor, objeto e ação */
+.certame-corpo{ display:flex; align-items:flex-start; gap:16px; }
+.certame-quando{ flex-shrink:0; width:60px; }
+.certame-data{ font-family:"IBM Plex Mono",monospace; font-size:.86rem; font-weight:600; color:var(--accent); }
+.certame-hora{ font-size:.74rem; color:var(--muted); margin-top:2px; }
+.certame-onde{ flex-shrink:0; width:110px; }
+.certame-municipio{ font-weight:700; color:var(--ink); font-size:.92rem; }
+.certame-uf{ font-size:.74rem; color:var(--muted); }
+.certame-valor{
+  font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--ink); font-size:.92rem;
+  flex-shrink:0; white-space:nowrap;
+}
+.certame-objeto{ flex:1; min-width:0; font-size:.92rem; font-weight:600; color:var(--ink); line-height:1.4; }
+.certame-acao{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+
+/* linha de rodapé: local (portal) e fontes de publicação */
+.certame-rodape{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding-top:10px; margin-top:10px; border-top:1px solid var(--line);
+  font-size:.76rem; color:var(--muted);
+}
+.certame-local a{ color:var(--accent); text-decoration:none; }
+.certame-local a:hover{ text-decoration:underline; }
+.certame-publicado{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
 .src-tag{
   font-family:"IBM Plex Mono",monospace; font-size:.68rem; padding:2px 7px; border-radius:100px;
   border:1px solid var(--line); color:var(--muted);
 }
-.certame .actions{ display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
-.certame.discarded{ opacity:.5; }
 .action-btn{
   padding:5px 10px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--muted);
   font-size:.76rem; cursor:pointer; font-family:inherit;
@@ -270,3 +301,11 @@
 /* ---- edição de classificação por certame (toggle + modal) ---- */
 .certame-toggle{ transform:scale(.85); }
 .action-btn.editar{ text-align:center; }
+
+@media (max-width:640px){
+  .certame-corpo{ flex-wrap:wrap; }
+  .certame-quando{ width:auto; }
+  .certame-onde{ width:auto; }
+  .certame-objeto{ flex-basis:100%; order:4; }
+  .certame-acao{ flex-direction:row; align-items:center; margin-left:auto; }
+}
