@@ -1227,7 +1227,9 @@ function gerarPdfBlob(cliente){
     doc.text(grupo.toUpperCase() + ' (' + itens.length + ')', margem, y); y += 6;
 
     itens.forEach(({ certame: c, pertoDeVencer, dentroDoRaio, distancia })=>{
-      const linhaPrincipal = c.municipio + (c.uf ? '/' + c.uf : '') + ' - ' + c.objeto;
+      // Segue o mesmo toggle "Nome do objeto completo" usado na tela.
+      const objetoExibidoPdf = estado.mostrarObjetoCompleto ? (c.objeto_completo || c.objeto) : c.objeto;
+      const linhaPrincipal = c.municipio + (c.uf ? '/' + c.uf : '') + ' - ' + objetoExibidoPdf;
       const linhaQuebrada = doc.splitTextToSize(linhaPrincipal, larguraUtil - 4);
       const linhasMeta = [c.orgao, c.modalidade, c.portal].filter(Boolean).join(' · ');
       const alturaBloco = 5 + linhaQuebrada.length * 4.2 + (linhasMeta ? 4 : 0) + 3;
