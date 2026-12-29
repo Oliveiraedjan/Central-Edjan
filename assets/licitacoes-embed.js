@@ -1221,47 +1221,98 @@ function gerarPdfBlob(cliente){
     doc.text('Nenhum certame encontrado com os filtros atuais.', margem, y);
   }
 
+  let ordemGlobalPdf = 0; // mesma numeração sequencial usada no card da tela
+
   grupos.forEach(({ grupo, itens })=>{
     novaPaginaSeNecessario(10);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(0,96,108);
     doc.text(grupo.toUpperCase() + ' (' + itens.length + ')', margem, y); y += 6;
 
     itens.forEach(({ certame: c, pertoDeVencer, dentroDoRaio, distancia })=>{
+      ordemGlobalPdf++;
       // Segue o mesmo toggle "Nome do objeto completo" usado na tela.
       const objetoExibidoPdf = estado.mostrarObjetoCompleto ? (c.objeto_completo || c.objeto) : c.objeto;
-      const linhaPrincipal = c.municipio + (c.uf ? '/' + c.uf : '') + ' - ' + objetoExibidoPdf;
-      const linhaQuebrada = doc.splitTextToSize(linhaPrincipal, larguraUtil - 4);
-      const linhasMeta = [c.orgao, c.modalidade, c.portal].filter(Boolean).join(' · ');
-      const alturaBloco = 5 + linhaQuebrada.length * 4.2 + (linhasMeta ? 4 : 0) + 3;
+      const objetoQuebrado = doc.splitTextToSize(objetoExibidoPdf, larguraUtil - 4);
+      const urlPortal = PORTAL_URLS[c.portal];
+      const publicadoTexto = (c.fontes || []).join(', ');
+
+      const alturaBloco = 4.4 + 4.6 + objetoQuebrado.length * 4.2 + 4.2 + 5;
       novaPaginaSeNecessario(alturaBloco);
 
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20,20,20);
-      doc.text(formatarData(c.data_sessao), margem, y);
+      // Linha 1 (cabeçalho): Nº de ordem · modalidade · Nº do processo · órgão (+ badges)
+      let xCab = margem;
+      const ordemTexto = 'Nº ' + String(ordemGlobalPdf).padStart(2, '0');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(20,20,20);
+      doc.text(ordemTexto, xCab, y); xCab += doc.getTextWidth(ordemTexto) + 4;
 
-      let xTag = margem + 14;
+      if (c.modalidade) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(20,20,20);
+        doc.text(c.modalidade.toUpperCase(), xCab, y); xCab += doc.getTextWidth(c.modalidade.toUpperCase()) + 4;
+      }
+      if (c.numero_processo) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120,120,120);
+        const procTexto = 'Nº ' + c.numero_processo;
+        doc.text(procTexto, xCab, y); xCab += doc.getTextWidth(procTexto) + 4;
+      }
+      if (c.orgao) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(0,96,108);
+        doc.text(c.orgao, xCab, y); xCab += doc.getTextWidth(c.orgao) + 4;
+      }
       if (pertoDeVencer) {
-        doc.setFontSize(7.5); doc.setTextColor(180,60,0);
-        doc.text('PRAZO PRÓXIMO', xTag, y);
-        xTag += doc.getTextWidth('PRAZO PRÓXIMO') + 4;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(180,60,0);
+        doc.text('PRAZO PRÓXIMO', xCab, y); xCab += doc.getTextWidth('PRAZO PRÓXIMO') + 4;
       }
       if (dentroDoRaio) {
-        doc.setFontSize(7.5); doc.setTextColor(0,96,108);
-        doc.text('DENTRO DO RAIO' + (distancia !== null ? ' (' + distancia.toFixed(0) + ' km)' : ''), xTag, y);
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5); doc.setTextColor(0,96,108);
+        doc.text('DENTRO DO RAIO' + (distancia !== null ? ' (' + distancia.toFixed(0) + ' km)' : ''), xCab, y);
       }
+      y += 4.4;
+
+      // Linha 2: data + hora, município/UF e valor estimado
+      const dataTexto = formatarDataCompleta(c.data_sessao);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(0,96,108);
+      doc.text(dataTexto, margem, y);
+      let xLinha2 = margem + doc.getTextWidth(dataTexto) + 3;
+      if (c.hora_sessao) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
+        const horaTexto = c.hora_sessao + 'h';
+        doc.text(horaTexto, xLinha2, y); xLinha2 += doc.getTextWidth(horaTexto) + 5;
+      }
+      const municipioTexto = c.municipio + (c.uf ? '/' + c.uf : '');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+      doc.text(municipioTexto, xLinha2, y); xLinha2 += doc.getTextWidth(municipioTexto) + 6;
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(20,20,20);
+      doc.text(formatarMoeda(c.valor_estimado), xLinha2, y);
       y += 4.6;
 
+      // Linha(s) 3: objeto (completo ou resumido, conforme o toggle)
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(20,20,20);
-      doc.text(linhaQuebrada, margem + 14, y);
-      y += linhaQuebrada.length * 4.2;
+      doc.text(objetoQuebrado, margem, y);
+      y += objetoQuebrado.length * 4.2;
 
-      doc.setFont('helvetica', 'bold'); doc.setTextColor(20,20,20);
-      doc.text(formatarMoeda(c.valor_estimado), margem + 14, y); y += 4.2;
-
-      if (linhasMeta) {
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120,120,120);
-        doc.text(linhasMeta, margem + 14, y); y += 4.2;
+      // Linha 4 (rodapé): Local (link do portal) e Publicado em (fontes)
+      let xRodape = margem;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
+      doc.text('Local: ', xRodape, y); xRodape += doc.getTextWidth('Local: ');
+      if (urlPortal) {
+        doc.setTextColor(0,96,108);
+        doc.textWithLink(urlPortal, xRodape, y, { url: 'https://' + urlPortal });
+        xRodape += doc.getTextWidth(urlPortal) + 6;
+      } else {
+        doc.setTextColor(120,120,120);
+        const localTexto = c.portal || '—';
+        doc.text(localTexto, xRodape, y); xRodape += doc.getTextWidth(localTexto) + 6;
       }
-      y += 2.5;
+      if (publicadoTexto) {
+        doc.setTextColor(120,120,120);
+        doc.text('Publicado em: ' + publicadoTexto, xRodape, y);
+      }
+      y += 4.2;
+
+      y += 1.5;
+      doc.setDrawColor(235,235,235);
+      doc.line(margem, y, 210 - margem, y);
+      y += 3;
     });
     y += 3;
   });
