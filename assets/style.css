@@ -207,6 +207,8 @@ textarea.input{ width:100%; resize:vertical; font-family:inherit; }
 .pdf-preview-frame{ width:100%; height:65vh; border:1px solid var(--line); border-radius:12px; background:#fff; }
 
 /* ---- cadastro de clientes ---- */
+.cli-panel-header{ justify-content:space-between; }
+.cli-panel-header-acoes{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
 .cli-select-campo{ flex:1; min-width:0; }
 .cli-select-item{ justify-content:space-between; }
 .cli-select-item > span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
