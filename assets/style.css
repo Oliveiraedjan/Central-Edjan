@@ -296,7 +296,16 @@ textarea.input{ width:100%; resize:vertical; font-family:inherit; }
 .edit-profile-actions .btn-primary{ width:auto; padding:9px 28px; }
 
 /* ---- painel profissional (dashboard) ---- */
-#dashboard-view{ display:flex; width:100%; min-height:100vh; align-items:stretch; }
+/* No celular, o navegador muda a altura real da janela quando a barra de endereço
+   minimiza/aparece ao rolar. "100vh" sozinho fica preso à altura do primeiro cálculo,
+   deixando uma borda do fundo da página aparecendo abaixo da área de trabalho quando
+   essa altura muda. "100dvh" (altura dinâmica) acompanha a mudança; o "100vh" antes dele
+   é só um reserva para navegadores antigos que ainda não entendem "dvh". */
+body.tela-dashboard{ padding:0; align-items:stretch; }
+#dashboard-view{
+  display:flex; width:100%; align-items:stretch;
+  min-height:100vh; min-height:100dvh;
+}
 .sidebar-left{
   width:248px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--line);
   display:flex; flex-direction:column; padding:18px 14px; transition:width .15s ease;
