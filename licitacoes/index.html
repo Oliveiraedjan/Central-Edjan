@@ -7,7 +7,7 @@
 <meta name="description" content="Monitoramento de certames de obras na Paraíba, com filtros e métricas por grupo de obra.">
 <script>
 (function(){
-  var BUILD = "202612290502";
+  var BUILD = "202612290600";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612290502">
-<link rel="stylesheet" href="style.css?v=202612290502">
+<link rel="stylesheet" href="../assets/style.css?v=202612290600">
+<link rel="stylesheet" href="style.css?v=202612290600">
 </head>
 <body class="module-body">
 
@@ -146,18 +146,7 @@
     <div class="panel-sub-label">Classificação</div>
     <div class="panel-row chips" id="ordenar-chips">
       <button class="chip active" data-ordenar="data">Ordenar por Data</button>
-      <button class="chip" data-ordenar="distancia">Ordenar por Distância</button>
-    </div>
-
-    <div class="panel-sub-label">Agrupamento</div>
-    <div class="panel-row chips" id="agrupar-chips">
-      <button class="chip" data-agrupar="municipio">Município</button>
-      <button class="chip active" data-agrupar="grupo">Grupo</button>
-      <button class="chip" data-agrupar="tipo">Tipo de obra</button>
-      <button class="chip" data-agrupar="portal">Portal</button>
-      <button class="chip" data-agrupar="nenhum">Nenhum</button>
-      <button class="chip" data-agrupar="prazo">Prazos</button>
-      <button class="chip" data-agrupar="distancia">Distância</button>
+      <button class="chip" data-ordenar="distancia">Proximidade</button>
     </div>
 
     <div class="panel-row raio-row" id="raio-panel" hidden>
@@ -183,6 +172,16 @@
       <button class="btn btn-ghost" id="limpar-raio">Limpar</button>
     </div>
 
+    <div class="panel-sub-label">Agrupamento</div>
+    <div class="panel-row chips" id="agrupar-chips">
+      <button class="chip" data-agrupar="municipio">Município</button>
+      <button class="chip active" data-agrupar="grupo">Grupo</button>
+      <button class="chip" data-agrupar="tipo">Tipo de obra</button>
+      <button class="chip" data-agrupar="portal">Portal</button>
+      <button class="chip" data-agrupar="nenhum">Nenhum</button>
+      <button class="chip" data-agrupar="prazo">Prazos</button>
+    </div>
+
     <div class="toggle-row">
       <span>Filtros</span>
       <button type="button" class="toggle-switch on" id="mostrar-descartados" role="switch" aria-checked="true">
@@ -193,10 +192,10 @@
       <span class="toggle-divisor"></span>
 
       <span>Nome do objeto completo</span>
-      <button type="button" class="toggle-switch" id="mostrar-objeto-completo" role="switch" aria-checked="false">
+      <button type="button" class="toggle-switch on" id="mostrar-objeto-completo" role="switch" aria-checked="true">
         <span class="toggle-knob"></span>
       </button>
-      <span class="toggle-estado" id="toggle-objeto-completo-estado">Desligado</span>
+      <span class="toggle-estado" id="toggle-objeto-completo-estado">Ligado</span>
     </div>
     </div>
   </div>
@@ -264,6 +263,6 @@
   });
 })();
 </script>
-<script src="app.js?v=202612290502"></script>
+<script src="app.js?v=202612290600"></script>
 </body>
 </html>
