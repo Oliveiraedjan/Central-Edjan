@@ -384,8 +384,13 @@ body.tela-dashboard{ padding:0; align-items:stretch; }
 .sidebar-right.collapsed .sidebar-right-body{ display:none; }
 
 @media (max-width:860px){
-  .sidebar-left{ position:fixed; inset:0 auto 0 0; z-index:20; }
-  .sidebar-right{ position:fixed; inset:0 0 0 auto; z-index:20; }
+  /* Ao virar "position:fixed" nessa largura, as sidebars saem do fluxo e passam a
+     calcular sua própria altura, sem herdar o 100dvh já aplicado no #dashboard-view.
+     Sem isso, elas ficam travadas na altura "grande" da tela (sem a barra de
+     endereço) e sobra uma borda do fundo da página abaixo delas quando a barra
+     de endereço do celular está visível. */
+  .sidebar-left{ position:fixed; inset:0 auto 0 0; z-index:20; height:100vh; height:100dvh; }
+  .sidebar-right{ position:fixed; inset:0 0 0 auto; z-index:20; height:100vh; height:100dvh; }
 }
 
 /* ---- shared module chrome (licitacoes e futuros módulos) ---- */
