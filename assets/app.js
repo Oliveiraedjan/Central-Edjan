@@ -1047,7 +1047,7 @@
     }
     function abrirNovoCliente(){
       limparFormulario();
-      cliFormTitulo.textContent = 'Novo cliente';
+      cliFormTitulo.textContent = 'Novo cadastro';
       cliFormPanel.hidden = false;
       tirarSnapshot();
       cliNome.focus();
@@ -1073,7 +1073,7 @@
       abrirPrimeiraAba();
       cliFeedback.textContent = '';
       cliExcluir.hidden = false;
-      cliFormTitulo.textContent = cliente.nome || 'Cliente';
+      cliFormTitulo.textContent = cliente.nome || 'Cadastro';
       cliFormPanel.hidden = false;
       tirarSnapshot();
     }
@@ -1100,18 +1100,23 @@
       }
       salvarClientes(lista);
       renderizarSelectClientes();
-      cliFeedback.textContent = 'Cliente salvo.';
+      cliFeedback.textContent = 'Cadastro salvo.';
       cliEditandoId = cliente.id;
       cliExcluir.hidden = false;
       tirarSnapshot();
       setTimeout(function(){ cliFeedback.textContent = ''; }, 2500);
       return true;
     }
-    if (cliSalvar) cliSalvar.addEventListener('click', salvarClienteAtual);
+    if (cliSalvar) {
+      cliSalvar.addEventListener('click', function(){
+        if (!window.confirm('Deseja salvar as alterações?')) return;
+        salvarClienteAtual();
+      });
+    }
     if (cliExcluir) {
       cliExcluir.addEventListener('click', function(){
         if (!cliEditandoId) return;
-        if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
+        if (!window.confirm('Deseja excluir este cadastro?')) return;
         var lista = lerClientes().filter(function(c){ return String(c.id) !== String(cliEditandoId); });
         salvarClientes(lista);
         renderizarSelectClientes();
@@ -1119,15 +1124,11 @@
       });
     }
 
-    /* ---- fechar / trocar de cliente, com aviso de alterações não salvas ---- */
+    /* ---- fechar / trocar de cadastro, com aviso de alterações não salvas ---- */
     function tentarTrocarCliente(callback){
       if (cliFormPanel.hidden) { callback(); return; }
       if (formularioAlterado()) {
-        if (window.confirm('Há alterações não salvas neste cliente. Deseja salvar antes de continuar?')) {
-          if (!salvarClienteAtual()) return;
-        } else if (!window.confirm('Descartar as alterações e continuar sem salvar?')) {
-          return;
-        }
+        if (!window.confirm('Deseja sair sem salvar? Informações alteradas não foram salvas.')) return;
       }
       callback();
     }
@@ -1154,7 +1155,7 @@
       if (cliSelectCount) cliSelectCount.textContent = todos.length ? '(' + todos.length + ')' : '';
       if (!cliSelectLista) return;
       if (lista.length === 0) {
-        cliSelectLista.innerHTML = '<p class="cli-linha-vazia">Nenhum cliente encontrado.</p>';
+        cliSelectLista.innerHTML = '<p class="cli-linha-vazia">Nenhum cadastro encontrado.</p>';
         return;
       }
       cliSelectLista.innerHTML = lista.map(function(c){
@@ -1188,7 +1189,7 @@
         var delBtn = e.target.closest('.cli-select-excluir');
         if (delBtn) {
           e.stopPropagation();
-          if (!window.confirm('Excluir este cliente? Essa ação não pode ser desfeita.')) return;
+          if (!window.confirm('Deseja excluir este cadastro?')) return;
           var idDel = delBtn.getAttribute('data-id');
           var lista = lerClientes().filter(function(c){ return String(c.id) !== idDel; });
           salvarClientes(lista);

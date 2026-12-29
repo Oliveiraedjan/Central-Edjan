@@ -7,7 +7,7 @@
 <meta name="description" content="Central de ferramentas profissionais de Edjan de Oliveira Cunha, engenheiro civil autônomo em João Pessoa/PB.">
 <script>
 (function(){
-  var BUILD = "202612282100";
+  var BUILD = "202612282200";
   var KEY = "cc_build_check_" + BUILD;
   var theme = localStorage.getItem('cc_theme');
   if (theme === 'light' || theme === 'dark') {
@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612282100">
-<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612282100">
+<link rel="stylesheet" href="assets/style.css?v=202612282200">
+<link rel="stylesheet" href="assets/licitacoes-embed.css?v=202612282200">
 </head>
 <body>
 
@@ -51,7 +51,7 @@
 <main id="public-view">
 
   <section id="hero">
-    <div class="mark"><img src="assets/avatar.png?v=202612282100" alt="Edjan Cunha"></div>
+    <div class="mark"><img src="assets/avatar.png?v=202612282200" alt="Edjan Cunha"></div>
     <h1>Edjan de Oliveira Cunha</h1>
     <p class="credentials">Engenheiro Civil · CREA-PB 161.256.236-1</p>
     <p class="credentials">João Pessoa/PB</p>
@@ -155,7 +155,7 @@
   </header>
   <main class="client-main edit-profile-main">
     <div class="edit-profile-photo-row">
-      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612282100" alt="Foto de perfil"></div>
+      <div class="mark"><img id="edit-profile-avatar-preview" src="assets/avatar.png?v=202612282200" alt="Foto de perfil"></div>
       <input type="file" id="input-foto-perfil" accept="image/*" hidden>
       <button id="btn-mudar-foto" class="btn-secondary">Mudar foto</button>
     </div>
@@ -392,7 +392,7 @@
             <div class="campo campo-dropdown dd-wrap cli-select-campo">
               <button class="collapse-head" data-collapse="cli-select" id="cli-select-toggle">
                 <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-                Selecionar cliente<span class="collapse-count" id="cli-select-count"></span>
+                Selecionar cadastro<span class="collapse-count" id="cli-select-count"></span>
               </button>
               <div class="collapse-body municipio-painel" id="cli-select-chips">
                 <div class="municipio-busca-row">
@@ -401,16 +401,19 @@
                 <div class="municipio-lista" id="cli-select-lista"></div>
               </div>
             </div>
-            <button class="btn btn-primario" id="cli-novo">+ Novo cliente</button>
+            <button class="btn btn-primario" id="cli-novo">+ Novo cadastro</button>
           </div>
         </div>
 
         <div class="panel" id="cli-form-panel" hidden>
-          <div class="panel-header">
-            <h2 class="panel-title" id="cli-form-titulo">Novo cliente</h2>
-            <button class="panel-collapse-toggle" id="cli-fechar" aria-label="Fechar" title="Fechar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
+          <div class="panel-header cli-panel-header">
+            <h2 class="panel-title" id="cli-form-titulo">Novo cadastro</h2>
+            <div class="cli-panel-header-acoes">
+              <button class="btn btn-ghost" id="cli-excluir" hidden>Excluir</button>
+              <button class="panel-collapse-toggle" id="cli-fechar" aria-label="Fechar" title="Fechar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
           </div>
 
           <div class="cli-tabs">
@@ -510,9 +513,8 @@
           </div>
 
           <div class="modelos-acoes">
-            <button class="btn btn-primario" id="cli-salvar">Salvar cliente</button>
+            <button class="btn btn-primario" id="cli-salvar">Salvar cadastro</button>
             <button class="btn" id="cli-cancelar">Cancelar</button>
-            <button class="btn btn-ghost" id="cli-excluir" hidden>Excluir cliente</button>
             <span class="modelos-feedback" id="cli-feedback"></span>
           </div>
 
@@ -541,11 +543,11 @@
     <button class="modal-close" id="gerar-pdf-fechar" aria-label="Fechar">&times;</button>
     <h2>Gerar lista de licitações</h2>
     <div class="campo campo-largo">
-      <label for="gerar-pdf-empresa">Cliente</label>
+      <label for="gerar-pdf-empresa">Cadastro</label>
       <select id="gerar-pdf-empresa" class="input"></select>
     </div>
     <p class="modelos-sub" id="gerar-pdf-sem-empresa" hidden>
-      Nenhum cliente cadastrado ainda. Cadastre em Cadastro → Clientes.
+      Nenhum cadastro feito ainda. Cadastre em Cadastro.
     </p>
     <div class="modelos-acoes">
       <button class="btn btn-primario" id="gerar-pdf-confirmar">Gerar PDF</button>
@@ -567,8 +569,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-<script src="assets/app.js?v=202612282100"></script>
-<script src="assets/licitacoes-embed.js?v=202612282100"></script>
+<script src="assets/app.js?v=202612282200"></script>
+<script src="assets/licitacoes-embed.js?v=202612282200"></script>
 
 </body>
 </html>
