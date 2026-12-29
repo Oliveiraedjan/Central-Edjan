@@ -170,6 +170,18 @@ function formatarDataCurta(iso){
   const [y,m,d] = iso.split('-');
   return `${d}/${m}`;
 }
+function formatarDataCompleta(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y.slice(2)}`;
+}
+// Site oficial de cada portal, usado no card como "Local". Portais sem site próprio
+// (sessão presencial, ou fonte avulsa classificada como "Outros") não geram link.
+const PORTAL_URLS = {
+  "Portal de compras públicas": "www.portaldecompraspublicas.com.br",
+  "Licitanet": "www.licitanet.com.br",
+  "BLL": "www.bll.org.br",
+  "BNC": "www.bnc.org.br"
+};
 // Distância em linha reta (fórmula de Haversine), em km
 function distanciaKm(lat1, lon1, lat2, lon2){
   const R = 6371;
@@ -930,6 +942,8 @@ function renderizar(){
   tituloLista.textContent = 'RELAÇÕES DE LICITAÇÕES';
   wrap.appendChild(tituloLista);
 
+  let ordemGlobal = 0; // numeração sequencial do card, contínua ao longo de toda a lista exibida
+
   secoes.forEach(({ titulo, itens })=>{
     const doGrupo = ordenarItens(itens);
     if(doGrupo.length === 0) return;
@@ -941,25 +955,46 @@ function renderizar(){
     }
 
     doGrupo.forEach(c=>{
+      ordemGlobal++;
       const isDiscarded = descartados.has(c.id);
       const objetoExibido = estado.mostrarObjetoCompleto ? (c.objeto_completo || c.objeto) : c.objeto;
+      const distKm = usaDistancia ? distanciaAteReferencia(c.municipio) : null;
+      const urlPortal = PORTAL_URLS[c.portal];
       const card = document.createElement('div');
       card.className = 'certame' + (isDiscarded ? ' discarded' : '');
       card.innerHTML = `
-        <div class="date">${formatarData(c.data_sessao)}</div>
-        <div class="body">
-          <div class="linha-principal">${c.municipio}${c.uf ? `/${c.uf}` : ''} - ${objetoExibido} - <span class="valor">${formatarMoeda(c.valor_estimado)}</span></div>
-          <div class="meta">
-            ${c.orgao ? `<span class="src-tag orgao-tag">${c.orgao}</span>` : ''}
-            ${c.modalidade ? `<span class="src-tag">${c.modalidade}</span>` : ''}
-            ${c.categoria ? `<span class="src-tag tipo-tag">${c.categoria}</span>` : ''}
-            ${c.portal ? `<span class="src-tag portal-tag">${c.portal}</span>` : ''}
-            ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
+        <div class="certame-topo">
+          <div class="certame-topo-principal">
+            <span class="ordem-badge">Nº ${String(ordemGlobal).padStart(2,'0')}</span>
+            ${c.modalidade ? `<span class="certame-modalidade">${c.modalidade}</span>` : ''}
+            ${c.numero_processo ? `<span class="sep">·</span><span class="certame-processo">Nº ${c.numero_processo}</span>` : ''}
+            ${c.orgao ? `<span class="sep">·</span><span class="certame-orgao">${c.orgao}</span>` : ''}
+          </div>
+          ${distKm !== null ? `<div class="certame-distancia">Distância de ${estado.raioMunicipio}: ${Math.round(distKm)} km</div>` : ''}
+        </div>
+        <div class="certame-corpo">
+          <div class="certame-quando">
+            <div class="certame-data">${formatarDataCompleta(c.data_sessao)}</div>
+            ${c.hora_sessao ? `<div class="certame-hora">${c.hora_sessao}h</div>` : ''}
+          </div>
+          <div class="certame-onde">
+            <div class="certame-municipio">${c.municipio}</div>
+            ${c.uf ? `<div class="certame-uf">${c.uf}</div>` : ''}
+          </div>
+          <div class="certame-valor">${formatarMoeda(c.valor_estimado)}</div>
+          <div class="certame-objeto">${objetoExibido}</div>
+          <div class="certame-acao">
+            <button type="button" class="toggle-switch certame-toggle ${isDiscarded ? '' : 'on'}" role="switch" aria-checked="${!isDiscarded}" title="Incluir na lista impressa"></button>
+            <button class="action-btn editar" data-id="${c.id}">Editar</button>
           </div>
         </div>
-        <div class="actions">
-          <button type="button" class="toggle-switch certame-toggle ${isDiscarded ? '' : 'on'}" role="switch" aria-checked="${!isDiscarded}" title="Incluir na lista impressa"></button>
-          <button class="action-btn editar" data-id="${c.id}">Editar</button>
+        <div class="certame-rodape">
+          <div class="certame-local">
+            Local: ${urlPortal ? `<a href="https://${urlPortal}" target="_blank" rel="noopener noreferrer">${urlPortal}</a>` : (c.portal || '—')}
+          </div>
+          <div class="certame-publicado">
+            Publicado em: ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
+          </div>
         </div>
       `;
       const toggle = card.querySelector('.toggle-switch');
