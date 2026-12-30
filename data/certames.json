@@ -14,9 +14,6 @@
       "valor_estimado": 1513168.6,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -38,9 +35,6 @@
       "valor_estimado": 1316284.39,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -62,9 +56,6 @@
       "valor_estimado": 242779.41,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -86,9 +77,6 @@
       "valor_estimado": 1351785.28,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -110,9 +98,6 @@
       "valor_estimado": 801172.11,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -134,9 +119,6 @@
       "valor_estimado": 666720.86,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos (Estr. Vicinais)",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -158,9 +140,6 @@
       "valor_estimado": 911771.63,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos (Estr. Vicinais)",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -182,9 +161,6 @@
       "valor_estimado": 699853.96,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Drenagem",
-      "tipos_obra": [
-        "Drenagem"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -206,9 +182,6 @@
       "valor_estimado": 493795.86,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Drenagem",
-      "tipos_obra": [
-        "Drenagem"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -230,9 +203,6 @@
       "valor_estimado": 546805.0,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Drenagem",
-      "tipos_obra": [
-        "Drenagem"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -254,9 +224,6 @@
       "valor_estimado": 1077950.97,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Passeio",
-      "tipos_obra": [
-        "Pavimentação"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -278,10 +245,6 @@
       "valor_estimado": 542885.83,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos + Drenagem",
-      "tipos_obra": [
-        "Pavimentação",
-        "Drenagem"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -303,10 +266,6 @@
       "valor_estimado": 1410017.35,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos + Drenagem",
-      "tipos_obra": [
-        "Pavimentação",
-        "Drenagem"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -328,10 +287,6 @@
       "valor_estimado": 1546336.32,
       "grupo": "Pavimentação e/ou Drenagem",
       "categoria": "Pav. em paralelepípedos + Drenagem",
-      "tipos_obra": [
-        "Pavimentação",
-        "Drenagem"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -353,9 +308,6 @@
       "valor_estimado": 1215421.56,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -377,9 +329,6 @@
       "valor_estimado": 1265148.73,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -401,9 +350,6 @@
       "valor_estimado": 702818.42,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -425,9 +371,6 @@
       "valor_estimado": 1111988.27,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -449,9 +392,6 @@
       "valor_estimado": 332826.48,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -473,9 +413,6 @@
       "valor_estimado": 184446.08,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -497,9 +434,6 @@
       "valor_estimado": 1372610.44,
       "grupo": "Construções Diversas",
       "categoria": "Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -521,9 +455,6 @@
       "valor_estimado": 692261.98,
       "grupo": "Construções Diversas",
       "categoria": "Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -545,9 +476,6 @@
       "valor_estimado": 849389.82,
       "grupo": "Construções Diversas",
       "categoria": "Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -569,9 +497,6 @@
       "valor_estimado": 508049.67,
       "grupo": "Construções Diversas",
       "categoria": "Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -593,9 +518,6 @@
       "valor_estimado": 1182713.4,
       "grupo": "Construções Diversas",
       "categoria": "Construção de prédio administrativo",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -617,9 +539,6 @@
       "valor_estimado": 1083858.63,
       "grupo": "Construções Diversas",
       "categoria": "Construção de prédio administrativo",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -641,9 +560,6 @@
       "valor_estimado": 1501177.18,
       "grupo": "Construções Diversas",
       "categoria": "Construção de prédio administrativo",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -665,9 +581,6 @@
       "valor_estimado": 1543354.62,
       "grupo": "Construções Diversas",
       "categoria": "Construção de escola",
-      "tipos_obra": [
-        "Edificação Escolar"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -689,9 +602,6 @@
       "valor_estimado": 345775.75,
       "grupo": "Construções Diversas",
       "categoria": "Construção de escola",
-      "tipos_obra": [
-        "Edificação Escolar"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -713,9 +623,6 @@
       "valor_estimado": 208816.94,
       "grupo": "Construções Diversas",
       "categoria": "Construção de escola",
-      "tipos_obra": [
-        "Edificação Escolar"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -737,9 +644,6 @@
       "valor_estimado": 277260.53,
       "grupo": "Construções Diversas",
       "categoria": "Construção de escola",
-      "tipos_obra": [
-        "Edificação Escolar"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -761,9 +665,6 @@
       "valor_estimado": 1420425.42,
       "grupo": "Construções Diversas",
       "categoria": "Construção de quadra poliesportiva",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -785,9 +686,6 @@
       "valor_estimado": 561513.85,
       "grupo": "Construções Diversas",
       "categoria": "Construção de quadra poliesportiva",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -809,9 +707,6 @@
       "valor_estimado": 1170993.02,
       "grupo": "Construções Diversas",
       "categoria": "Construção de portal",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -833,9 +728,6 @@
       "valor_estimado": 1286270.89,
       "grupo": "Construções Diversas",
       "categoria": "Construção de praça",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -857,9 +749,6 @@
       "valor_estimado": 1082806.37,
       "grupo": "Construções Diversas",
       "categoria": "Construção de praça",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -881,9 +770,6 @@
       "valor_estimado": 819823.8,
       "grupo": "Construções Diversas",
       "categoria": "Reforma de praça",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -905,9 +791,6 @@
       "valor_estimado": 731591.16,
       "grupo": "Construções Diversas",
       "categoria": "Reforma de praça",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -929,9 +812,6 @@
       "valor_estimado": 442478.4,
       "grupo": "Construções Diversas",
       "categoria": "Reforma de praça",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -953,9 +833,6 @@
       "valor_estimado": 431378.61,
       "grupo": "Construções Diversas",
       "categoria": "Construção de posto de saúde",
-      "tipos_obra": [
-        "Edificação de Saúde"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -977,9 +854,6 @@
       "valor_estimado": 787089.12,
       "grupo": "Construções Diversas",
       "categoria": "Construção de Campo de Futebol",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1001,9 +875,6 @@
       "valor_estimado": 1507524.87,
       "grupo": "Construções Diversas",
       "categoria": "Reforma de Campo de Futebol",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1025,9 +896,6 @@
       "valor_estimado": 845328.34,
       "grupo": "Construções Diversas",
       "categoria": "Reforma de Campo de Futebol",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1049,9 +917,6 @@
       "valor_estimado": 405552.86,
       "grupo": "Construções Diversas",
       "categoria": "Construção em estrutura metálica",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1073,10 +938,6 @@
       "valor_estimado": 1449329.76,
       "grupo": "Construções Diversas",
       "categoria": "Reforma de Campo de Futebol + Ampliação predial",
-      "tipos_obra": [
-        "Praça e Urbanização",
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1098,9 +959,6 @@
       "valor_estimado": 1134330.36,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial + Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1122,9 +980,6 @@
       "valor_estimado": 586489.72,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial + Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1146,9 +1001,6 @@
       "valor_estimado": 258316.42,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial + Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1170,9 +1022,6 @@
       "valor_estimado": 1496267.1,
       "grupo": "Construções Diversas",
       "categoria": "Reforma predial + Ampliação predial",
-      "tipos_obra": [
-        "Outras Edificações"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1194,9 +1043,6 @@
       "valor_estimado": 995198.1,
       "grupo": "Obras Mistas",
       "categoria": "Praça e Urbanização",
-      "tipos_obra": [
-        "Praça e Urbanização"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1218,9 +1064,6 @@
       "valor_estimado": 1469986.69,
       "grupo": "Observação",
       "categoria": "Obra de Arte Especial (Ponte)",
-      "tipos_obra": [
-        "Obra de Arte Especial (Ponte)"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",
@@ -1242,9 +1085,6 @@
       "valor_estimado": 754338.13,
       "grupo": "Outras Obras",
       "categoria": "Serviços de Manutenção",
-      "tipos_obra": [
-        "Serviços de Manutenção"
-      ],
       "fontes": [
         "TCE-PB",
         "PNCP",

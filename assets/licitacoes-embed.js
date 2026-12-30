@@ -44,21 +44,6 @@ const CATEGORIAS_POR_GRUPO = {
   ]
 };
 
-// Tipo de obra: classificação reduzida (para a futura lista de WhatsApp — o objeto
-// do contrato costuma ser longo, então a empresa usa esse resumo pra decidir se
-// participa). Uma categoria composta ("X + Y") pode pertencer a mais de um tipo.
-const TIPOS_OBRA_ORDEM = [
-  "Pavimentação",
-  "Drenagem",
-  "Saneamento",
-  "Edificação Escolar",
-  "Edificação de Saúde",
-  "Praça e Urbanização",
-  "Obra de Arte Especial (Ponte)",
-  "Serviços de Manutenção",
-  "Outras Edificações"
-];
-
 const MODALIDADES_ORDEM = [
   "Pregão",
   "Concorrência",
@@ -880,9 +865,10 @@ function montarSecoes(visiveis, usaDistancia){
   }
 
   if(agrupamento === 'tipo'){
-    return TIPOS_OBRA_ORDEM.map(tipo => ({
-      titulo: tipo,
-      itens: visiveis.filter(c => (c.tipos_obra || []).includes(tipo))
+    const categoriasTodas = GRUPOS_ORDEM.flatMap(g => CATEGORIAS_POR_GRUPO[g] || []);
+    return categoriasTodas.map(cat => ({
+      titulo: cat,
+      itens: visiveis.filter(c => c.categoria === cat)
     }));
   }
 
@@ -986,7 +972,7 @@ function renderizar(){
           <div class="certame-objeto">${objetoExibido}</div>
           <div class="certame-acao">
             <button type="button" class="toggle-switch certame-toggle ${isDiscarded ? '' : 'on'}" role="switch" aria-checked="${!isDiscarded}" title="Incluir na lista impressa"></button>
-            <button class="action-btn editar" data-id="${c.id}">Editar</button>
+            <button class="action-btn editar${correcoes[c.id] ? ' editado' : ''}" data-id="${c.id}" title="${correcoes[c.id] ? 'Editar informações. (Informações já alteradas)' : 'Editar informações'}">Editar</button>
           </div>
         </div>
         <div class="certame-rodape">
@@ -1015,6 +1001,8 @@ function renderizar(){
 /* ---- editar classificação de um certame (corrige leitura errada do robô) ---- */
 let certameEditando = null;
 let correcaoRascunho = null;
+let correcaoOriginal = null;
+let correcaoComitada = null;
 
 function criarChipsSelecaoUnica(containerId, opcoes, valorAtual, onSelect){
   const wrap = document.getElementById(containerId);
@@ -1050,6 +1038,28 @@ function renderizarCategoriaDoModal(){
   });
 }
 
+function classificacaoCopia(c){
+  return {
+    modalidade: c.modalidade,
+    portal: c.portal,
+    grupo: c.grupo,
+    categoria: c.categoria
+  };
+}
+function classificacaoIgual(a, b){
+  if(a.modalidade !== b.modalidade) return false;
+  if(a.portal !== b.portal) return false;
+  if(a.grupo !== b.grupo) return false;
+  if(a.categoria !== b.categoria) return false;
+  return true;
+}
+function atualizarBotoesModalEditar(){
+  const salvarHabilitado = !classificacaoIgual(correcaoRascunho, correcaoComitada);
+  const resetarHabilitado = !classificacaoIgual(correcaoRascunho, correcaoOriginal);
+  document.getElementById('editar-salvar').disabled = !salvarHabilitado;
+  document.getElementById('editar-restaurar').disabled = !resetarHabilitado;
+}
+
 function renderizarModalEditar(){
   criarChipsSelecaoUnica('editar-modalidade-chips', MODALIDADES_ORDEM, correcaoRascunho.modalidade, (m)=>{
     correcaoRascunho.modalidade = m;
@@ -1064,26 +1074,18 @@ function renderizarModalEditar(){
     renderizarModalEditar();
   });
   renderizarCategoriaDoModal();
-  criarChipsSelecaoMultipla('editar-tipos-chips', TIPOS_OBRA_ORDEM, correcaoRascunho.tipos_obra, (tipo)=>{
-    const i = correcaoRascunho.tipos_obra.indexOf(tipo);
-    if(i === -1) correcaoRascunho.tipos_obra.push(tipo); else correcaoRascunho.tipos_obra.splice(i, 1);
-    renderizarModalEditar();
-  });
+  atualizarBotoesModalEditar();
 }
 
 function abrirModalEditar(c){
   certameEditando = c;
-  correcaoRascunho = {
-    modalidade: c.modalidade,
-    portal: c.portal,
-    grupo: c.grupo,
-    categoria: c.categoria,
-    tipos_obra: (c.tipos_obra || []).slice()
-  };
+  const original = dadosBrutos.find(d => d.id === c.id) || c;
+  correcaoOriginal = classificacaoCopia(original);
+  correcaoComitada = classificacaoCopia(c);
+  correcaoRascunho = classificacaoCopia(c);
   document.getElementById('editar-certame-titulo').textContent =
     `${c.municipio}${c.uf ? '/' + c.uf : ''} - ${c.objeto}`;
   document.getElementById('editar-feedback').textContent = '';
-  document.getElementById('editar-restaurar').hidden = !correcoes[c.id];
   renderizarModalEditar();
   document.getElementById('editar-modal').hidden = false;
 }
@@ -1091,6 +1093,8 @@ function fecharModalEditar(){
   document.getElementById('editar-modal').hidden = true;
   certameEditando = null;
   correcaoRascunho = null;
+  correcaoOriginal = null;
+  correcaoComitada = null;
 }
 document.getElementById('editar-fechar').addEventListener('click', fecharModalEditar);
 document.getElementById('editar-cancelar').addEventListener('click', fecharModalEditar);
@@ -1102,18 +1106,16 @@ document.getElementById('editar-salvar').addEventListener('click', ()=>{
   montarChipsTipo();
   atualizarChipsTipo();
   document.getElementById('editar-feedback').textContent = 'Classificação salva.';
+  correcaoComitada = classificacaoCopia(correcaoRascunho);
+  atualizarBotoesModalEditar();
   renderizar();
   setTimeout(fecharModalEditar, 700);
 });
 document.getElementById('editar-restaurar').addEventListener('click', ()=>{
   if(!certameEditando) return;
-  delete correcoes[certameEditando.id];
-  salvarCorrecoesStorage(correcoes);
-  aplicarCorrecoesEmDados();
-  montarChipsTipo();
-  atualizarChipsTipo();
-  renderizar();
-  fecharModalEditar();
+  correcaoRascunho = classificacaoCopia(correcaoOriginal);
+  renderizarModalEditar();
+  document.getElementById('editar-feedback').textContent = 'Valores originais restaurados. Clique em Salvar para confirmar.';
 });
 
 carregar();
@@ -1207,11 +1209,14 @@ function gerarPdfBlob(cliente){
 
   doc.setDrawColor(220,220,220); doc.line(margem, y, 210 - margem, y); y += 6;
 
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,20);
-  doc.text('Enviado para: ' + (cliente ? cliente.nome : '-'), margem, y); y += 5;
+  if (cliente) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(20,20,20);
+    doc.text('Enviado para: ' + cliente.nome, margem, y); y += 5;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
+    const metaCliente = [cliente.documento, contatoPrincipalPdf(cliente)].filter(Boolean).join(' · ');
+    if (metaCliente) { doc.text(metaCliente, margem, y); y += 4.5; }
+  }
   doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
-  const metaCliente = cliente ? [cliente.documento, contatoPrincipalPdf(cliente)].filter(Boolean).join(' · ') : '';
-  if (metaCliente) { doc.text(metaCliente, margem, y); y += 4.5; }
   const hoje = new Date();
   doc.text('Data do envio: ' + hoje.toLocaleDateString('pt-BR'), margem, y); y += 8;
 
@@ -1324,7 +1329,7 @@ const gerarListaBtn = document.getElementById('gerar-lista-pdf');
 const gerarPdfModal = document.getElementById('gerar-pdf-modal');
 const gerarPdfFechar = document.getElementById('gerar-pdf-fechar');
 const gerarPdfEmpresaSelect = document.getElementById('gerar-pdf-empresa');
-const gerarPdfSemEmpresa = document.getElementById('gerar-pdf-sem-empresa');
+const gerarPdfNovoCadastro = document.getElementById('gerar-pdf-novo-cadastro');
 const gerarPdfConfirmar = document.getElementById('gerar-pdf-confirmar');
 const pdfPreviewModal = document.getElementById('pdf-preview-modal');
 const pdfPreviewFechar = document.getElementById('pdf-preview-fechar');
@@ -1337,16 +1342,54 @@ let pdfUrlAtual = null;
 
 function abrirModalGerarPdf(){
   const clientes = lerClientesPdf();
-  gerarPdfEmpresaSelect.innerHTML = clientes.map(c => '<option value="' + c.id + '">' + c.nome + '</option>').join('');
-  const temClientes = clientes.length > 0;
-  gerarPdfEmpresaSelect.hidden = !temClientes;
-  gerarPdfSemEmpresa.hidden = temClientes;
-  gerarPdfConfirmar.disabled = !temClientes;
+  const opcaoGenerica = '<option value="">Nenhum (genérico)</option>';
+  gerarPdfEmpresaSelect.innerHTML = opcaoGenerica + clientes.map(c => '<option value="' + c.id + '">' + c.nome + '</option>').join('');
   gerarPdfModal.hidden = false;
 }
 if (gerarListaBtn) gerarListaBtn.addEventListener('click', abrirModalGerarPdf);
 if (gerarPdfFechar) gerarPdfFechar.addEventListener('click', ()=>{ gerarPdfModal.hidden = true; });
 if (gerarPdfModal) gerarPdfModal.addEventListener('click', (e)=>{ if (e.target === gerarPdfModal) gerarPdfModal.hidden = true; });
+const cadastroRapidoModal = document.getElementById('cadastro-rapido-modal');
+const cadastroRapidoFechar = document.getElementById('cadastro-rapido-fechar');
+const cadastroRapidoNome = document.getElementById('cadastro-rapido-nome');
+const cadastroRapidoDocumento = document.getElementById('cadastro-rapido-documento');
+const cadastroRapidoContato = document.getElementById('cadastro-rapido-contato');
+const cadastroRapidoErro = document.getElementById('cadastro-rapido-erro');
+const cadastroRapidoSalvar = document.getElementById('cadastro-rapido-salvar');
+
+function abrirCadastroRapido(){
+  gerarPdfModal.hidden = true;
+  cadastroRapidoNome.value = '';
+  cadastroRapidoDocumento.value = '';
+  cadastroRapidoContato.value = '';
+  cadastroRapidoErro.hidden = true;
+  cadastroRapidoErro.textContent = '';
+  cadastroRapidoModal.hidden = false;
+  cadastroRapidoNome.focus();
+}
+function voltarParaGerarPdf(clienteIdParaSelecionar){
+  cadastroRapidoModal.hidden = true;
+  abrirModalGerarPdf();
+  if (clienteIdParaSelecionar) gerarPdfEmpresaSelect.value = String(clienteIdParaSelecionar);
+}
+if (gerarPdfNovoCadastro) gerarPdfNovoCadastro.addEventListener('click', abrirCadastroRapido);
+if (cadastroRapidoFechar) cadastroRapidoFechar.addEventListener('click', ()=> voltarParaGerarPdf());
+if (cadastroRapidoModal) cadastroRapidoModal.addEventListener('click', (e)=>{ if (e.target === cadastroRapidoModal) voltarParaGerarPdf(); });
+if (cadastroRapidoSalvar) cadastroRapidoSalvar.addEventListener('click', ()=>{
+  const dados = {
+    nome: cadastroRapidoNome.value,
+    documento: cadastroRapidoDocumento.value,
+    contato: cadastroRapidoContato.value
+  };
+  if (typeof window.CC_SALVAR_CLIENTE_RAPIDO !== 'function') return;
+  const resultado = window.CC_SALVAR_CLIENTE_RAPIDO(dados);
+  if (resultado.erro) {
+    cadastroRapidoErro.textContent = resultado.mensagem;
+    cadastroRapidoErro.hidden = false;
+    return;
+  }
+  voltarParaGerarPdf(resultado.cliente.id);
+});
 
 if (gerarPdfConfirmar) {
   gerarPdfConfirmar.addEventListener('click', ()=>{

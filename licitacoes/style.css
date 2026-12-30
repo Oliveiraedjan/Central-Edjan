@@ -70,10 +70,15 @@
   font-family:inherit; font-size:.86rem; cursor:pointer;
 }
 .btn:hover{ border-color:var(--accent); color:var(--accent); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; pointer-events:none; }
 .btn-primario{
+  border-color:#1e8a3c; background:#28a745; color:#fff;
+}
+.btn-primario:hover{ border-color:#1e8a3c; color:#fff; filter:brightness(1.06); }
+.btn-laranja{
   border-color:var(--brand-orange); background:var(--brand-orange); color:#1a1200;
 }
-.btn-primario:hover{ border-color:var(--brand-orange); color:#1a1200; filter:brightness(1.06); }
+.btn-laranja:hover{ border-color:var(--brand-orange); color:#1a1200; filter:brightness(1.06); }
 .chips{ gap:6px; }
 .chip{
   padding:6px 12px; border-radius:100px; border:1px solid var(--line); background:transparent; color:var(--muted);
@@ -272,7 +277,7 @@
   font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--ink); font-size:.92rem;
   flex-shrink:0; white-space:nowrap;
 }
-.certame-objeto{ flex:1; min-width:0; font-size:.92rem; font-weight:600; color:var(--ink); line-height:1.4; }
+.certame-objeto{ flex:1; min-width:0; font-size:.92rem; font-weight:600; color:var(--ink); line-height:1.4; text-align:justify; }
 .certame-acao{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
 
 /* linha de rodapé: local (portal) e fontes de publicação */
@@ -301,6 +306,7 @@
 /* ---- edição de classificação por certame (toggle + modal) ---- */
 .certame-toggle{ transform:scale(.85); }
 .action-btn.editar{ text-align:center; }
+.action-btn.editar.editado{ text-decoration:underline; }
 
 @media (max-width:640px){
   .certame-corpo{ flex-wrap:wrap; }

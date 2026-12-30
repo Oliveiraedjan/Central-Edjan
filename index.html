@@ -327,11 +327,11 @@
 
           <div class="panel-sub-label">Agrupamento</div>
           <div class="panel-row chips" id="agrupar-chips">
-            <button class="chip" data-agrupar="municipio">Município</button>
+            <button class="chip" data-agrupar="nenhum">Nenhum</button>
             <button class="chip active" data-agrupar="grupo">Grupo</button>
+            <button class="chip" data-agrupar="municipio">Município</button>
             <button class="chip" data-agrupar="tipo">Tipo de obra</button>
             <button class="chip" data-agrupar="portal">Portal</button>
-            <button class="chip" data-agrupar="nenhum">Nenhum</button>
             <button class="chip" data-agrupar="prazo">Prazos</button>
           </div>
 
@@ -562,13 +562,38 @@
     <h2>Gerar lista de licitações</h2>
     <div class="campo campo-largo">
       <label for="gerar-pdf-empresa">Cadastro</label>
-      <select id="gerar-pdf-empresa" class="input"></select>
+      <div class="panel-row">
+        <select id="gerar-pdf-empresa" class="input"></select>
+        <button type="button" class="btn" id="gerar-pdf-novo-cadastro" title="Adicionar cadastro">Adicionar+</button>
+      </div>
     </div>
-    <p class="modelos-sub" id="gerar-pdf-sem-empresa" hidden>
-      Nenhum cadastro feito ainda. Cadastre em Cadastro.
-    </p>
     <div class="modelos-acoes">
       <button class="btn btn-primario" id="gerar-pdf-confirmar">Gerar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: cadastro rápido (dados mínimos, a partir do gerar PDF) ===== -->
+<div id="cadastro-rapido-modal" class="modal-overlay" hidden>
+  <div class="modal-card">
+    <button class="modal-close" id="cadastro-rapido-fechar" aria-label="Fechar">&times;</button>
+    <h2>Novo cadastro</h2>
+    <p class="modelos-sub">Só os dados usados na lista impressa. Depois você pode completar o cadastro em Cadastro.</p>
+    <div class="campo campo-largo">
+      <label for="cadastro-rapido-nome">Nome ou razão social</label>
+      <input type="text" id="cadastro-rapido-nome" class="input" placeholder="Nome ou razão social">
+    </div>
+    <div class="campo campo-largo">
+      <label for="cadastro-rapido-documento">CPF/CNPJ</label>
+      <input type="text" id="cadastro-rapido-documento" class="input" placeholder="CPF ou CNPJ">
+    </div>
+    <div class="campo campo-largo">
+      <label for="cadastro-rapido-contato">Contato (telefone ou e-mail)</label>
+      <input type="text" id="cadastro-rapido-contato" class="input" placeholder="Telefone ou e-mail">
+    </div>
+    <p class="modelos-sub" id="cadastro-rapido-erro" hidden></p>
+    <div class="modelos-acoes">
+      <button class="btn btn-primario" id="cadastro-rapido-salvar">Salvar</button>
     </div>
   </div>
 </div>
@@ -609,20 +634,15 @@
     </div>
 
     <div class="campo campo-largo">
-      <label>Categoria</label>
+      <label>Tipo de obra</label>
       <div class="chips" id="editar-categoria-chips"></div>
-    </div>
-
-    <div class="campo campo-largo">
-      <label>Tipo de obra (resumo)</label>
-      <div class="chips" id="editar-tipos-chips"></div>
     </div>
 
     <div class="modelos-acoes">
       <button class="btn btn-primario" id="editar-salvar">Salvar</button>
       <button class="btn" id="editar-cancelar">Cancelar</button>
-      <button class="btn btn-ghost" id="editar-restaurar">Restaurar original</button>
       <span class="modelos-feedback" id="editar-feedback"></span>
+      <button class="btn btn-laranja" id="editar-restaurar" style="margin-left:auto;">Resetar</button>
     </div>
   </div>
 </div>
