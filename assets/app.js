@@ -502,6 +502,30 @@
     try{ localStorage.setItem(window.CC_CLIENTES_KEY, JSON.stringify(lista)); }
     catch(e){ /* localStorage indisponível, segue sem persistir */ }
   }
+
+  /* ---- CPF/CNPJ é o que define um cadastro: não pode haver dois cadastros ---- */
+  /* ---- com o mesmo documento (ignorando pontuação).                        ---- */
+  function normalizarDocumento(doc){ return (doc || '').replace(/\D/g, ''); }
+  function tipoDocumento(doc){
+    var n = normalizarDocumento(doc);
+    if (n.length === 11) return 'cpf';
+    if (n.length === 14) return 'cnpj';
+    return null;
+  }
+  function documentoDuplicado(doc, idIgnorar){
+    var n = normalizarDocumento(doc);
+    if (!n) return null;
+    var lista = lerClientes();
+    return lista.find(function(c){
+      return normalizarDocumento(c.documento) === n && String(c.id) !== String(idIgnorar || '');
+    }) || null;
+  }
+  function mensagemDocumentoDuplicado(doc){
+    var tipo = tipoDocumento(doc);
+    if (tipo === 'cpf') return 'CPF já cadastrado.';
+    if (tipo === 'cnpj') return 'CNPJ já cadastrado.';
+    return 'Documento já cadastrado.';
+  }
   (function migrarEmpresasAntigas(){
     try{
       if (localStorage.getItem(window.CC_CLIENTES_KEY) !== null) return; // já migrado (ou já existe lista nova)
@@ -1089,6 +1113,11 @@
         cliFeedback.textContent = cliTipoAtual === 'pf' ? 'Informe o nome.' : 'Informe a razão social.';
         return false;
       }
+      var docInformado = cliDoc.value.trim();
+      if (docInformado && documentoDuplicado(docInformado, cliEditandoId)) {
+        cliFeedback.textContent = mensagemDocumentoDuplicado(docInformado);
+        return false;
+      }
       var dados = montarClienteAtual();
       var lista = lerClientes();
       var agora = Date.now();
@@ -1217,5 +1246,43 @@
     }
     renderizarSelectClientes('');
   }
+
+  // Hook público: salva um cadastro simplificado (só os dados usados na lista
+  // impressa). Usado pelo popup "Adicionar+" do modal "Gerar lista de licitações".
+  // O registro fica completo o bastante para aparecer em Cadastro depois,
+  // onde pode ser complementado normalmente.
+  window.CC_SALVAR_CLIENTE_RAPIDO = function(dados){
+    var nomeInformado = (dados.nome || '').trim();
+    if (!nomeInformado) {
+      return { erro: true, mensagem: 'Informe o nome ou razão social.' };
+    }
+    var docInformado = (dados.documento || '').trim();
+    if (docInformado && documentoDuplicado(docInformado)) {
+      return { erro: true, mensagem: mensagemDocumentoDuplicado(docInformado) };
+    }
+    var agora = Date.now();
+    var cliente = {
+      id: novoId(),
+      tipo: 'pj',
+      nome: (dados.nome || '').trim(),
+      documento: (dados.documento || '').trim(),
+      dataNascimento: '',
+      ehRepresentante: false,
+      vinculo: '',
+      tags: [],
+      contatos: dados.contato ? [{ id: novoId(), tipo:'outro', valor: dados.contato, observacoes:'', favorito:true }] : [],
+      enderecos: [],
+      areasAtuacao: [],
+      anotacoes: '',
+      contasBancarias: [],
+      avaliacao: { criterios: [], observacoes: '' },
+      criadoEm: agora,
+      atualizadoEm: agora
+    };
+    var lista = lerClientes();
+    lista.push(cliente);
+    salvarClientes(lista);
+    return { erro: false, cliente: cliente };
+  };
 
 })();

@@ -43,21 +43,6 @@ const CATEGORIAS_POR_GRUPO = {
   ]
 };
 
-// Tipo de obra: classificação reduzida (para a futura lista de WhatsApp — o objeto
-// do contrato costuma ser longo, então a empresa usa esse resumo pra decidir se
-// participa). Uma categoria composta ("X + Y") pode pertencer a mais de um tipo.
-const TIPOS_OBRA_ORDEM = [
-  "Pavimentação",
-  "Drenagem",
-  "Saneamento",
-  "Edificação Escolar",
-  "Edificação de Saúde",
-  "Praça e Urbanização",
-  "Obra de Arte Especial (Ponte)",
-  "Serviços de Manutenção",
-  "Outras Edificações"
-];
-
 const MODALIDADES_ORDEM = [
   "Pregão",
   "Concorrência",
@@ -879,9 +864,10 @@ function montarSecoes(visiveis, usaDistancia){
   }
 
   if(agrupamento === 'tipo'){
-    return TIPOS_OBRA_ORDEM.map(tipo => ({
-      titulo: tipo,
-      itens: visiveis.filter(c => (c.tipos_obra || []).includes(tipo))
+    const categoriasTodas = GRUPOS_ORDEM.flatMap(g => CATEGORIAS_POR_GRUPO[g] || []);
+    return categoriasTodas.map(cat => ({
+      titulo: cat,
+      itens: visiveis.filter(c => c.categoria === cat)
     }));
   }
 
@@ -985,7 +971,7 @@ function renderizar(){
           <div class="certame-objeto">${objetoExibido}</div>
           <div class="certame-acao">
             <button type="button" class="toggle-switch certame-toggle ${isDiscarded ? '' : 'on'}" role="switch" aria-checked="${!isDiscarded}" title="Incluir na lista impressa"></button>
-            <button class="action-btn editar" data-id="${c.id}">Editar</button>
+            <button class="action-btn editar${correcoes[c.id] ? ' editado' : ''}" data-id="${c.id}" title="${correcoes[c.id] ? 'Editar informações. (Informações já alteradas)' : 'Editar informações'}">Editar</button>
           </div>
         </div>
         <div class="certame-rodape">
@@ -1014,6 +1000,8 @@ function renderizar(){
 /* ---- editar classificação de um certame (corrige leitura errada do robô) ---- */
 let certameEditando = null;
 let correcaoRascunho = null;
+let correcaoOriginal = null;
+let correcaoComitada = null;
 
 function criarChipsSelecaoUnica(containerId, opcoes, valorAtual, onSelect){
   const wrap = document.getElementById(containerId);
@@ -1049,6 +1037,28 @@ function renderizarCategoriaDoModal(){
   });
 }
 
+function classificacaoCopia(c){
+  return {
+    modalidade: c.modalidade,
+    portal: c.portal,
+    grupo: c.grupo,
+    categoria: c.categoria
+  };
+}
+function classificacaoIgual(a, b){
+  if(a.modalidade !== b.modalidade) return false;
+  if(a.portal !== b.portal) return false;
+  if(a.grupo !== b.grupo) return false;
+  if(a.categoria !== b.categoria) return false;
+  return true;
+}
+function atualizarBotoesModalEditar(){
+  const salvarHabilitado = !classificacaoIgual(correcaoRascunho, correcaoComitada);
+  const resetarHabilitado = !classificacaoIgual(correcaoRascunho, correcaoOriginal);
+  document.getElementById('editar-salvar').disabled = !salvarHabilitado;
+  document.getElementById('editar-restaurar').disabled = !resetarHabilitado;
+}
+
 function renderizarModalEditar(){
   criarChipsSelecaoUnica('editar-modalidade-chips', MODALIDADES_ORDEM, correcaoRascunho.modalidade, (m)=>{
     correcaoRascunho.modalidade = m;
@@ -1063,26 +1073,18 @@ function renderizarModalEditar(){
     renderizarModalEditar();
   });
   renderizarCategoriaDoModal();
-  criarChipsSelecaoMultipla('editar-tipos-chips', TIPOS_OBRA_ORDEM, correcaoRascunho.tipos_obra, (tipo)=>{
-    const i = correcaoRascunho.tipos_obra.indexOf(tipo);
-    if(i === -1) correcaoRascunho.tipos_obra.push(tipo); else correcaoRascunho.tipos_obra.splice(i, 1);
-    renderizarModalEditar();
-  });
+  atualizarBotoesModalEditar();
 }
 
 function abrirModalEditar(c){
   certameEditando = c;
-  correcaoRascunho = {
-    modalidade: c.modalidade,
-    portal: c.portal,
-    grupo: c.grupo,
-    categoria: c.categoria,
-    tipos_obra: (c.tipos_obra || []).slice()
-  };
+  const original = dadosBrutos.find(d => d.id === c.id) || c;
+  correcaoOriginal = classificacaoCopia(original);
+  correcaoComitada = classificacaoCopia(c);
+  correcaoRascunho = classificacaoCopia(c);
   document.getElementById('editar-certame-titulo').textContent =
     `${c.municipio}${c.uf ? '/' + c.uf : ''} - ${c.objeto}`;
   document.getElementById('editar-feedback').textContent = '';
-  document.getElementById('editar-restaurar').hidden = !correcoes[c.id];
   renderizarModalEditar();
   document.getElementById('editar-modal').hidden = false;
 }
@@ -1090,6 +1092,8 @@ function fecharModalEditar(){
   document.getElementById('editar-modal').hidden = true;
   certameEditando = null;
   correcaoRascunho = null;
+  correcaoOriginal = null;
+  correcaoComitada = null;
 }
 document.getElementById('editar-fechar').addEventListener('click', fecharModalEditar);
 document.getElementById('editar-cancelar').addEventListener('click', fecharModalEditar);
@@ -1101,18 +1105,16 @@ document.getElementById('editar-salvar').addEventListener('click', ()=>{
   montarChipsTipo();
   atualizarChipsTipo();
   document.getElementById('editar-feedback').textContent = 'Classificação salva.';
+  correcaoComitada = classificacaoCopia(correcaoRascunho);
+  atualizarBotoesModalEditar();
   renderizar();
   setTimeout(fecharModalEditar, 700);
 });
 document.getElementById('editar-restaurar').addEventListener('click', ()=>{
   if(!certameEditando) return;
-  delete correcoes[certameEditando.id];
-  salvarCorrecoesStorage(correcoes);
-  aplicarCorrecoesEmDados();
-  montarChipsTipo();
-  atualizarChipsTipo();
-  renderizar();
-  fecharModalEditar();
+  correcaoRascunho = classificacaoCopia(correcaoOriginal);
+  renderizarModalEditar();
+  document.getElementById('editar-feedback').textContent = 'Valores originais restaurados. Clique em Salvar para confirmar.';
 });
 
 carregar();

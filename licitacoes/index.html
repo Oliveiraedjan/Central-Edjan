@@ -174,11 +174,11 @@
 
     <div class="panel-sub-label">Agrupamento</div>
     <div class="panel-row chips" id="agrupar-chips">
-      <button class="chip" data-agrupar="municipio">Município</button>
+      <button class="chip" data-agrupar="nenhum">Nenhum</button>
       <button class="chip active" data-agrupar="grupo">Grupo</button>
+      <button class="chip" data-agrupar="municipio">Município</button>
       <button class="chip" data-agrupar="tipo">Tipo de obra</button>
       <button class="chip" data-agrupar="portal">Portal</button>
-      <button class="chip" data-agrupar="nenhum">Nenhum</button>
       <button class="chip" data-agrupar="prazo">Prazos</button>
     </div>
 
@@ -227,20 +227,15 @@
     </div>
 
     <div class="campo campo-largo">
-      <label>Categoria</label>
+      <label>Tipo de obra</label>
       <div class="chips" id="editar-categoria-chips"></div>
-    </div>
-
-    <div class="campo campo-largo">
-      <label>Tipo de obra (resumo)</label>
-      <div class="chips" id="editar-tipos-chips"></div>
     </div>
 
     <div class="modelos-acoes">
       <button class="btn btn-primario" id="editar-salvar">Salvar</button>
       <button class="btn" id="editar-cancelar">Cancelar</button>
-      <button class="btn btn-ghost" id="editar-restaurar">Restaurar original</button>
       <span class="modelos-feedback" id="editar-feedback"></span>
+      <button class="btn btn-laranja" id="editar-restaurar" style="margin-left:auto;">Resetar</button>
     </div>
   </div>
 </div>
