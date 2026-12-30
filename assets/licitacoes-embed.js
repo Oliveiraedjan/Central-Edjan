@@ -976,8 +976,11 @@ function renderizar(){
           </div>
         </div>
         <div class="certame-rodape">
-          <div class="certame-local">
-            Local: ${urlPortal ? `<a href="https://${urlPortal}" target="_blank" rel="noopener noreferrer">${urlPortal}</a>` : (c.portal || '—')}
+          <div class="certame-local-col">
+            <div class="certame-local">
+              Local: ${urlPortal ? `<a href="https://${urlPortal}" target="_blank" rel="noopener noreferrer">${urlPortal}</a>` : (c.portal || '—')}
+            </div>
+            ${c.linkPncp ? `<div class="certame-pncp">Arquivos no PNCP: <a href="${c.linkPncp}" target="_blank" rel="noopener noreferrer">${c.linkPncp}</a></div>` : ''}
           </div>
           <div class="certame-publicado">
             Publicado em: ${c.fontes.map(f=>`<span class="src-tag">${f}</span>`).join('')}
@@ -1044,7 +1047,8 @@ function classificacaoCopia(c){
     modalidade: c.modalidade,
     portal: c.portal,
     grupo: c.grupo,
-    categoria: c.categoria
+    categoria: c.categoria,
+    linkPncp: c.linkPncp || ''
   };
 }
 function classificacaoIgual(a, b){
@@ -1052,6 +1056,7 @@ function classificacaoIgual(a, b){
   if(a.portal !== b.portal) return false;
   if(a.grupo !== b.grupo) return false;
   if(a.categoria !== b.categoria) return false;
+  if(a.linkPncp !== b.linkPncp) return false;
   return true;
 }
 function atualizarBotoesModalEditar(){
@@ -1084,6 +1089,7 @@ function abrirModalEditar(c){
   correcaoOriginal = classificacaoCopia(original);
   correcaoComitada = classificacaoCopia(c);
   correcaoRascunho = classificacaoCopia(c);
+  document.getElementById('editar-link-pncp').value = correcaoRascunho.linkPncp || '';
   document.getElementById('editar-certame-titulo').textContent =
     `${c.municipio}${c.uf ? '/' + c.uf : ''} - ${c.objeto}`;
   document.getElementById('editar-feedback').textContent = '';
@@ -1115,8 +1121,14 @@ document.getElementById('editar-salvar').addEventListener('click', ()=>{
 document.getElementById('editar-restaurar').addEventListener('click', ()=>{
   if(!certameEditando) return;
   correcaoRascunho = classificacaoCopia(correcaoOriginal);
+  document.getElementById('editar-link-pncp').value = correcaoRascunho.linkPncp || '';
   renderizarModalEditar();
   document.getElementById('editar-feedback').textContent = 'Valores originais restaurados. Clique em Salvar para confirmar.';
+});
+document.getElementById('editar-link-pncp').addEventListener('input', (e)=>{
+  if(!certameEditando) return;
+  correcaoRascunho.linkPncp = e.target.value.trim();
+  atualizarBotoesModalEditar();
 });
 
 carregar();
@@ -1242,7 +1254,7 @@ function gerarPdfBlob(cliente){
       const urlPortal = PORTAL_URLS[c.portal];
       const publicadoTexto = (c.fontes || []).join(', ');
 
-      const alturaBloco = 4.4 + 4.6 + objetoQuebrado.length * 4.2 + 4.2 + 5;
+      const alturaBloco = 4.4 + 4.6 + objetoQuebrado.length * 4.2 + 4.2 + (c.linkPncp ? 4.2 : 0) + 5;
       novaPaginaSeNecessario(alturaBloco);
 
       // Linha 1 (cabeçalho): Nº de ordem · modalidade · Nº do processo · órgão (+ badges)
@@ -1314,6 +1326,15 @@ function gerarPdfBlob(cliente){
         doc.text('Publicado em: ' + publicadoTexto, xRodape, y);
       }
       y += 4.2;
+
+      if (c.linkPncp) {
+        let xPncp = margem;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
+        doc.text('Arquivos no PNCP: ', xPncp, y); xPncp += doc.getTextWidth('Arquivos no PNCP: ');
+        doc.setTextColor(0,96,108);
+        doc.textWithLink(c.linkPncp, xPncp, y, { url: c.linkPncp });
+        y += 4.2;
+      }
 
       y += 1.5;
       doc.setDrawColor(235,235,235);
