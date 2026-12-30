@@ -257,7 +257,8 @@
 
   var MENU = [
     { key:'inicio', title:'Painel geral', icon:ICON_GRID,
-      content:'<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
+      content:'<div class="item"><div class="title"><p>VERSÃO DO SITE</p><span id="versao-site-info">Carregando…</span></div></div>'
+        + '<div class="item"><div class="title"><p>Relatórios</p><span>Cabeçalhos com filtros ainda serão definidos</span></div><span class="tag soon">Em breve</span></div>' },
     { key:'cadastro', title:'Cadastro', icon:ICON_CADASTRO, embed:'clientes' },
     { key:'obras', title:'Serviços', icon:ICON_SERVICOS, items:[
         { key:'medicoes', title:'Medições', desc:'Acompanhamento de medições e pagamentos dos contratos em execução', tag:'soon' },
@@ -372,6 +373,7 @@
     if (!cat) return;
     closeAllGroups();
     if (cat.embed) {
+      pararVersaoSitePainel();
       mostrarEmbed(cat.embed);
       panelTitle.textContent = '';
       setActiveStates(catKey, null);
@@ -381,6 +383,7 @@
     panelTitle.textContent = cat.title;
     panelContent.innerHTML = cat.content || '';
     setActiveStates(catKey, null);
+    if (catKey === 'inicio') { iniciarVersaoSitePainel(); } else { pararVersaoSitePainel(); }
   }
 
   function selectItem(catKey, itemKey){
@@ -388,6 +391,7 @@
     if (!cat) return;
     var it = findItem(cat, itemKey);
     if (!it) return;
+    pararVersaoSitePainel();
     if (it.embed) {
       mostrarEmbed(it.embed);
       panelTitle.textContent = '';
@@ -1287,10 +1291,13 @@
 
 })();
 
-/* ---------- Última atualização (lida de version.json) ---------- */
-(function(){
-  var el = document.getElementById('build-info');
-  if (!el) return;
+/* ---------- Versão do site (caixa no Painel geral, lida de version.json) ---------- */
+var versaoSiteIntervalo = null;
+function pararVersaoSitePainel(){
+  if (versaoSiteIntervalo) { clearInterval(versaoSiteIntervalo); versaoSiteIntervalo = null; }
+}
+function iniciarVersaoSitePainel(){
+  pararVersaoSitePainel();
   function parseBuild(b){
     if (!b || b.length < 12) return null;
     var y = +b.slice(0,4), mo = +b.slice(4,6) - 1, d = +b.slice(6,8), h = +b.slice(8,10), mi = +b.slice(10,12);
@@ -1308,21 +1315,26 @@
   }
   var ultimaData = null;
   function render(){
-    if (!ultimaData) { el.textContent = ''; return; }
+    var alvo = document.getElementById('versao-site-info');
+    if (!alvo) { pararVersaoSitePainel(); return; }
+    if (!ultimaData) { alvo.textContent = 'Não foi possível carregar.'; return; }
     var dataStr = ultimaData.toLocaleDateString('pt-BR') + ' ' +
       ultimaData.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    el.textContent = 'Última atualização: ' + dataStr + ' (' + relativo(ultimaData) + ')';
+    alvo.textContent = dataStr + ' (' + relativo(ultimaData) + ')';
   }
-  function atualizar(){
+  function buscar(){
     fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
       .then(function(r){ return r.json(); })
       .then(function(data){
         ultimaData = parseBuild(data && data.build);
         render();
       })
-      .catch(function(){});
+      .catch(function(){ render(); });
   }
-  atualizar();
-  setInterval(render, 30000);
-  setInterval(atualizar, 5 * 60000);
-})();
+  buscar();
+  var ticks = 0;
+  versaoSiteIntervalo = setInterval(function(){
+    ticks++;
+    if (ticks % 10 === 0) { buscar(); } else { render(); }
+  }, 30000);
+}

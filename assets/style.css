@@ -155,12 +155,6 @@ footer{ margin-top:40px; color:var(--muted); font-size:.78rem; text-align:center
 }
 #whatsapp-fab svg{ width:28px; height:28px; }
 
-#build-info{
-  position:fixed; left:14px; bottom:14px; z-index:35;
-  font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted);
-  background:var(--surface); border:1px solid var(--line); border-radius:8px;
-  padding:4px 10px; pointer-events:none; opacity:.85;
-}
 
 /* ---- popover de login (ancorado perto do botão Entrar) ---- */
 .popover-catcher{ position:fixed; inset:0; z-index:50; background:transparent; }
