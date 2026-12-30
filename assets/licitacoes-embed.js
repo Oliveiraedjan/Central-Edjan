@@ -1035,6 +1035,7 @@ function renderizarCategoriaDoModal(){
   criarChipsSelecaoUnica('editar-categoria-chips', opcoes, correcaoRascunho.categoria, (cat)=>{
     correcaoRascunho.categoria = cat;
     renderizarCategoriaDoModal();
+    atualizarBotoesModalEditar();
   });
 }
 
