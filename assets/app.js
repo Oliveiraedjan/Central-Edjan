@@ -1286,3 +1286,43 @@
   };
 
 })();
+
+/* ---------- Última atualização (lida de version.json) ---------- */
+(function(){
+  var el = document.getElementById('build-info');
+  if (!el) return;
+  function parseBuild(b){
+    if (!b || b.length < 12) return null;
+    var y = +b.slice(0,4), mo = +b.slice(4,6) - 1, d = +b.slice(6,8), h = +b.slice(8,10), mi = +b.slice(10,12);
+    return new Date(y, mo, d, h, mi, 0);
+  }
+  function relativo(data){
+    var diffMs = Date.now() - data.getTime();
+    var min = Math.floor(diffMs / 60000);
+    if (min < 1) return 'agora mesmo';
+    if (min < 60) return 'há ' + min + ' minuto' + (min === 1 ? '' : 's');
+    var h = Math.floor(min / 60);
+    if (h < 24) return 'há ' + h + ' hora' + (h === 1 ? '' : 's');
+    var dias = Math.floor(h / 24);
+    return 'há ' + dias + ' dia' + (dias === 1 ? '' : 's');
+  }
+  var ultimaData = null;
+  function render(){
+    if (!ultimaData) { el.textContent = ''; return; }
+    var dataStr = ultimaData.toLocaleDateString('pt-BR') + ' ' +
+      ultimaData.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    el.textContent = 'Última atualização: ' + dataStr + ' (' + relativo(ultimaData) + ')';
+  }
+  function atualizar(){
+    fetch('version.json?_=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        ultimaData = parseBuild(data && data.build);
+        render();
+      })
+      .catch(function(){});
+  }
+  atualizar();
+  setInterval(render, 30000);
+  setInterval(atualizar, 5 * 60000);
+})();
